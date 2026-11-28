@@ -203,6 +203,7 @@ test("the relay shape has no start clock, so the first on-course sighting is the
 test("a sync tap is the skier's start or finish, not when the page first noticed them", () => {
   assert.equal(parseStartInterval("Start interval 1min30s"), 90_000);
   assert.equal(parseStartInterval("Start interval 40s"), 40_000);
+  assert.equal(parseStartInterval("Run 2 starts at 12:30 (LOC)"), null);
   const race = { date: "2026-11-28", tz: "America/New_York" };
   const field = {
     message: "Start interval 1min30s",
@@ -280,6 +281,32 @@ test("a sync tap is the skier's start or finish, not when the page first noticed
   });
   assert.equal(duringBreak.get("30").startMs, gun + 29 * 90_000);
   assert.equal(duringBreak.get("5").finishMs, gun + 4 * 90_000 + 61_230);
+
+  const closedAt = gun + 55 * 90_000 + 65_000;
+  const closed = skierTiming({
+    payload: {
+      run: 1,
+      status: "between_runs",
+      message: "Start interval 1min30s",
+      runStart: field.runStart,
+      onCourse: [],
+      counts: { remaining: 0 },
+      lastFinisher: { bib: 56, time: "1:05.00", timeMs: 65_000 },
+      updatedAt: new Date(closedAt).toISOString(),
+    },
+    field: {
+      message: field.message,
+      runStart: field.runStart,
+      runs: [[
+        { bib: 54, order: 53, timeMs: 64_000, status: "finish" },
+        { bib: 56, order: 55, timeMs: 65_000, status: "finish" },
+      ]],
+    },
+    race,
+    marks: emptyMarks(),
+  });
+  assert.equal(closed.get("56").finishMs, closedAt);
+  assert.equal(closed.get("54").finishMs, closedAt - 2 * 90_000 - 1_000);
 });
 
 test("a cross-country start clock is the sync time, and a finish is that clock plus the race time", () => {

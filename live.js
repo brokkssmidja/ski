@@ -273,9 +273,9 @@ export function parseStartInterval(message) {
   const text = String(message || "");
   const both = /(\d+)\s*min\s*(\d+)\s*s/i.exec(text);
   if (both) return (Number(both[1]) * 60 + Number(both[2])) * 1000;
-  const mins = /(\d+)\s*min/i.exec(text);
+  const mins = /(\d+)\s*min\b/i.exec(text);
   if (mins) return Number(mins[1]) * 60 * 1000;
-  const secs = /(\d+)\s*s/i.exec(text);
+  const secs = /(\d+)\s*s\b/i.exec(text);
   if (secs) return Number(secs[1]) * 1000;
   return null;
 }
@@ -403,6 +403,22 @@ function runAthletes(field, run) {
   return Array.isArray(list) ? list : [];
 }
 
+/** When the run is over, the feed's last update is the last finisher's finish. */
+function completeRunAnchor(payload) {
+  const finisher = payload?.lastFinisher;
+  if (finisher?.bib == null || finisher.bib === "" || !(finisher.time || Number.isFinite(finisher.timeMs))) return null;
+  const on = Array.isArray(payload?.onCourse) ? payload.onCourse.length : 0;
+  if (on > 0) return null;
+  const remaining = Number(payload?.counts?.remaining);
+  const closed = payload?.status === "between_runs"
+    || payload?.status === "finished"
+    || remaining === 0;
+  if (!closed) return null;
+  const at = Date.parse(payload?.updatedAt || "");
+  if (!Number.isFinite(at)) return null;
+  return { bib: String(finisher.bib), at, kind: "finish" };
+}
+
 function athleteDuration(athlete, run) {
   const total = Number(athlete?.timeMs);
   if (!Number.isFinite(total)) return null;
@@ -476,7 +492,9 @@ export function skierTiming({ payload = null, field = null, race = null, marks =
     });
   }
   let slip = null;
-  const anchor = marks?.anchor;
+  const anchor = (marks?.anchor && Number.isFinite(marks.anchor.at))
+    ? marks.anchor
+    : completeRunAnchor(payload);
   if (anchor && Number.isFinite(anchor.at)) {
     const row = base.get(String(anchor.bib));
     if (row && !row.clocked && row.startMs != null) {

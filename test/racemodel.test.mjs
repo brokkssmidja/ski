@@ -15,6 +15,7 @@ import {
   chooseCcLive,
   raceModel,
   raceSlug,
+  startedRows,
   stillToCome,
   statusModel,
   timingXmlUrl,
@@ -138,6 +139,45 @@ test("cross-country timing comes from the hyphenated main.xml, not the relay pat
   assert.equal(synced.onCourse[0].syncAt, 5_000);
   assert.equal(synced.leader.syncAt, 6_000);
   assert.equal(synced.coming[0].syncAt, null);
+  const field = {
+    runs: [[
+      { bib: 1, name: "A One", nation: "NOR", status: "finish", order: 0 },
+      { bib: 2, name: "B Two", nation: "SWE", status: "finish", order: 1 },
+      { bib: 3, name: "C Three", nation: "USA", status: "dnf", order: 2 },
+      { bib: 4, name: "D Four", nation: "ITA", status: "", order: 3 },
+    ]],
+  };
+  const running = {
+    run: 1,
+    onCourse: [{ bib: 4, name: "D Four", nation: "ITA" }],
+    results: [],
+    counts: { remaining: 1 },
+  };
+  const passed = startedRows(field, running);
+  assert.deepEqual(passed.map((row) => row.bib), [1, 2, 3, 4]);
+  assert.equal(passed[3].kind, "start");
+  assert.equal(passed[2].kind, "start");
+  assert.equal(passed[1].kind, "finish");
+  const passedModel = raceModel({
+    payload: running,
+    field,
+    timing: new Map([
+      ["1", { startMs: 10, finishMs: 70 }],
+      ["2", { startMs: 20, finishMs: 80 }],
+      ["4", { startMs: 40, finishMs: null }],
+    ]),
+  });
+  assert.deepEqual(passedModel.recent.map((row) => row.bib), [2, 1]);
+  assert.equal(passedModel.recent[0].syncAt, 80);
+  assert.deepEqual(passedModel.started.map((row) => row.bib), [4, 3, 2, 1]);
+  assert.equal(passedModel.started[0].syncAt, 40);
+  const cc = startedRows(null, {
+    run: 1,
+    clocks: { 2: { start: "11:31:00" }, 7: { start: "11:30:00" } },
+    onCourse: [{ bib: 2, name: "Weng Lotta", nation: "NOR" }],
+    results: [{ bib: 7, name: "Klaebo Johannes", nation: "NOR", status: "finish", time: "28:00.00" }],
+  });
+  assert.deepEqual(cc.map((row) => [row.bib, row.kind]), [[7, "finish"], [2, "start"]]);
   assert.equal(ccLivePayload("<lt>a:0:{}</lt>", "cc0578"), null);
   const qualXml = xml.replace('s:6:"finish"', 's:1:"q"');
   const qual = ccLivePayload(qualXml, "cc0578");

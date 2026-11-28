@@ -105,6 +105,7 @@ export function renderRacePage(root, view, actions) {
     }
   }
   page.append(course);
+  if (view.model.recent?.length) page.append(passedSection("Finished", view.model.recent, actions));
 
   if (view.model.leader) {
     const leader = el("section", "leader-card");
@@ -153,6 +154,9 @@ export function renderRacePage(root, view, actions) {
     coming.append(list);
   }
   page.append(coming);
+  if (view.model.started?.length) {
+    page.append(passedSection(`Started · ${view.model.started.length}`, view.model.started, actions));
+  }
 
   const results = el("section", "results-fold");
   const toggle = el("button", "fold", view.resultsOpen ? "Hide results" : "Results");
@@ -205,6 +209,25 @@ export function renderRacePage(root, view, actions) {
 
   if (actions.liveHref) page.append(textLink(actions.liveHref, "FIS timing"));
   root.append(page);
+}
+
+function passedSection(title, rows, actions) {
+  const section = el("section", "passed");
+  section.append(el("p", "role", title));
+  const list = el("ol", "coming-list passed-list");
+  for (const skier of rows) {
+    const li = el("li", skier.highlight || skier.skiing ? "spot" : "");
+    li.append(el("b", "bib", String(skier.bib)));
+    const name = el("span", "nm");
+    name.append(el("span", "", who(skier.nation, skier.name)));
+    if (skier.dnf) name.append(el("span", "run1", "DNF"));
+    li.append(name);
+    const sync = syncControl(`${skier.bib} ${skier.name}`, skier.syncAt, actions.onSync);
+    if (sync) li.append(sync);
+    list.append(li);
+  }
+  section.append(list);
+  return section;
 }
 
 function textLink(href, label) {

@@ -419,6 +419,74 @@ function comingLine(athlete, run) {
   return [run1.time, ordinal(run1.rank), run1.rank === 1 ? "" : run1.diff].filter(Boolean).join(" · ");
 }
 
+const GONE = new Set(["finish", "dnf", "dsq", "dq", "dqf", "q", "nq", "ral"]);
+export const RECENT_FINISHERS = 6;
+
+function startSortKey(person, clocks, run) {
+  const pos = Number(person?.pos);
+  if (Number.isFinite(pos) && pos > 0) return pos - 1;
+  const clock = clocks?.[person?.bib] || clocks?.[String(person?.bib ?? "")];
+  const match = /^(\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec(String(clock?.start || ""));
+  if (match) return Number(match[1]) * 3600 + Number(match[2]) * 60 + Number(match[3] || 0);
+  const bib = Number(person?.bib);
+  if (Number(run) === 1 && Number.isFinite(bib)) return bib - 1;
+  return Number.isFinite(bib) ? bib : 0;
+}
+
+/**
+ * Everyone who has left the start in this run, in start order.
+ * On-course skiers are included. People still waiting are not.
+ */
+export function startedRows(field, payload) {
+  const run = Number(payload?.run) || 1;
+  const list = field?.runs?.[Math.max(0, run - 1)] || [];
+  const skiing = new Set((payload?.onCourse || []).map((person) => String(person?.bib ?? "")));
+  if (list.length) {
+    return list.flatMap((athlete) => {
+      const status = String(athlete.status || "").toLowerCase();
+      const on = skiing.has(String(athlete.bib));
+      if (!on && !GONE.has(status)) return [];
+      if (status === "dns") return [];
+      const dnf = !on && status !== "finish" && status !== "q" && status !== "nq";
+      return [{
+        bib: athlete.bib,
+        name: displayName(athlete.name || ""),
+        nation: athlete.nation || "",
+        order: Number.isFinite(athlete.order) ? athlete.order : 0,
+        skiing: on,
+        dnf,
+        highlight: highlightNation(athlete.nation),
+        kind: on || dnf ? "start" : "finish",
+      }];
+    });
+  }
+  const clocks = payload?.clocks || {};
+  const byBib = new Map();
+  const add = (person, on) => {
+    if (!person || person.bib == null || person.bib === "") return;
+    const status = String(person.status || "").toLowerCase();
+    if (status === "dns") return;
+    const key = String(person.bib);
+    const prev = byBib.get(key);
+    const skiingNow = on || !!prev?.skiing;
+    const dnf = !skiingNow && !!status && status !== "finish" && status !== "q" && status !== "nq";
+    byBib.set(key, {
+      bib: person.bib,
+      name: displayName(person.name || prev?.name || ""),
+      nation: person.nation || prev?.nation || "",
+      order: startSortKey(person, clocks, run),
+      skiing: skiingNow,
+      dnf,
+      highlight: highlightNation(person.nation || prev?.nation),
+      kind: skiingNow || dnf ? "start" : "finish",
+    });
+  };
+  for (const person of payload?.results || []) add(person, false);
+  if (payload?.lastFinisher) add(payload.lastFinisher, false);
+  for (const person of payload?.onCourse || []) add(person, true);
+  return [...byBib.values()].sort((a, b) => a.order - b.order || Number(a.bib) - Number(b.bib));
+}
+
 export function stillToCome(field, { run = 1, onCourse = [], limit = Infinity } = {}) {
   const list = field?.runs?.[Math.max(0, Number(run) - 1)] || [];
   const skiing = new Set(onCourse.map((person) => String(person?.bib ?? person)));
@@ -590,7 +658,10 @@ function syncAt(timing, bib, kind) {
 
 function withSync(row, timing, kind) {
   if (!row) return row;
-  return { ...row, syncAt: syncAt(timing, row.bib, kind) };
+  const finish = syncAt(timing, row.bib, "finish");
+  const start = syncAt(timing, row.bib, "start");
+  const syncAtMs = kind === "start" ? (start ?? finish) : (finish ?? start);
+  return { ...row, syncAt: syncAtMs };
 }
 
 export function raceModel({
@@ -607,9 +678,15 @@ export function raceModel({
   const coming = field
     ? stillToCome(field, { run, onCourse: payload?.onCourse || [] })
     : relayComing(payload);
+  const started = payload ? startedRows(field, payload) : [];
+  const finished = started.filter((row) => !row.skiing && !row.dnf);
+  const recent = finished.slice(-RECENT_FINISHERS).reverse().map((row) => withSync(row, timing, row.kind));
+  const allStarted = [...started].reverse().map((row) => withSync(row, timing, row.kind));
   return {
     status: payload ? statusModel(payload) : { text: judged ? "Judged event" : "", progress: 0, dnf: "" },
     onCourse: onCourse.map((row) => withSync(row, timing, "start")),
+    recent,
+    started: allStarted,
     coming: coming.map((row) => withSync(row, timing, "start")),
     leader: payload ? withSync(leaderModel(payload), timing, "finish") : null,
     last: payload ? withSync(finisherModel(payload), timing, "finish") : null,
