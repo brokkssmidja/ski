@@ -380,6 +380,8 @@ a.race-open, a.hero.race-open {
   gap: 8px; align-items: center; min-height: 48px; padding: 4px 6px;
 }
 .result-list li { grid-template-columns: 1.6rem minmax(0, 1fr) auto auto; }
+.passed-list li { grid-template-columns: 2.2rem minmax(0, 1fr) auto; }
+.passed .role { margin: 0; }
 .coming-list .queue { color: var(--muted); font-weight: 700; font-size: 0.78rem; }
 .coming-list .bib, .on-skier .bib { font-variant-numeric: tabular-nums; }
 .coming-list .nm, .result-list .nm { min-width: 0; }
