@@ -221,8 +221,22 @@ export function parseTimingXml(xml) {
   }
   return {
     message: typeof root.message === "string" ? root.message : "",
+    runStart: alpineRunStart(root),
     runs,
   };
+}
+
+function alpineRunStart(root) {
+  const info = root?.runinfo?.[0]?.[0];
+  if (!info) return "";
+  const year = Number(info[2]);
+  const month = Number(info[3]);
+  const day = Number(info[4]);
+  const hour = Number(info[5]);
+  const minute = Number(info[6]);
+  if (![year, month, day, hour, minute].every((n) => Number.isFinite(n)) || year < 2000) return "";
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${year}-${pad(month)}-${pad(day)}T${pad(hour)}:${pad(minute)}`;
 }
 
 const CC_OUT = new Set(["dnf", "dns", "dsq", "dq", "dqf", "ral"]);
@@ -297,6 +311,14 @@ export function ccLivePayload(xml, codex) {
     dnf: out.length,
   };
   if (waiting.length) counts.remaining = waiting.length;
+  const clocks = {};
+  for (const athlete of athletes) {
+    if (athlete.startSec == null && athlete.timeMs == null) continue;
+    clocks[athlete.bib] = {
+      start: clockFromSec(athlete.startSec),
+      timeMs: athlete.timeMs,
+    };
+  }
   const leader = ranked[0] || null;
   const last = ranked.reduce((pick, athlete) => {
     const stamp = (athlete.startSec ?? -1) * 1000 + athlete.timeMs;
@@ -349,7 +371,16 @@ export function ccLivePayload(xml, codex) {
       status: "finish",
     },
     message: typeof root.message === "string" ? root.message : "",
+    clocks,
   };
+}
+
+function clockFromSec(sec) {
+  if (!Number.isFinite(sec)) return "";
+  const hour = Math.floor(sec / 3600);
+  const minute = Math.floor((sec % 3600) / 60);
+  const second = sec % 60;
+  return [hour, minute, second].map((n) => String(n).padStart(2, "0")).join(":");
 }
 
 function ccHasTiming(payload) {
@@ -473,6 +504,7 @@ export function finisherModel(payload) {
       name: displayName(last.name || ""),
       nation: last.nation || "",
       time: last.time || "",
+      bib: last.bib ?? "",
       delta: "NEW LEADER",
       tone: "good",
     };
@@ -483,6 +515,7 @@ export function finisherModel(payload) {
     name: displayName(last.name || ""),
     nation: last.nation || "",
     time: last.time || "",
+    bib: last.bib ?? "",
     delta: [gap, place].filter(Boolean).join(" → "),
     tone: gap.startsWith("-") ? "good" : "bad",
   };
@@ -549,7 +582,26 @@ function relayComing(payload) {
   }));
 }
 
-export function raceModel({ payload = null, field = null, at = null, now = Date.now(), judged = false } = {}) {
+function syncAt(timing, bib, kind) {
+  const row = timing?.get?.(String(bib));
+  const at = kind === "finish" ? row?.finishMs : row?.startMs;
+  return Number.isFinite(at) ? at : null;
+}
+
+function withSync(row, timing, kind) {
+  if (!row) return row;
+  return { ...row, syncAt: syncAt(timing, row.bib, kind) };
+}
+
+export function raceModel({
+  payload = null,
+  field = null,
+  at = null,
+  freshAt = null,
+  now = Date.now(),
+  judged = false,
+  timing = null,
+} = {}) {
   const run = Number(payload?.run) || 1;
   const onCourse = payload ? onCourseCards(payload, field) : [];
   const coming = field
@@ -557,12 +609,12 @@ export function raceModel({ payload = null, field = null, at = null, now = Date.
     : relayComing(payload);
   return {
     status: payload ? statusModel(payload) : { text: judged ? "Judged event" : "", progress: 0, dnf: "" },
-    onCourse,
-    coming,
-    leader: payload ? leaderModel(payload) : null,
-    last: payload ? finisherModel(payload) : null,
-    results: payload ? resultRows(payload) : [],
-    age: ageLabel(at, now),
+    onCourse: onCourse.map((row) => withSync(row, timing, "start")),
+    coming: coming.map((row) => withSync(row, timing, "start")),
+    leader: payload ? withSync(leaderModel(payload), timing, "finish") : null,
+    last: payload ? withSync(finisherModel(payload), timing, "finish") : null,
+    results: payload ? resultRows(payload).map((row) => withSync(row, timing, "finish")) : [],
+    age: ageLabel(Number.isFinite(freshAt) ? freshAt : at, now),
     judged,
     clear: !onCourse.length,
   };

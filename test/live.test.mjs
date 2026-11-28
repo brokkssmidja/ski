@@ -4,6 +4,12 @@ import {
   athleteDiff,
   countsLine,
   delayFromTap,
+  emptyMarks,
+  feedInstant,
+  observeMarks,
+  parseStartInterval,
+  skierTiming,
+  venueInstant,
   emptyStartLog,
   explicitStartMs,
   formatDiff,
@@ -192,6 +198,115 @@ test("the relay shape has no start clock, so the first on-course sighting is the
   assert.equal(startFor(clocked, 2, holdener).partial, false);
   assert.equal(startFor(clocked, 2, holdener).at, Date.parse("2026-11-14T12:36:10.000Z"));
   assert.equal(startFor(clocked, 1, holdener), null);
+});
+
+test("a sync tap is the skier's start or finish, not when the page first noticed them", () => {
+  assert.equal(parseStartInterval("Start interval 1min30s"), 90_000);
+  assert.equal(parseStartInterval("Start interval 40s"), 40_000);
+  const race = { date: "2026-11-28", tz: "America/New_York" };
+  const field = {
+    message: "Start interval 1min30s",
+    runStart: "2026-11-28T09:30",
+    runs: [[
+      { bib: 19, order: 18, timeMs: 64_420, status: "finish" },
+      { bib: 24, order: 23, timeMs: null, status: "" },
+    ]],
+  };
+  const payload = { run: 1, message: field.message, runStart: field.runStart, status: "live" };
+  const gun = venueInstant(field.runStart, race.tz);
+  assert.equal(gun, Date.parse("2026-11-28T14:30:00.000Z"));
+  const scheduled = skierTiming({ payload, field, race, marks: emptyMarks() });
+  const start19 = gun + 18 * 90_000;
+  assert.equal(scheduled.get("19").startMs, null);
+  assert.equal(scheduled.get("19").finishMs, null);
+
+  const openedAt = Date.parse("2026-11-28T15:04:00.000Z");
+  const opened = observeMarks(emptyMarks(), {
+    run: 1,
+    onCourse: [{ bib: 19 }],
+    results: [],
+    updatedAt: "2026-11-28T15:04:00.000Z",
+  }, openedAt);
+  const untouched = skierTiming({ payload, field, race, marks: opened });
+  assert.equal(untouched.get("19").startMs, null);
+  assert.equal(feedInstant({ updatedAt: "2026-11-28T15:02:00.000Z" }, openedAt), Date.parse("2026-11-28T15:02:00.000Z"));
+
+  const slip = 5.5 * 60 * 1000;
+  const start24 = gun + 23 * 90_000 + slip;
+  const caught = observeMarks(opened, {
+    run: 1,
+    onCourse: [{ bib: 24 }],
+    results: [{ bib: 19, time: "1:04.42", status: "finish" }],
+    lastFinisher: { bib: 19, time: "1:04.42" },
+    message: field.message,
+    updatedAt: new Date(start24).toISOString(),
+  }, start24 + 1000);
+  const timed = skierTiming({ payload, field, race, marks: caught });
+  assert.equal(timed.get("24").startMs, start24);
+  assert.equal(timed.get("19").startMs, start19 + slip);
+  assert.equal(timed.get("19").finishMs, start19 + slip + 64_420);
+  const tap = timed.get("19").finishMs + 120_000;
+  assert.equal(delayFromTap(tap, timed.get("19").finishMs), 120_000);
+  assert.equal(delayFromTap(start24 + 90_000, timed.get("24").startMs), 90_000);
+
+  const placed = {
+    run: 1,
+    message: "Start interval 1min30s",
+    runStart: "2026-11-28T09:30 (local venue time)",
+    onCourse: [{ bib: 29, name: "Marta BASSINO" }],
+    nextOnCourse: [{ pos: 30, bib: 30, name: "Lisa NYBERG" }],
+    currentLeader: { bib: 5, time: "1:01.23", timeMs: 61_230 },
+    lastFinisher: { bib: 29, time: "1:03.84" },
+  };
+  const relayOnly = skierTiming({
+    payload: placed,
+    race,
+    marks: { ...emptyMarks(), anchor: { bib: "30", kind: "start", at: gun + 29 * 90_000 } },
+  });
+  assert.equal(relayOnly.get("5").startMs, gun + 4 * 90_000);
+  assert.equal(relayOnly.get("5").finishMs, gun + 4 * 90_000 + 61_230);
+  assert.equal(relayOnly.get("30").startMs, gun + 29 * 90_000);
+  assert.equal(relayOnly.get("29").finishMs, gun + 28 * 90_000 + 63_840);
+  const duringBreak = skierTiming({
+    payload: {
+      run: 1,
+      message: "TV break after bib 30 NYBERG Lisa (SWE)",
+      runStart: "2026-11-28T09:30 (local venue time)",
+      onCourse: [{ bib: 30 }],
+      currentLeader: { bib: 5, timeMs: 61_230, time: "1:01.23" },
+    },
+    race,
+    marks: { ...emptyMarks(), intervalMs: 90_000, anchor: { bib: "30", kind: "start", at: gun + 29 * 90_000 } },
+  });
+  assert.equal(duringBreak.get("30").startMs, gun + 29 * 90_000);
+  assert.equal(duringBreak.get("5").finishMs, gun + 4 * 90_000 + 61_230);
+});
+
+test("a cross-country start clock is the sync time, and a finish is that clock plus the race time", () => {
+  const race = { date: "2026-11-27", tz: "Europe/Helsinki" };
+  const start = venueInstant("11:30:30", race.tz, race.date);
+  assert.equal(start, Date.parse("2026-11-27T09:30:30.000Z"));
+  const payload = {
+    run: 1,
+    clocks: { 1: { start: "11:30:30", timeMs: 1_704_830 }, 2: { start: "11:31:00", timeMs: null } },
+  };
+  const timed = skierTiming({ payload, race, marks: emptyMarks() });
+  assert.equal(timed.get("1").startMs, start);
+  assert.equal(timed.get("1").finishMs, start + 1_704_830);
+  assert.equal(timed.get("2").startMs, start + 30_000);
+  assert.equal(timed.get("2").finishMs, null);
+  const slipped = observeMarks(observeMarks(emptyMarks(), {
+    run: 1, onCourse: [], results: [], message: "",
+  }, start), {
+    run: 1,
+    onCourse: [{ bib: 2 }],
+    results: [],
+    message: "",
+    updatedAt: new Date(start + 90_000).toISOString(),
+  }, start + 91_000);
+  const still = skierTiming({ payload, race, marks: slipped });
+  assert.equal(still.get("1").startMs, start);
+  assert.equal(still.get("2").startMs, start + 30_000);
 });
 
 test("a sync tap is the gap from the start, and nudges stay in range", () => {

@@ -1,5 +1,7 @@
 /** Live standings from the public FIS timing relay. Pure helpers; the page polls. */
 
+import { zonedTimeToUtc } from "./schedule.js";
+
 export const LIVE_RELAY = "https://relay.olaforsstromolsson.workers.dev/fis/live";
 
 const LIVE_STATUS = new Set(["scheduled", "live", "between_runs", "finished"]);
@@ -264,6 +266,250 @@ export function startFor(log, run, person) {
   const id = skierId(person);
   if (!id || !log?.starters) return null;
   return log.starters[`${Number(run) || 0}:${id}`] || null;
+}
+
+/** "Start interval 1min30s" or "40s" from the FIS timing message. */
+export function parseStartInterval(message) {
+  const text = String(message || "");
+  const both = /(\d+)\s*min\s*(\d+)\s*s/i.exec(text);
+  if (both) return (Number(both[1]) * 60 + Number(both[2])) * 1000;
+  const mins = /(\d+)\s*min/i.exec(text);
+  if (mins) return Number(mins[1]) * 60 * 1000;
+  const secs = /(\d+)\s*s/i.exec(text);
+  if (secs) return Number(secs[1]) * 1000;
+  return null;
+}
+
+/**
+ * A venue-local clock as UTC milliseconds.
+ * `value` is "HH:MM", "HH:MM:SS", or "YYYY-MM-DDTHH:MM[:SS]".
+ */
+export function venueInstant(value, timeZone, dateFallback = "") {
+  const text = String(value || "").trim();
+  let date = dateFallback || "";
+  let clock = text;
+  const full = /^(\d{4}-\d{2}-\d{2})[T ](\d{1,2}:\d{2}(?::\d{2})?)/.exec(text);
+  if (full) {
+    date = full[1];
+    clock = full[2];
+  }
+  const hm = /^(\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec(clock);
+  if (!hm || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !timeZone) return null;
+  const base = zonedTimeToUtc(date, `${hm[1].padStart(2, "0")}:${hm[2]}`, timeZone);
+  return base.getTime() + Number(hm[3] || 0) * 1000;
+}
+
+/**
+ * When the feed says this update happened.
+ * The poll can land after the file, so a nearby updatedAt beats the fetch time.
+ * A delayed snapshot's age is not a feed time.
+ */
+export function feedInstant(payload, observedAt) {
+  const updated = Date.parse(payload?.updatedAt || "");
+  if (
+    Number.isFinite(updated)
+    && Number.isFinite(observedAt)
+    && observedAt - updated <= 2 * 60 * 1000
+    && updated - observedAt < 30 * 1000
+  ) {
+    return updated;
+  }
+  return Number.isFinite(observedAt) ? observedAt : null;
+}
+
+export function emptyMarks() {
+  return { primed: false, run: 0, on: [], done: [], anchor: null, seen: {} };
+}
+
+function markedBibs(list) {
+  const bibs = (Array.isArray(list) ? list : [])
+    .map((person) => (person?.bib == null ? "" : String(person.bib)))
+    .filter(Boolean);
+  return [...new Set(bibs)];
+}
+
+/**
+ * Remember start and finish instants the live feed actually shows.
+ * The first payload only records who is already out, so a late open cannot
+ * pretend that moment was the start. A later poll that adds one skier stamps
+ * that start, and one new finisher stamps that finish.
+ */
+export function observeMarks(prev, payload, observedAt) {
+  const run = Number(payload?.run) || 0;
+  const same = prev && prev.run === run ? prev : emptyMarks();
+  const at = feedInstant(payload, observedAt);
+  const on = markedBibs(payload?.onCourse);
+  const done = markedBibs([
+    ...(Array.isArray(payload?.results) ? payload.results.filter((row) => row?.time || row?.status === "finish") : []),
+    payload?.lastFinisher?.time ? payload.lastFinisher : null,
+  ]);
+  const seen = { ...same.seen };
+  let anchor = same.anchor || null;
+  if (same.primed && at != null) {
+    const wasOn = new Set(same.on);
+    const wasDone = new Set(same.done);
+    const newOn = on.filter((bib) => !wasOn.has(bib) && !wasDone.has(bib) && !seen[bib]?.startAt);
+    const newDone = done.filter((bib) => !wasDone.has(bib) && !seen[bib]?.finishAt);
+    const interval = parseStartInterval(payload?.message);
+    if (newOn.length === 1) {
+      const bib = newOn[0];
+      seen[bib] = { ...(seen[bib] || {}), startAt: at };
+      anchor = { bib, at, kind: "start" };
+    } else if (!interval && newOn.length > 1 && newOn.length <= 8) {
+      for (const bib of newOn) seen[bib] = { ...(seen[bib] || {}), startAt: at };
+    }
+    if (newDone.length === 1 && newOn.length === 0) {
+      const bib = newDone[0];
+      seen[bib] = { ...(seen[bib] || {}), finishAt: at };
+      anchor = { bib, at, kind: "finish" };
+    }
+  }
+  return { primed: true, run, on, done, anchor, seen };
+}
+
+function relayAthletes(payload) {
+  const run = Number(payload?.run) || 1;
+  const people = [
+    ...(Array.isArray(payload?.onCourse) ? payload.onCourse : []),
+    ...(Array.isArray(payload?.nextOnCourse) ? payload.nextOnCourse : []),
+    ...(Array.isArray(payload?.results) ? payload.results : []),
+    payload?.lastFinisher,
+    payload?.currentLeader,
+  ];
+  const out = [];
+  const seen = new Set();
+  for (const person of people) {
+    if (!person || person.bib == null || person.bib === "") continue;
+    const key = String(person.bib);
+    const pos = Number(person.pos);
+    let order = Number.isFinite(pos) && pos > 0 ? pos - 1 : null;
+    const bib = Number(person.bib);
+    if (order == null && run === 1 && Number.isFinite(bib) && bib > 0) order = bib - 1;
+    const timeMs = Number.isFinite(person.timeMs) ? person.timeMs : parseRaceTime(person.time);
+    if (seen.has(key)) {
+      const prev = out.find((athlete) => String(athlete.bib) === key);
+      if (prev && !Number.isFinite(prev.timeMs) && Number.isFinite(timeMs)) prev.timeMs = timeMs;
+      if (prev && prev.order == null && order != null) prev.order = order;
+      continue;
+    }
+    seen.add(key);
+    out.push({ bib: person.bib, order, timeMs });
+  }
+  return out;
+}
+
+function runAthletes(field, run) {
+  const list = field?.runs?.[Math.max(0, Number(run) - 1)];
+  return Array.isArray(list) ? list : [];
+}
+
+function athleteDuration(athlete, run) {
+  const total = Number(athlete?.timeMs);
+  if (!Number.isFinite(total)) return null;
+  if (Number(run) >= 2 && Number.isFinite(athlete?.run1?.timeMs)) {
+    const leg = total - athlete.run1.timeMs;
+    return leg > 0 ? leg : null;
+  }
+  return total;
+}
+
+/**
+ * Absolute start and finish for every skier we can place.
+ * A start clock on the row wins. Otherwise the run start plus the start
+ * interval, shifted when a later poll catches a real start or finish.
+ * Per-skier clocks are not shifted.
+ */
+export function skierTiming({ payload = null, field = null, race = null, marks = null } = {}) {
+  const run = Number(payload?.run) || 1;
+  const zone = race?.tz || "";
+  const rows = new Map();
+  for (const athlete of runAthletes(field, run)) {
+    if (athlete?.bib == null) continue;
+    rows.set(String(athlete.bib), { ...athlete, clocked: false });
+  }
+  for (const athlete of relayAthletes(payload)) {
+    const key = String(athlete.bib);
+    const prev = rows.get(key);
+    if (prev) {
+      if (!Number.isFinite(prev.timeMs) && Number.isFinite(athlete.timeMs)) prev.timeMs = athlete.timeMs;
+      if (prev.order == null && athlete.order != null) prev.order = athlete.order;
+      continue;
+    }
+    rows.set(key, { ...athlete, clocked: false });
+  }
+  const clocks = payload?.clocks && typeof payload.clocks === "object" ? payload.clocks : {};
+  for (const [bib, clock] of Object.entries(clocks)) {
+    if (!clock || typeof clock !== "object") continue;
+    const prev = rows.get(String(bib)) || { bib };
+    rows.set(String(bib), {
+      ...prev,
+      start: clock.start || prev.start || "",
+      timeMs: Number.isFinite(clock.timeMs) ? clock.timeMs : prev.timeMs,
+      clocked: !!clock.start,
+    });
+  }
+  const resultTime = new Map();
+  for (const row of Array.isArray(payload?.results) ? payload.results : []) {
+    if (row?.bib == null) continue;
+    const ms = Number.isFinite(row.timeMs) ? row.timeMs : parseRaceTime(row.time);
+    if (ms != null) resultTime.set(String(row.bib), ms);
+  }
+  const runStart = payload?.runStart || field?.runStart || "";
+  const interval = parseStartInterval(payload?.message || field?.message)
+    || (Number.isFinite(marks?.intervalMs) ? marks.intervalMs : null);
+  const gun = venueInstant(runStart, zone, race?.date || "");
+  const base = new Map();
+  for (const [bib, athlete] of rows) {
+    let startMs = null;
+    if (athlete.start) startMs = venueInstant(athlete.start, zone, race?.date || "");
+    else if (!athlete.clocked && gun != null && interval != null && athlete.order != null) {
+      startMs = gun + athlete.order * interval;
+    }
+    const dur = athleteDuration(
+      { ...athlete, timeMs: Number.isFinite(athlete.timeMs) ? athlete.timeMs : resultTime.get(bib) },
+      run,
+    );
+    base.set(bib, {
+      startMs,
+      finishMs: startMs != null && dur != null ? startMs + dur : null,
+      clocked: !!athlete.clocked,
+    });
+  }
+  let slip = null;
+  const anchor = marks?.anchor;
+  if (anchor && Number.isFinite(anchor.at)) {
+    const row = base.get(String(anchor.bib));
+    if (row && !row.clocked && row.startMs != null) {
+      if (anchor.kind === "start") slip = anchor.at - row.startMs;
+      else if (anchor.kind === "finish" && row.finishMs != null && row.finishMs > row.startMs) {
+        slip = anchor.at - (row.finishMs - row.startMs) - row.startMs;
+      }
+    }
+  }
+  if (slip != null) {
+    for (const row of base.values()) {
+      if (row.clocked) continue;
+      if (row.startMs != null) row.startMs += slip;
+      if (row.finishMs != null) row.finishMs += slip;
+    }
+  } else {
+    // The published run start slips when a race is held. Until a live start or
+    // finish places the grid, those times are not safe to sync from.
+    for (const row of base.values()) {
+      if (row.clocked) continue;
+      row.startMs = null;
+      row.finishMs = null;
+    }
+  }
+  const seen = marks?.seen && typeof marks.seen === "object" ? marks.seen : {};
+  for (const [bib, stamp] of Object.entries(seen)) {
+    const row = base.get(bib) || { startMs: null, finishMs: null, clocked: false };
+    if (row.clocked) continue;
+    if (Number.isFinite(stamp?.startAt)) row.startMs = stamp.startAt;
+    if (Number.isFinite(stamp?.finishAt)) row.finishMs = stamp.finishAt;
+    base.set(bib, row);
+  }
+  return base;
 }
 
 /** Tap time minus the skier's start. Early taps stay at 0. Capped at 20 minutes. */
