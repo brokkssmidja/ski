@@ -5,6 +5,7 @@ import {
   cardStatus,
   countsLine,
   delayFromTap,
+  emptyMarks,
   emptyStartLog,
   formatTvDelay,
   holdMessage,
@@ -14,6 +15,7 @@ import {
   nudgeDelay,
   observeStarts,
   onCourse,
+  parseStartInterval,
   parseTvDelay,
   pollDelay,
   pruneSnapshots,
@@ -22,7 +24,9 @@ import {
   relayUrl,
   runLabel,
   serializeTvDelay,
+  observeMarks,
   skierId,
+  skierTiming,
   snapshotAt,
   startFor,
   statusLabel,
@@ -756,6 +760,32 @@ function ensureLive() {
   }
 }
 
+const INTERVAL_KEY = "ski-start-interval";
+
+function readStoredInterval(codex) {
+  try {
+    const data = JSON.parse(localStorage.getItem(INTERVAL_KEY) || "{}");
+    const row = data[String(codex || "").toLowerCase()];
+    const interval = Number(row?.intervalMs);
+    const savedAt = Number(row?.savedAt);
+    if (!Number.isFinite(interval) || interval <= 0 || !Number.isFinite(savedAt)) return null;
+    if (Date.now() - savedAt > 12 * 60 * 60 * 1000) return null;
+    return interval;
+  } catch {
+    return null;
+  }
+}
+
+function writeStoredInterval(codex, intervalMs) {
+  try {
+    const data = JSON.parse(localStorage.getItem(INTERVAL_KEY) || "{}");
+    data[String(codex || "").toLowerCase()] = { intervalMs, savedAt: Date.now() };
+    localStorage.setItem(INTERVAL_KEY, JSON.stringify(data));
+  } catch {
+    /* private mode */
+  }
+}
+
 function readStoredDelay(codex) {
   try {
     return parseTvDelay(localStorage.getItem(TV_DELAY_KEY), codex, Date.now());
@@ -787,6 +817,24 @@ function adjustDelay(id, delayMs) {
   session.delayMs = delayMs;
   session.syncNote = "";
   writeStoredDelay(session.codex, delayMs);
+  publishRace(session, Date.now());
+  paintLiveSlots(id);
+  const race = races.find((item) => item.id === id);
+  if (race) {
+    paintHeading(race);
+    paintRace(race);
+    paintBadge(race);
+  }
+}
+
+function syncAt(id, eventAt) {
+  const session = liveSessions.get(id);
+  if (!session || !Number.isFinite(eventAt)) return;
+  const delay = delayFromTap(Date.now(), eventAt);
+  if (delay == null) return;
+  session.delayMs = delay;
+  session.syncNote = "";
+  writeStoredDelay(session.codex, delay);
   publishRace(session, Date.now());
   paintLiveSlots(id);
   const race = races.find((item) => item.id === id);
@@ -1076,12 +1124,21 @@ function paintRace(race) {
   if (!raceEl || findRace(location.hash, races)?.id !== race.id) return;
   const session = liveSessions.get(race.id);
   const shown = session?.shown;
+  const latest = session?.buffer?.length ? session.buffer[session.buffer.length - 1].at : null;
+  const timing = skierTiming({
+    payload: session?.payload || shown?.payload || null,
+    field: session?.field || shown?.field || null,
+    race,
+    marks: session?.marks,
+  });
   const model = raceModel({
     payload: shown?.payload || null,
     field: shown?.field || null,
     at: shown?.at,
+    freshAt: latest,
     now: Date.now(),
     judged: race.sport === "freeski",
+    timing,
   });
   renderRacePage(raceEl, {
     title: race.discipline,
@@ -1091,20 +1148,15 @@ function paintRace(race) {
     times: timesNode(race, "p"),
     team: contenderNode(race),
     model,
-    updatedAt: shown?.at,
+    updatedAt: latest ?? shown?.at,
     delayMs: session?.delayMs || 0,
     delayOpen: !!session?.delayOpen,
     resultsOpen: !!session?.resultsOpen,
-    syncNote: session?.syncNote || "",
     waiting: !shown && race.sport !== "freeski",
   }, {
     onBack: () => { location.hash = ""; },
     liveHref: ccLiveHref(session?.shown?.payload?.timingCodex) || liveTiming(race, clock)?.href || liveHref(race),
-    canSync: (person) => {
-      if (!session?.shown || session.viewAt == null) return false;
-      return !!syncReady(session.starts, Number(session.shown.payload?.run) || 0, person, session.viewAt);
-    },
-    onSync: (person) => syncSkier(race.id, person),
+    onSync: (at) => syncAt(race.id, at),
     onNudge: (delta) => adjustDelay(race.id, nudgeDelay(session?.delayMs || 0, delta)),
     onLive: () => adjustDelay(race.id, 0),
     onToggleResults: () => {
@@ -1208,9 +1260,7 @@ async function pollRace(race) {
           if (err?.name === "AbortError") throw err;
           return { response: null, data: null };
         }),
-      xmlUrl
-        ? fetch(xmlUrl, { cache: "no-store", signal: abort.signal }).then((response) => (response.ok ? response.text() : "")).catch(() => "")
-        : Promise.resolve(""),
+      xmlUrl ? within(fetchCcXml(xmlUrl, abort.signal), 8000) : Promise.resolve(""),
       ccUrl ? within(fetchCcXml(ccUrl, abort.signal), 8000) : Promise.resolve(""),
       qualUrl ? within(fetchCcXml(qualUrl, abort.signal), 8000) : Promise.resolve(""),
     ]);
@@ -1229,8 +1279,17 @@ async function pollRace(race) {
       session.status = data.status;
       session.payload = data;
       session.starts = observeStarts(session.starts, data, at);
+      session.marks = observeMarks(session.marks, data, at);
       const field = xmlText ? parseTimingXml(xmlText) : null;
       if (field) session.field = field;
+      const interval = parseStartInterval(data.message) || parseStartInterval(field?.message);
+      if (interval) {
+        session.marks = { ...session.marks, intervalMs: interval };
+        writeStoredInterval(session.codex, interval);
+      } else if (!session.marks?.intervalMs) {
+        const saved = readStoredInterval(session.codex);
+        if (saved) session.marks = { ...session.marks, intervalMs: saved };
+      }
       const cutoff = at - 20 * 60 * 1000;
       session.buffer = session.buffer.filter((snap) => snap.at >= cutoff);
       session.buffer.push({ at, payload: data, field: field || session.field || null });
@@ -1272,6 +1331,7 @@ function openFeed(race) {
       viewAt: cached?.at ?? null,
       delayMs: codex ? readStoredDelay(codex) : 0,
       starts: emptyStartLog(),
+      marks: emptyMarks(),
       status: cached?.payload?.status || null,
       error: null,
       expanded: false,

@@ -130,6 +130,14 @@ test("cross-country timing comes from the hyphenated main.xml, not the relay pat
   assert.equal(model.onCourse[0].name, "Lotta Weng");
   assert.equal(model.leader.name, "Cloe Pagnier");
   assert.equal(model.coming[0].name, "Frida Karlsson");
+  assert.equal(data.clocks[1].start, "11:30:30");
+  assert.equal(data.clocks[2].start, "11:31:00");
+  assert.equal(model.onCourse[0].syncAt, null);
+  const timed = new Map([["2", { startMs: 5_000, finishMs: null }], ["1", { startMs: 1_000, finishMs: 6_000 }]]);
+  const synced = raceModel({ payload: data, at: 0, now: 1000, timing: timed });
+  assert.equal(synced.onCourse[0].syncAt, 5_000);
+  assert.equal(synced.leader.syncAt, 6_000);
+  assert.equal(synced.coming[0].syncAt, null);
   assert.equal(ccLivePayload("<lt>a:0:{}</lt>", "cc0578"), null);
   const qualXml = xml.replace('s:6:"finish"', 's:1:"q"');
   const qual = ccLivePayload(qualXml, "cc0578");

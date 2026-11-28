@@ -14,6 +14,15 @@ function who(nation, name) {
   return [nationFlag(nation), nation, name].filter(Boolean).join(" ");
 }
 
+function syncControl(name, at, onSync) {
+  if (!Number.isFinite(at) || !onSync) return null;
+  const button = el("button", "sync", "Sync");
+  button.type = "button";
+  button.setAttribute("aria-label", `Sync TV to ${name}`);
+  button.addEventListener("click", () => onSync(at));
+  return button;
+}
+
 export function renderRacePage(root, view, actions) {
   root.replaceChildren();
   const page = el("article", "race-page");
@@ -90,15 +99,8 @@ export function renderRacePage(root, view, actions) {
       name.append(el("p", "nm", who(skier.nation, skier.name)));
       if (skier.note) name.append(el("p", "note", skier.note));
       row.append(name);
-      const sync = el("button", "sync", "Sync");
-      sync.type = "button";
-      sync.setAttribute("aria-label", `Sync TV to ${skier.bib} ${skier.name}`);
-      sync.disabled = !actions.canSync?.(skier.person);
-      sync.title = sync.disabled
-        ? "Waiting until the live timing shows this start."
-        : "Tap when this skier leaves the start on TV.";
-      sync.addEventListener("click", () => actions.onSync?.(skier.person));
-      row.append(sync);
+      const sync = syncControl(`${skier.bib} ${skier.name}`, skier.syncAt, actions.onSync);
+      if (sync) row.append(sync);
       course.append(row);
     }
   }
@@ -107,7 +109,11 @@ export function renderRacePage(root, view, actions) {
   if (view.model.leader) {
     const leader = el("section", "leader-card");
     leader.append(el("p", "role", view.model.leader.note));
-    leader.append(el("p", "lead-name", who(view.model.leader.nation, view.model.leader.name)));
+    const leadRow = el("div", "lead-row");
+    leadRow.append(el("p", "lead-name", who(view.model.leader.nation, view.model.leader.name)));
+    const leadSync = syncControl(view.model.leader.name, view.model.leader.syncAt, actions.onSync);
+    if (leadSync) leadRow.append(leadSync);
+    leader.append(leadRow);
     if (view.model.leader.time) leader.append(el("p", "lead-time", view.model.leader.time));
     page.append(leader);
   }
@@ -115,9 +121,11 @@ export function renderRacePage(root, view, actions) {
   if (view.model.last) {
     const last = el("section", "last-card");
     last.append(el("p", "role", "Last finisher"));
-    const line = el("p", "last-line");
+    const line = el("div", "last-line");
     line.append(el("span", "nm", who(view.model.last.nation, view.model.last.name)));
     if (view.model.last.time) line.append(el("span", "time", view.model.last.time));
+    const lastSync = syncControl(view.model.last.name, view.model.last.syncAt, actions.onSync);
+    if (lastSync) line.append(lastSync);
     last.append(line);
     if (view.model.last.delta) last.append(el("p", `delta ${view.model.last.tone}`, view.model.last.delta));
     page.append(last);
@@ -138,6 +146,8 @@ export function renderRacePage(root, view, actions) {
       name.append(el("span", "", who(skier.nation, skier.name)));
       if (skier.run1) name.append(el("span", "run1", skier.run1));
       li.append(name);
+      const sync = syncControl(`${skier.bib} ${skier.name}`, skier.syncAt, actions.onSync);
+      if (sync) li.append(sync);
       list.append(li);
     }
     coming.append(list);
@@ -159,6 +169,8 @@ export function renderRacePage(root, view, actions) {
       li.append(el("b", "place", row.rank === "" ? "" : String(row.rank)));
       li.append(el("span", "nm", who(row.nation, row.name)));
       li.append(el("span", "mark", row.mark));
+      const sync = syncControl(`${row.bib} ${row.name}`, row.syncAt, actions.onSync);
+      if (sync) li.append(sync);
       list.append(li);
     }
     results.append(list);
@@ -188,8 +200,6 @@ export function renderRacePage(root, view, actions) {
     live.addEventListener("click", () => actions.onLive?.());
     actionsRow.append(minus, plus, live);
     delay.append(actionsRow);
-    delay.append(el("p", "tv-hint", "Tap Sync when the skier on course leaves the start on TV."));
-    if (view.syncNote) delay.append(el("p", "tv-note", view.syncNote));
   }
   page.append(delay);
 

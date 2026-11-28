@@ -228,13 +228,13 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
   font-variant-numeric: tabular-nums;
 }
 .tv-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-.tv-actions button, .live-panel .sync {
+.tv-actions button, .sync {
   font: inherit; font-weight: 800; font-size: 0.92rem; color: var(--ink);
   background: var(--paper); border: 1px solid var(--line); border-radius: 999px;
   min-height: 44px; min-width: 44px; padding: 8px 14px; cursor: pointer;
   touch-action: manipulation;
 }
-.tv-actions button:disabled, .live-panel .sync:disabled { opacity: 0.4; cursor: default; }
+.tv-actions button:disabled, .sync:disabled { opacity: 0.4; cursor: default; }
 .tv-hint, .tv-note, .tv-wait {
   margin: 8px 0 0; color: var(--muted); font-size: 0.82rem; font-weight: 650;
 }
@@ -365,18 +365,21 @@ a.race-open, a.hero.race-open {
   padding: 12px 14px; border-radius: 16px; background: var(--paper); border: 1px solid var(--line);
 }
 .leader-card .role, .last-card .role, .coming .role, .results-fold .role { margin: 0; }
+.lead-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .lead-name, .last-line { margin: 6px 0 0; font-weight: 750; }
+.lead-row .lead-name { margin: 0; min-width: 0; }
 .lead-time { margin: 2px 0 0; font-size: 1.8rem; font-weight: 800; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
-.last-line { display: flex; justify-content: space-between; gap: 8px; }
+.last-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.last-line .nm { min-width: 0; }
 .delta { margin: 6px 0 0; font-weight: 800; font-variant-numeric: tabular-nums; }
 .delta.good { color: var(--good, #1c7c43); }
 .delta.bad { color: var(--bad, #b42318); }
 .coming-list, .result-list { list-style: none; margin: 8px 0 0; padding: 0; }
 .coming-list li, .result-list li {
-  display: grid; grid-template-columns: 4.2rem 2rem minmax(0, 1fr);
+  display: grid; grid-template-columns: 4.2rem 2rem minmax(0, 1fr) auto;
   gap: 8px; align-items: center; min-height: 48px; padding: 4px 6px;
 }
-.result-list li { grid-template-columns: 1.6rem minmax(0, 1fr) auto; }
+.result-list li { grid-template-columns: 1.6rem minmax(0, 1fr) auto auto; }
 .coming-list .queue { color: var(--muted); font-weight: 700; font-size: 0.78rem; }
 .coming-list .bib, .on-skier .bib { font-variant-numeric: tabular-nums; }
 .coming-list .nm, .result-list .nm { min-width: 0; }
