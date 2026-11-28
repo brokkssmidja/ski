@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-28T13:50:06Z",
+  "updated": "2026-11-28T21:30:26Z",
   "people": {
     "LARACOLTURI": {
       "id": 269077,
@@ -137,33 +137,29 @@
       "id": 191309,
       "country": "AUT"
     },
-    "ASJAZENERE": {
-      "id": 175037,
-      "country": "ITA"
+    "ALICEROBINSON": {
+      "id": 221779,
+      "country": "NZL"
     },
     "MIKAELASHIFFRIN": {
       "id": 164835,
       "country": "USA"
     },
-    "ALICEROBINSON": {
-      "id": 221779,
-      "country": "NZL"
+    "ASJAZENERE": {
+      "id": 175037,
+      "country": "ITA"
     },
     "MARYNAGASIENICADANIEL": {
       "id": 160104,
       "country": "POL"
     },
-    "ESTELLEALPHAND": {
-      "id": 163567,
-      "country": "SWE"
+    "JANAFRITZ": {
+      "id": 261168,
+      "country": "GER"
     },
-    "ELISABETHBOCOCK": {
-      "id": 260596,
-      "country": "USA"
-    },
-    "HILMALOEVBLOM": {
-      "id": 211099,
-      "country": "SWE"
+    "THEALOUISESTJERNESUND": {
+      "id": 174491,
+      "country": "NOR"
     },
     "MINAFUERSTHOLTMANN": {
       "id": 165800,
@@ -173,9 +169,45 @@
       "id": 187620,
       "country": "USA"
     },
-    "THEALOUISESTJERNESUND": {
-      "id": 174491,
-      "country": "NOR"
+    "SOPHIEMATHIOU": {
+      "id": 229315,
+      "country": "ITA"
+    },
+    "ESTELLEALPHAND": {
+      "id": 163567,
+      "country": "SWE"
+    },
+    "ELISABETHBOCOCK": {
+      "id": 260596,
+      "country": "USA"
+    },
+    "DANIAALLENBACH": {
+      "id": 277597,
+      "country": "SUI"
+    },
+    "HILMALOEVBLOM": {
+      "id": 211099,
+      "country": "SWE"
+    },
+    "MARTABASSINO": {
+      "id": 173830,
+      "country": "ITA"
+    },
+    "BRITTRICHARDSON": {
+      "id": 240548,
+      "country": "CAN"
+    },
+    "SOFIAGOGGIA": {
+      "id": 140744,
+      "country": "ITA"
+    },
+    "VANESSAKASPER": {
+      "id": 173470,
+      "country": "SUI"
+    },
+    "STEPHANIEBRUNNER": {
+      "id": 158888,
+      "country": "AUT"
     },
     "SIMONEWILD": {
       "id": 148146,
@@ -189,13 +221,9 @@
       "id": 173545,
       "country": "GER"
     },
-    "BRITTRICHARDSON": {
-      "id": 240548,
-      "country": "CAN"
-    },
-    "VANESSAKASPER": {
-      "id": 173470,
-      "country": "SUI"
+    "FRANCESCABARUZZIFARRIOL": {
+      "id": 194678,
+      "country": "ARG"
     },
     "ALICEPAZZAGLIA": {
       "id": 232757,
@@ -978,36 +1006,36 @@
           "place": 1,
           "name": "MOLTZAN Paula",
           "country": "USA",
-          "points": 100,
+          "points": 160,
           "id": 155859
         },
         {
           "place": 2,
-          "name": "COLTURI Lara",
-          "country": "ALB",
-          "points": 80,
-          "id": 269077
+          "name": "ROBINSON Alice",
+          "country": "NZL",
+          "points": 132,
+          "id": 221779
         },
         {
           "place": 3,
-          "name": "AICHER Emma",
-          "country": "GER",
-          "points": 60,
-          "id": 237841
+          "name": "SHIFFRIN Mikaela",
+          "country": "USA",
+          "points": 116,
+          "id": 164835
         },
         {
           "place": 4,
-          "name": "HECTOR Sara",
-          "country": "SWE",
-          "points": 50,
-          "id": 140095
+          "name": "COLTURI Lara",
+          "country": "ALB",
+          "points": 106,
+          "id": 269077
         },
         {
           "place": 5,
-          "name": "ZENERE Asja",
-          "country": "ITA",
-          "points": 45,
-          "id": 175037
+          "name": "HECTOR Sara",
+          "country": "SWE",
+          "points": 86,
+          "id": 140095
         }
       ]
     },
@@ -1018,35 +1046,35 @@
           "place": 1,
           "name": "COLTURI Lara",
           "country": "ALB",
-          "points": 260,
+          "points": 286,
           "id": 269077
         },
         {
           "place": 2,
           "name": "AICHER Emma",
           "country": "GER",
-          "points": 192,
+          "points": 204,
           "id": 237841
         },
         {
           "place": 3,
           "name": "HECTOR Sara",
           "country": "SWE",
-          "points": 150,
+          "points": 186,
           "id": 140095
         },
         {
           "place": 4,
           "name": "MOLTZAN Paula",
           "country": "USA",
-          "points": 120,
+          "points": 180,
           "id": 155859
         },
         {
           "place": 5,
           "name": "LJUTIC Zrinka",
           "country": "CRO",
-          "points": 110,
+          "points": 160,
           "id": 252519
         }
       ]

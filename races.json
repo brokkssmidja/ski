@@ -401,7 +401,23 @@
       ],
       "watch": "US: Peacock (live). Outside TV on demand.",
       "results": {
-        "podium": []
+        "podium": [
+          {
+            "place": 1,
+            "name": "ROBINSON Alice",
+            "country": "NZL"
+          },
+          {
+            "place": 2,
+            "name": "SHIFFRIN Mikaela",
+            "country": "USA"
+          },
+          {
+            "place": 3,
+            "name": "MOLTZAN Paula",
+            "country": "USA"
+          }
+        ]
       }
     },
     {
