@@ -1,7 +1,7 @@
 /** Race page DOM. The view model comes from racemodel.js. */
 
 import { nationFlag } from "./live.js";
-import { formatTvDelay } from "./live.js";
+import { formatTvDelay, parseElapsed } from "./live.js";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -82,6 +82,11 @@ export function renderRacePage(root, view, actions) {
     page.append(bar);
   }
 
+  if (view.model.over && view.model.top?.length) page.append(topBoard(view.model.top));
+
+  if (view.clockSync) page.append(clockSyncBlock(view, actions));
+
+  if (!view.model.over) {
   const course = el("section", "on-now");
   const courseTitle = el("p", "role");
   const dot = el("span", "dot");
@@ -105,9 +110,10 @@ export function renderRacePage(root, view, actions) {
     }
   }
   page.append(course);
+  }
   if (view.model.recent?.length) page.append(passedSection("Finished", view.model.recent, actions));
 
-  if (view.model.leader) {
+  if (!view.model.over && view.model.leader) {
     const leader = el("section", "leader-card");
     leader.append(el("p", "role", view.model.leader.note));
     const leadRow = el("div", "lead-row");
@@ -119,7 +125,7 @@ export function renderRacePage(root, view, actions) {
     page.append(leader);
   }
 
-  if (view.model.last) {
+  if (!view.model.over && view.model.last) {
     const last = el("section", "last-card");
     last.append(el("p", "role", "Last finisher"));
     const line = el("div", "last-line");
@@ -132,6 +138,7 @@ export function renderRacePage(root, view, actions) {
     page.append(last);
   }
 
+  if (!view.model.over) {
   const coming = el("section", "coming");
   const comingCount = view.model.coming.length;
   coming.append(el("p", "role", comingCount ? `Still to come · ${comingCount}` : "Still to come"));
@@ -154,6 +161,7 @@ export function renderRacePage(root, view, actions) {
     coming.append(list);
   }
   page.append(coming);
+  }
   if (view.model.started?.length) {
     page.append(passedSection(`Started · ${view.model.started.length}`, view.model.started, actions));
   }
@@ -209,6 +217,54 @@ export function renderRacePage(root, view, actions) {
 
   if (actions.liveHref) page.append(textLink(actions.liveHref, "FIS timing"));
   root.append(page);
+}
+
+function topBoard(rows) {
+  const section = el("section", "top-ten");
+  section.append(el("p", "role", "Top 10"));
+  const list = el("ol", "top-list");
+  for (const row of rows) {
+    const place = Number(row.rank);
+    const li = el("li", place <= 3 ? `podium p${place}` : "");
+    li.append(el("b", "rank", String(place)));
+    li.append(el("span", "nm", who(row.nation, row.name)));
+    li.append(el("span", "mark", place === 1 ? row.time : (row.gap || row.time)));
+    list.append(li);
+  }
+  section.append(list);
+  return section;
+}
+
+function clockSyncBlock(view, actions) {
+  const box = el("section", "clock-sync");
+  const toggle = el("button", "clock-toggle", "Sync to TV clock");
+  toggle.type = "button";
+  toggle.setAttribute("aria-expanded", String(!!view.clockOpen));
+  toggle.addEventListener("click", () => actions.onToggleClock?.());
+  box.append(toggle);
+  if (view.clockOpen) {
+    const row = el("div", "clock-row");
+    const minus = el("button", "", "−1s");
+    minus.type = "button";
+    minus.setAttribute("aria-label", "Subtract 1 second from the TV race clock");
+    minus.addEventListener("click", () => actions.onClockNudge?.(-1000));
+    const input = el("input", "clock-input");
+    input.type = "text";
+    input.inputMode = "numeric";
+    input.setAttribute("aria-label", "TV race clock");
+    input.value = view.clockText || "0:00";
+    input.addEventListener("change", () => {
+      const ms = parseElapsed(input.value);
+      if (ms != null) actions.onClock?.(ms);
+    });
+    const plus = el("button", "", "+1s");
+    plus.type = "button";
+    plus.setAttribute("aria-label", "Add 1 second to the TV race clock");
+    plus.addEventListener("click", () => actions.onClockNudge?.(1000));
+    row.append(minus, input, plus);
+    box.append(row);
+  }
+  return box;
 }
 
 function passedSection(title, rows, actions) {

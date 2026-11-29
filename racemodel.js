@@ -455,6 +455,7 @@ export function startedRows(field, payload) {
         order: Number.isFinite(athlete.order) ? athlete.order : 0,
         skiing: on,
         dnf,
+        timeMs: Number.isFinite(athlete.timeMs) ? athlete.timeMs : null,
         highlight: highlightNation(athlete.nation),
         kind: on || dnf ? "start" : "finish",
       }];
@@ -477,6 +478,7 @@ export function startedRows(field, payload) {
       order: startSortKey(person, clocks, run),
       skiing: skiingNow,
       dnf,
+      timeMs: Number.isFinite(person.timeMs) ? person.timeMs : (prev?.timeMs ?? null),
       highlight: highlightNation(person.nation || prev?.nation),
       kind: skiingNow || dnf ? "start" : "finish",
     });
@@ -589,6 +591,24 @@ export function finisherModel(payload) {
   };
 }
 
+/** Ranked finishers for the top of a finished race page. */
+export function topFinishers(payload, limit = 10) {
+  const rows = Array.isArray(payload?.results) ? payload.results : [];
+  return rows
+    .filter((row) => row && !CC_OUT.has(String(row.status || "").toLowerCase()))
+    .map((row) => ({
+      rank: Number(row.rank),
+      bib: row.bib ?? "",
+      name: displayName(row.name || ""),
+      nation: row.nation || "",
+      time: row.time || "",
+      gap: Number(row.rank) === 1 ? "" : (row.diff || ""),
+    }))
+    .filter((row) => row.rank > 0)
+    .sort((a, b) => a.rank - b.rank)
+    .slice(0, limit);
+}
+
 export function resultRows(payload) {
   const rows = Array.isArray(payload?.results) ? payload.results : [];
   return rows.map((row) => {
@@ -656,10 +676,12 @@ function syncAt(timing, bib, kind) {
   return Number.isFinite(at) ? at : null;
 }
 
-function withSync(row, timing, kind) {
+function withSync(row, timing, kind, sharedStartRace = false) {
   if (!row) return row;
   const finish = syncAt(timing, row.bib, "finish");
   const start = syncAt(timing, row.bib, "start");
+  const finished = kind === "finish" && !row.skiing && !row.dnf;
+  if (sharedStartRace && !finished) return { ...row, syncAt: null };
   const syncAtMs = kind === "start" ? (start ?? finish) : (finish ?? start);
   return { ...row, syncAt: syncAtMs };
 }
@@ -672,6 +694,7 @@ export function raceModel({
   now = Date.now(),
   judged = false,
   timing = null,
+  sharedStart = false,
 } = {}) {
   const run = Number(payload?.run) || 1;
   const onCourse = payload ? onCourseCards(payload, field) : [];
@@ -679,18 +702,27 @@ export function raceModel({
     ? stillToCome(field, { run, onCourse: payload?.onCourse || [] })
     : relayComing(payload);
   const started = payload ? startedRows(field, payload) : [];
+  const byFinish = (a, b) => (b.timeMs ?? -1) - (a.timeMs ?? -1);
   const finished = started.filter((row) => !row.skiing && !row.dnf);
-  const recent = finished.slice(-RECENT_FINISHERS).reverse().map((row) => withSync(row, timing, row.kind));
-  const allStarted = [...started].reverse().map((row) => withSync(row, timing, row.kind));
+  const orderedFinishers = sharedStart ? [...finished].sort(byFinish) : finished;
+  const recent = (sharedStart ? orderedFinishers : orderedFinishers.slice(-RECENT_FINISHERS).reverse())
+    .slice(0, RECENT_FINISHERS)
+    .map((row) => withSync(row, timing, row.kind, sharedStart));
+  const allStarted = (sharedStart
+    ? [...started].sort((a, b) => (a.skiing === b.skiing ? byFinish(a, b) : (a.skiing ? 1 : -1)))
+    : [...started].reverse()
+  ).map((row) => withSync(row, timing, row.kind, sharedStart));
   return {
     status: payload ? statusModel(payload) : { text: judged ? "Judged event" : "", progress: 0, dnf: "" },
-    onCourse: onCourse.map((row) => withSync(row, timing, "start")),
+    onCourse: onCourse.map((row) => withSync(row, timing, "start", sharedStart)),
     recent,
     started: allStarted,
-    coming: coming.map((row) => withSync(row, timing, "start")),
-    leader: payload ? withSync(leaderModel(payload), timing, "finish") : null,
-    last: payload ? withSync(finisherModel(payload), timing, "finish") : null,
-    results: payload ? resultRows(payload).map((row) => withSync(row, timing, "finish")) : [],
+    coming: coming.map((row) => withSync(row, timing, "start", sharedStart)),
+    leader: payload ? withSync(leaderModel(payload), timing, "finish", sharedStart) : null,
+    last: payload ? withSync(finisherModel(payload), timing, "finish", sharedStart) : null,
+    results: payload ? resultRows(payload).map((row) => withSync(row, timing, row.dnf ? "start" : "finish", sharedStart)) : [],
+    top: payload?.status === "finished" ? topFinishers(payload) : [],
+    over: payload?.status === "finished",
     age: ageLabel(Number.isFinite(freshAt) ? freshAt : at, now),
     judged,
     clear: !onCourse.length,

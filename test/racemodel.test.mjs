@@ -171,6 +171,51 @@ test("cross-country timing comes from the hyphenated main.xml, not the relay pat
   assert.equal(passedModel.recent[0].syncAt, 80);
   assert.deepEqual(passedModel.started.map((row) => row.bib), [4, 3, 2, 1]);
   assert.equal(passedModel.started[0].syncAt, 40);
+  const massField = {
+    runs: [[
+      { bib: 1, name: "A One", nation: "NOR", status: "finish", order: 0, timeMs: 100 },
+      { bib: 2, name: "B Two", nation: "SWE", status: "finish", order: 1, timeMs: 200 },
+      { bib: 4, name: "D Four", nation: "ITA", status: "start", order: 3, timeMs: null },
+    ]],
+  };
+  const mass = raceModel({
+    payload: {
+      run: 1,
+      status: "live",
+      onCourse: [{ bib: 4, name: "D Four", nation: "ITA" }],
+      currentLeader: { bib: 1, name: "A One", nation: "NOR", time: "21:00.0" },
+      lastFinisher: { bib: 2, name: "B Two", nation: "SWE", time: "21:10.0", rank: 2, diff: "+10.0" },
+    },
+    field: massField,
+    sharedStart: true,
+    timing: new Map([
+      ["1", { startMs: 0, finishMs: 100 }],
+      ["2", { startMs: 0, finishMs: 200 }],
+      ["4", { startMs: 0, finishMs: null }],
+    ]),
+  });
+  assert.equal(mass.onCourse[0].syncAt, null);
+  assert.equal(mass.started.find((row) => row.bib === 4).syncAt, null);
+  assert.equal(mass.recent[0].bib, 2);
+  assert.equal(mass.recent[0].syncAt, 200);
+  assert.equal(mass.leader.syncAt, 100);
+  assert.equal(mass.last.syncAt, 200);
+  const done = raceModel({
+    payload: {
+      status: "finished",
+      onCourse: [],
+      counts: { finished: 2, starters: 3, dnf: 1, remaining: 0 },
+      results: [
+        { rank: 2, bib: 2, name: "TWO B", nation: "SWE", time: "45:20.00", diff: "+6.00", status: "finish" },
+        { rank: 1, bib: 1, name: "ONE A", nation: "NOR", time: "45:14.00", diff: "", status: "finish" },
+        { rank: "", bib: 9, name: "OUT D", nation: "USA", status: "dnf" },
+      ],
+    },
+  });
+  assert.equal(done.over, true);
+  assert.deepEqual(done.top.map((row) => row.rank), [1, 2]);
+  assert.equal(done.top[0].time, "45:14.00");
+  assert.equal(done.top[1].gap, "+6.00");
   const cc = startedRows(null, {
     run: 1,
     clocks: { 2: { start: "11:31:00" }, 7: { start: "11:30:00" } },

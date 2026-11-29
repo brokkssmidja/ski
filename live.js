@@ -530,6 +530,63 @@ export function skierTiming({ payload = null, field = null, race = null, marks =
   return base;
 }
 
+/** "22:30", "1:02:03". */
+export function parseElapsed(text) {
+  const parts = String(text || "").trim().split(":");
+  if (parts.length < 2 || parts.length > 3) return null;
+  if (parts.some((part) => !/^\d+$/.test(part))) return null;
+  const nums = parts.map(Number);
+  let seconds = nums.pop();
+  seconds += nums.pop() * 60;
+  if (nums.length) seconds += nums[0] * 3600;
+  if (!Number.isFinite(seconds)) return null;
+  return seconds * 1000;
+}
+
+/** Elapsed race time. Hours appear only past 59:59. */
+export function formatElapsed(ms) {
+  const total = Math.max(0, Math.round((Number(ms) || 0) / 1000));
+  const seconds = total % 60;
+  const minutes = Math.floor(total / 60) % 60;
+  const hours = Math.floor(total / 3600);
+  const clock = `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+  return hours > 0 ? `${hours}:${clock}` : clock;
+}
+
+/** What the TV race clock should read, given the gun and the current delay. */
+export function elapsedAt(now, gunMs, delayMs) {
+  if (!Number.isFinite(now) || !Number.isFinite(gunMs)) return 0;
+  return Math.max(0, now - (Number(delayMs) || 0) - gunMs);
+}
+
+/**
+ * TV delay so the screen matches a race clock reading.
+ * The clock shows the time since the official start, so the broadcast instant is gun + elapsed.
+ */
+export function delayFromClock(now, gunMs, elapsedMs) {
+  if (!Number.isFinite(now) || !Number.isFinite(gunMs) || !Number.isFinite(elapsedMs)) return null;
+  return delayFromTap(now, gunMs + Math.max(0, elapsedMs));
+}
+
+/** The start almost every mass-start row shares, else the scheduled gun. */
+export function commonStartMs(payload, race) {
+  const clocks = payload?.clocks && typeof payload.clocks === "object" ? payload.clocks : {};
+  const counts = new Map();
+  for (const clock of Object.values(clocks)) {
+    const start = clock?.start;
+    if (!start) continue;
+    counts.set(start, (counts.get(start) || 0) + 1);
+  }
+  const best = [...counts.entries()].sort((a, b) => b[1] - a[1])[0];
+  if (best && race?.tz) {
+    const ms = venueInstant(best[0], race.tz, race.date || "");
+    if (ms != null) return ms;
+  }
+  const scheduled = (race?.starts || []).find(Boolean);
+  const parsed = scheduled ? Date.parse(scheduled) : NaN;
+  return Number.isFinite(parsed) ? parsed : null;
+}
+
 /** Tap time minus the skier's start. Early taps stay at 0. Capped at 20 minutes. */
 export function delayFromTap(tapAt, startAt) {
   if (!Number.isFinite(tapAt) || !Number.isFinite(startAt)) return null;

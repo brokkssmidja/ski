@@ -244,6 +244,17 @@ export function isSprint(race) {
   return race?.sport === "xc" && /sprint/i.test(race?.discipline || "");
 }
 
+/**
+ * One gun for the whole field: mass start, pursuit, skiathlon, or relay.
+ * Read from the discipline title. Interval starts and alpine are not included.
+ */
+export function sharedStart(race) {
+  if (race?.sport !== "xc") return false;
+  const name = String(race.discipline || "");
+  if (/sprint/i.test(name)) return false;
+  return /mass start|skiathlon|pursuit|\brelay\b/i.test(name);
+}
+
 /** When a race is expected to be over, before a podium is posted. */
 export function estimatedFinish(race) {
   const times = instants(race);
