@@ -11,6 +11,7 @@ import {
   hasOfficialResult,
   isFinished,
   isSprint,
+  sharedStart,
   liveCodex,
   liveHref,
   liveTiming,
@@ -588,6 +589,14 @@ test("live timing uses the FIS codex and the race window", () => {
   const menSprint = find("Ruka", "men", "1.2 km Sprint Classic");
   const womenSprint = find("Ruka", "women", "1.2 km Sprint Classic");
   assert.equal(isSprint(menSprint), true);
+  assert.equal(sharedStart(find("Ruka", "men", "20 km Mass Start Free")), true);
+  assert.equal(sharedStart({ sport: "xc", discipline: "20 km Skiathlon Classic/Free" }), true);
+  assert.equal(sharedStart({ sport: "xc", discipline: "15 km Pursuit Free" }), true);
+  assert.equal(sharedStart({ sport: "xc", discipline: "4×5 km Mixed Relay" }), true);
+  assert.equal(sharedStart({ sport: "xc", discipline: "10 km Interval Start Classic" }), false);
+  assert.equal(sharedStart({ sport: "xc", discipline: "1.2 km Sprint Classic" }), false);
+  assert.equal(sharedStart({ sport: "xc", discipline: "1.4 km Team Sprint Free" }), false);
+  assert.equal(sharedStart({ sport: "alpine", discipline: "Giant Slalom" }), false);
   assert.equal(hasOfficialResult(menSprint), false);
   assert.equal(isFinished(menSprint, at("2026-11-28T11:55:00Z")), false);
   assert.equal(phase(menSprint, at("2026-11-28T11:55:00Z")), "live");

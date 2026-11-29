@@ -3,8 +3,12 @@ import { IOS_DISMISS_KEY, IOS_INSTALL_COPY, iosHintVisible, iosSafari, standalon
 import {
   athleteDiff,
   cardStatus,
+  commonStartMs,
   countsLine,
+  delayFromClock,
   delayFromTap,
+  elapsedAt,
+  formatElapsed,
   emptyMarks,
   emptyStartLog,
   formatTvDelay,
@@ -55,6 +59,7 @@ import {
   pastRaces,
   phase,
   raceCalendar,
+  sharedStart,
   startClocks,
   statusLine,
   upcomingRaces,
@@ -1139,7 +1144,10 @@ function paintRace(race) {
     now: Date.now(),
     judged: race.sport === "freeski",
     timing,
+    sharedStart: sharedStart(race),
   });
+  const gun = sharedStart(race) ? commonStartMs(session?.payload || shown?.payload, race) : null;
+  const liveNow = shown?.payload?.status === "live" || (shown?.payload?.onCourse?.length > 0);
   renderRacePage(raceEl, {
     title: race.discipline,
     kicker: `${SPORT[race.sport]} · ${GENDER[race.gender]}`,
@@ -1153,6 +1161,9 @@ function paintRace(race) {
     delayOpen: !!session?.delayOpen,
     resultsOpen: !!session?.resultsOpen,
     waiting: !shown && race.sport !== "freeski",
+    clockSync: sharedStart(race) && liveNow && gun != null,
+    clockOpen: !!session?.clockOpen,
+    clockText: formatElapsed(elapsedAt(Date.now(), gun, session?.delayMs || 0)),
   }, {
     onBack: () => { location.hash = ""; },
     liveHref: ccLiveHref(session?.shown?.payload?.timingCodex) || liveTiming(race, clock)?.href || liveHref(race),
@@ -1169,7 +1180,27 @@ function paintRace(race) {
       session.delayOpen = !session.delayOpen;
       paintRace(race);
     },
+    onToggleClock: () => {
+      if (!session) return;
+      session.clockOpen = !session.clockOpen;
+      paintRace(race);
+    },
+    onClock: (elapsedMs) => syncClock(race.id, elapsedMs),
+    onClockNudge: (delta) => {
+      const start = commonStartMs(session?.payload, race);
+      const next = Math.max(0, elapsedAt(Date.now(), start, session?.delayMs || 0) + delta);
+      syncClock(race.id, next);
+    },
   });
+}
+
+function syncClock(id, elapsedMs) {
+  const session = liveSessions.get(id);
+  const race = races.find((item) => item.id === id);
+  if (!session || !race) return;
+  const delay = delayFromClock(Date.now(), commonStartMs(session.payload, race), elapsedMs);
+  if (delay == null) return;
+  adjustDelay(id, delay);
 }
 
 function armRace(race) {

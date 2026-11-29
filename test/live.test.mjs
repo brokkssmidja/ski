@@ -3,7 +3,12 @@ import test from "node:test";
 import {
   athleteDiff,
   countsLine,
+  commonStartMs,
+  delayFromClock,
   delayFromTap,
+  elapsedAt,
+  formatElapsed,
+  parseElapsed,
   emptyMarks,
   feedInstant,
   observeMarks,
@@ -334,6 +339,21 @@ test("a cross-country start clock is the sync time, and a finish is that clock p
   const still = skierTiming({ payload, race, marks: slipped });
   assert.equal(still.get("1").startMs, start);
   assert.equal(still.get("2").startMs, start + 30_000);
+});
+
+test("a mass-start TV clock is the gap from the official gun", () => {
+  const gun = Date.parse("2026-11-29T09:00:00.000Z");
+  const now = gun + 25 * 60 * 1000;
+  assert.equal(parseElapsed("22:30"), 22 * 60 * 1000 + 30 * 1000);
+  assert.equal(parseElapsed("1:02:03"), (3600 + 120 + 3) * 1000);
+  assert.equal(parseElapsed("nope"), null);
+  assert.equal(formatElapsed(22 * 60 * 1000 + 30 * 1000), "22:30");
+  assert.equal(formatElapsed(3600 * 1000 + 2000), "1:00:02");
+  assert.equal(delayFromClock(now, gun, 22 * 60 * 1000 + 30 * 1000), 2 * 60 * 1000 + 30 * 1000);
+  assert.equal(elapsedAt(now, gun, 150_000), 25 * 60 * 1000 - 150_000);
+  const race = { date: "2026-11-29", tz: "Europe/Helsinki", starts: ["2026-11-29T09:00:00Z"] };
+  assert.equal(commonStartMs({ clocks: { 1: { start: "11:00:00" }, 2: { start: "11:00:00" } } }, race), gun);
+  assert.equal(commonStartMs({ clocks: {} }, race), gun);
 });
 
 test("a sync tap is the gap from the start, and nudges stay in range", () => {
