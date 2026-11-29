@@ -282,6 +282,7 @@ export function ccLivePayload(xml, codex) {
       status,
       timeMs: Number.isFinite(timeMs) ? timeMs : null,
       startSec: clockSeconds(entry[4]),
+      splits,
     };
   }).filter(Boolean);
   if (!athletes.length) return null;
@@ -372,6 +373,70 @@ export function ccLivePayload(xml, codex) {
     },
     message: typeof root.message === "string" ? root.message : "",
     clocks,
+    points: timingPoints(root?.racedef),
+    timing: athletes.map((athlete) => ({
+      bib: athlete.bib,
+      name: athlete.name,
+      nation: athlete.nation,
+      status: athlete.status,
+      splits: athlete.splits,
+      timeMs: athlete.timeMs,
+    })),
+  };
+}
+
+function timingPoints(racedef) {
+  return list(racedef)
+    .map((item) => ({ kind: String(item?.[0] || ""), km: Number(item?.[2]) }))
+    .filter((point) => (point.kind === "inter" || point.kind === "finish") && Number.isFinite(point.km))
+    .map((point) => point.km);
+}
+
+/** Most of the field shares one start clock. That is a mass start even if the title does not say so. */
+export function sameGun(payload) {
+  const clocks = payload?.clocks;
+  if (!clocks || typeof clocks !== "object") return false;
+  const starts = Object.values(clocks).map((clock) => clock?.start).filter(Boolean);
+  if (starts.length < 2) return false;
+  const counts = new Map();
+  for (const start of starts) counts.set(start, (counts.get(start) || 0) + 1);
+  const best = Math.max(...counts.values());
+  return best >= starts.length - 1 && best / starts.length >= 0.8;
+}
+
+/**
+ * Current order from the furthest intermediate that anyone on course has reached.
+ * People further along rank ahead. Gap is only to the leader at that same split.
+ */
+export function massOrder(payload) {
+  const rows = Array.isArray(payload?.timing) ? payload.timing : [];
+  const points = Array.isArray(payload?.points) ? payload.points : [];
+  const active = rows.filter((row) => row?.status === "start" && Array.isArray(row.splits) && row.splits.length);
+  if (!active.length) return { label: "", rows: [], empty: true };
+  const depth = Math.max(...active.map((row) => row.splits.length));
+  const km = points[depth - 1];
+  const label = Number.isFinite(km) ? `${String(km)} km` : `Split ${depth}`;
+  const sorted = [...active].sort((a, b) => {
+    if (a.splits.length !== b.splits.length) return b.splits.length - a.splits.length;
+    return a.splits[a.splits.length - 1] - b.splits[b.splits.length - 1];
+  });
+  const leader = sorted[0];
+  const leaderTime = leader.splits[leader.splits.length - 1];
+  return {
+    label,
+    empty: false,
+    rows: sorted.map((row, index) => {
+      const timeMs = row.splits[row.splits.length - 1];
+      const same = row.splits.length === leader.splits.length;
+      return {
+        rank: index + 1,
+        bib: row.bib,
+        name: displayName(row.name || ""),
+        nation: row.nation || "",
+        time: formatRunTime(timeMs),
+        gap: index === 0 || !same ? "" : formatDiff(timeMs - leaderTime),
+      };
+    }),
   };
 }
 
@@ -695,34 +760,38 @@ export function raceModel({
   judged = false,
   timing = null,
   sharedStart = false,
+  mass = false,
 } = {}) {
   const run = Number(payload?.run) || 1;
   const onCourse = payload ? onCourseCards(payload, field) : [];
   const coming = field
     ? stillToCome(field, { run, onCourse: payload?.onCourse || [] })
     : relayComing(payload);
+  const massRace = !!(mass || sharedStart);
   const started = payload ? startedRows(field, payload) : [];
   const byFinish = (a, b) => (b.timeMs ?? -1) - (a.timeMs ?? -1);
   const finished = started.filter((row) => !row.skiing && !row.dnf);
-  const orderedFinishers = sharedStart ? [...finished].sort(byFinish) : finished;
-  const recent = (sharedStart ? orderedFinishers : orderedFinishers.slice(-RECENT_FINISHERS).reverse())
+  const orderedFinishers = massRace ? [...finished].sort(byFinish) : finished;
+  const recent = (massRace ? orderedFinishers : orderedFinishers.slice(-RECENT_FINISHERS).reverse())
     .slice(0, RECENT_FINISHERS)
-    .map((row) => withSync(row, timing, row.kind, sharedStart));
-  const allStarted = (sharedStart
+    .map((row) => withSync(row, timing, row.kind, massRace));
+  const allStarted = (massRace
     ? [...started].sort((a, b) => (a.skiing === b.skiing ? byFinish(a, b) : (a.skiing ? 1 : -1)))
     : [...started].reverse()
-  ).map((row) => withSync(row, timing, row.kind, sharedStart));
+  ).map((row) => withSync(row, timing, row.kind, massRace));
   return {
     status: payload ? statusModel(payload) : { text: judged ? "Judged event" : "", progress: 0, dnf: "" },
-    onCourse: onCourse.map((row) => withSync(row, timing, "start", sharedStart)),
+    onCourse: onCourse.map((row) => withSync(row, timing, "start", massRace)),
     recent,
     started: allStarted,
-    coming: coming.map((row) => withSync(row, timing, "start", sharedStart)),
-    leader: payload ? withSync(leaderModel(payload), timing, "finish", sharedStart) : null,
-    last: payload ? withSync(finisherModel(payload), timing, "finish", sharedStart) : null,
-    results: payload ? resultRows(payload).map((row) => withSync(row, timing, row.dnf ? "start" : "finish", sharedStart)) : [],
+    coming: coming.map((row) => withSync(row, timing, "start", massRace)),
+    leader: payload ? withSync(leaderModel(payload), timing, "finish", massRace) : null,
+    last: payload ? withSync(finisherModel(payload), timing, "finish", massRace) : null,
+    results: payload ? resultRows(payload).map((row) => withSync(row, timing, row.dnf ? "start" : "finish", massRace)) : [],
     top: payload?.status === "finished" ? topFinishers(payload) : [],
     over: payload?.status === "finished",
+    liveMass: massRace && payload?.status !== "finished",
+    order: massRace && payload?.status !== "finished" ? massOrder(payload) : null,
     age: ageLabel(Number.isFinite(freshAt) ? freshAt : at, now),
     judged,
     clear: !onCourse.length,

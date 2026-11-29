@@ -395,8 +395,15 @@ a.race-open, a.hero.race-open {
 .top-list .podium { min-height: 52px; }
 .top-list .p1 { font-weight: 800; }
 .top-list .p1 .nm { font-size: 1.05rem; }
-.top-list .p1 .mark { font-size: 1.2rem; letter-spacing: -0.03em; }
+.top-list .p1 .mark { font-size: 1.05rem; letter-spacing: -0.03em; }
 .top-list .p2, .top-list .p3 { font-weight: 750; }
+.race-clock { display: flex; flex-direction: column; gap: 8px; }
+.race-clock-face {
+  font: inherit; font-weight: 800; font-size: 2.6rem; letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums; color: inherit; background: var(--paper);
+  border: 1px solid var(--line); border-radius: 18px; min-height: 76px;
+  width: 100%; cursor: pointer;
+}
 .clock-sync { display: flex; flex-direction: column; gap: 8px; }
 .clock-toggle {
   font: inherit; font-weight: 800; color: inherit; background: var(--paper);

@@ -84,9 +84,10 @@ export function renderRacePage(root, view, actions) {
 
   if (view.model.over && view.model.top?.length) page.append(topBoard(view.model.top));
 
-  if (view.clockSync) page.append(clockSyncBlock(view, actions));
+  if (view.model.liveMass && view.gunMs != null) page.append(raceClock(view, actions));
+  if (view.model.liveMass) page.append(orderBoard(view.model.order));
 
-  if (!view.model.over) {
+  if (!view.model.over && !view.model.liveMass) {
   const course = el("section", "on-now");
   const courseTitle = el("p", "role");
   const dot = el("span", "dot");
@@ -113,7 +114,7 @@ export function renderRacePage(root, view, actions) {
   }
   if (view.model.recent?.length) page.append(passedSection("Finished", view.model.recent, actions));
 
-  if (!view.model.over && view.model.leader) {
+  if (!view.model.over && !view.model.liveMass && view.model.leader) {
     const leader = el("section", "leader-card");
     leader.append(el("p", "role", view.model.leader.note));
     const leadRow = el("div", "lead-row");
@@ -125,7 +126,7 @@ export function renderRacePage(root, view, actions) {
     page.append(leader);
   }
 
-  if (!view.model.over && view.model.last) {
+  if (!view.model.over && !view.model.liveMass && view.model.last) {
     const last = el("section", "last-card");
     last.append(el("p", "role", "Last finisher"));
     const line = el("div", "last-line");
@@ -138,7 +139,7 @@ export function renderRacePage(root, view, actions) {
     page.append(last);
   }
 
-  if (!view.model.over) {
+  if (!view.model.over && !view.model.liveMass) {
   const coming = el("section", "coming");
   const comingCount = view.model.coming.length;
   coming.append(el("p", "role", comingCount ? `Still to come · ${comingCount}` : "Still to come"));
@@ -162,7 +163,7 @@ export function renderRacePage(root, view, actions) {
   }
   page.append(coming);
   }
-  if (view.model.started?.length) {
+  if (!view.model.liveMass && view.model.started?.length) {
     page.append(passedSection(`Started · ${view.model.started.length}`, view.model.started, actions));
   }
 
@@ -235,13 +236,36 @@ function topBoard(rows) {
   return section;
 }
 
-function clockSyncBlock(view, actions) {
-  const box = el("section", "clock-sync");
-  const toggle = el("button", "clock-toggle", "Sync to TV clock");
-  toggle.type = "button";
-  toggle.setAttribute("aria-expanded", String(!!view.clockOpen));
-  toggle.addEventListener("click", () => actions.onToggleClock?.());
-  box.append(toggle);
+function orderBoard(order) {
+  const section = el("section", "split-order");
+  section.append(el("p", "role", order?.label || "Order"));
+  if (!order?.rows?.length) {
+    section.append(el("p", "quiet", "No split yet"));
+    return section;
+  }
+  const list = el("ol", "top-list");
+  for (const row of order.rows) {
+    const li = el("li", row.rank === 1 ? "p1" : "");
+    li.append(el("b", "rank", String(row.rank)));
+    li.append(el("span", "nm", who(row.nation, row.name)));
+    li.append(el("span", "mark", row.rank === 1 ? row.time : (row.gap || row.time)));
+    list.append(li);
+  }
+  section.append(list);
+  return section;
+}
+
+function raceClock(view, actions) {
+  const box = el("section", "race-clock");
+  box.dataset.gun = String(view.gunMs);
+  box.dataset.delay = String(view.delayMs || 0);
+  const face = el("button", "race-clock-face");
+  face.type = "button";
+  face.setAttribute("aria-expanded", String(!!view.clockOpen));
+  face.setAttribute("aria-label", "Race clock");
+  face.append(el("span", "race-clock-read", view.clockText || "0:00"));
+  face.addEventListener("click", () => actions.onToggleClock?.());
+  box.append(face);
   if (view.clockOpen) {
     const row = el("div", "clock-row");
     const minus = el("button", "", "−1s");

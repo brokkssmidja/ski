@@ -89,6 +89,7 @@ import {
   parseTimingXml,
   raceModel,
   raceSlug,
+  sameGun,
   timingXmlUrl,
 } from "./racemodel.js";
 import { renderRacePage } from "./racepage.js";
@@ -1136,6 +1137,8 @@ function paintRace(race) {
     race,
     marks: session?.marks,
   });
+  const livePayload = session?.payload || shown?.payload || null;
+  const mass = sharedStart(race) || sameGun(livePayload);
   const model = raceModel({
     payload: shown?.payload || null,
     field: shown?.field || null,
@@ -1144,9 +1147,10 @@ function paintRace(race) {
     now: Date.now(),
     judged: race.sport === "freeski",
     timing,
-    sharedStart: sharedStart(race),
+    sharedStart: mass,
+    mass,
   });
-  const gun = sharedStart(race) ? commonStartMs(session?.payload || shown?.payload, race) : null;
+  const gun = mass ? commonStartMs(livePayload, race) : null;
   const liveNow = shown?.payload?.status === "live" || (shown?.payload?.onCourse?.length > 0);
   renderRacePage(raceEl, {
     title: race.discipline,
@@ -1161,7 +1165,8 @@ function paintRace(race) {
     delayOpen: !!session?.delayOpen,
     resultsOpen: !!session?.resultsOpen,
     waiting: !shown && race.sport !== "freeski",
-    clockSync: sharedStart(race) && liveNow && gun != null,
+    gunMs: gun,
+    clockSync: mass && liveNow && gun != null,
     clockOpen: !!session?.clockOpen,
     clockText: formatElapsed(elapsedAt(Date.now(), gun, session?.delayMs || 0)),
   }, {
@@ -1391,6 +1396,13 @@ function refreshOpenRace() {
   else {
     const age = raceEl?.querySelector(".age[data-at]");
     if (age) age.textContent = ageLabel(Number(age.dataset.at), Date.now());
+    const box = raceEl?.querySelector(".race-clock");
+    const read = box?.querySelector(".race-clock-read");
+    if (box && read && !box.querySelector(".clock-input:focus")) {
+      const gunMs = Number(box.dataset.gun);
+      const delay = Number(box.dataset.delay) || 0;
+      read.textContent = formatElapsed(elapsedAt(Date.now(), gunMs, delay));
+    }
   }
 }
 
