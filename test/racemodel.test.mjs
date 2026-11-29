@@ -11,6 +11,8 @@ import {
   ordinal,
   parseTimingXml,
   ccLivePayload,
+  massOrder,
+  sameGun,
   ccTimingUrl,
   chooseCcLive,
   raceModel,
@@ -216,6 +218,41 @@ test("cross-country timing comes from the hyphenated main.xml, not the relay pat
   assert.deepEqual(done.top.map((row) => row.rank), [1, 2]);
   assert.equal(done.top[0].time, "45:14.00");
   assert.equal(done.top[1].gap, "+6.00");
+  const gun = {
+    clocks: { 1: { start: "12:55:00" }, 2: { start: "12:55:00" }, 3: { start: "12:55:00" } },
+  };
+  assert.equal(sameGun(gun), true);
+  assert.equal(sameGun({ clocks: { 1: { start: "11:30:30" }, 2: { start: "11:31:00" } } }), false);
+  const order = massOrder({
+    points: [0.8, 0.9, 2.5],
+    timing: [
+      { bib: 1, name: "SVAHN Linn", nation: "SWE", status: "start", splits: [95397, 128575, 374014] },
+      { bib: 2, name: "ANDERSSON Ebba", nation: "SWE", status: "start", splits: [96294, 131596, 371264] },
+      { bib: 3, name: "LATE One", nation: "NOR", status: "start", splits: [100000, 140000] },
+    ],
+  });
+  assert.equal(order.label, "2.5 km");
+  assert.deepEqual(order.rows.map((row) => row.bib), [2, 1, 3]);
+  assert.equal(order.rows[0].gap, "");
+  assert.match(order.rows[1].gap, /^\+/);
+  const live = raceModel({
+    payload: {
+      status: "live",
+      onCourse: [{ bib: 1, name: "SVAHN Linn", nation: "SWE" }],
+      ...gun,
+      points: [0.8, 0.9, 2.5],
+      timing: order && [
+        { bib: 1, name: "SVAHN Linn", nation: "SWE", status: "start", splits: [374014] },
+        { bib: 2, name: "ANDERSSON Ebba", nation: "SWE", status: "start", splits: [371264] },
+      ],
+    },
+    mass: true,
+    timing: new Map([["1", { startMs: 5, finishMs: null }]]),
+  });
+  assert.equal(live.liveMass, true);
+  assert.equal(live.onCourse[0].syncAt, null);
+  assert.equal(live.order.rows[0].bib, 2);
+  assert.equal(massOrder({ timing: [] }).empty, true);
   const cc = startedRows(null, {
     run: 1,
     clocks: { 2: { start: "11:31:00" }, 7: { start: "11:30:00" } },
