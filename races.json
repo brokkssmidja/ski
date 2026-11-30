@@ -310,8 +310,7 @@
       ],
       "watch": "US: YouTube & Ski & Snowboard World Cup (live).",
       "results": {
-        "podium": [],
-        "places": [
+        "podium": [
           {
             "place": 1,
             "name": "ANDERSSON Ebba",
@@ -326,16 +325,6 @@
             "place": 3,
             "name": "KARLSSON Frida",
             "country": "SWE"
-          },
-          {
-            "place": 4,
-            "name": "TERENTEVA Natalia",
-            "country": "AIN"
-          },
-          {
-            "place": 5,
-            "name": "WENG Heidi",
-            "country": "NOR"
           }
         ]
       }
@@ -355,8 +344,7 @@
       ],
       "watch": "US: YouTube & Ski & Snowboard World Cup (live).",
       "results": {
-        "podium": [],
-        "places": [
+        "podium": [
           {
             "place": 1,
             "name": "NYENGET Martin Loewstroem",
@@ -370,16 +358,6 @@
           {
             "place": 3,
             "name": "KLAEBO Johannes Hoesflot",
-            "country": "NOR"
-          },
-          {
-            "place": 4,
-            "name": "HEGGEN Lars",
-            "country": "NOR"
-          },
-          {
-            "place": 5,
-            "name": "STENSHAGEN Mattis",
             "country": "NOR"
           }
         ]
@@ -606,7 +584,23 @@
       ],
       "watch": "US: YouTube & Ski & Snowboard World Cup (live).",
       "results": {
-        "podium": []
+        "podium": [
+          {
+            "place": 1,
+            "name": "KLAEBO Johannes Hoesflot",
+            "country": "NOR"
+          },
+          {
+            "place": 2,
+            "name": "IVERSEN Emil",
+            "country": "NOR"
+          },
+          {
+            "place": 3,
+            "name": "AMUNDSEN Harald Oestberg",
+            "country": "NOR"
+          }
+        ]
       }
     },
     {
