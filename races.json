@@ -519,7 +519,23 @@
       ],
       "watch": "US: Peacock (live). Outside TV on demand.",
       "results": {
-        "podium": []
+        "podium": [
+          {
+            "place": 1,
+            "name": "RAST Camille",
+            "country": "SUI"
+          },
+          {
+            "place": 2,
+            "name": "COLTURI Lara",
+            "country": "ALB"
+          },
+          {
+            "place": 3,
+            "name": "SHIFFRIN Mikaela",
+            "country": "USA"
+          }
+        ]
       }
     },
     {
@@ -538,7 +554,23 @@
       ],
       "watch": "US: Peacock (live). Outside TV on demand.",
       "results": {
-        "podium": []
+        "podium": [
+          {
+            "place": 1,
+            "name": "PINHEIRO BRAATHEN Lucas",
+            "country": "BRA"
+          },
+          {
+            "place": 2,
+            "name": "BRENNSTEINER Stefan",
+            "country": "AUT"
+          },
+          {
+            "place": 3,
+            "name": "GRAMMEL Anton",
+            "country": "GER"
+          }
+        ]
       }
     },
     {
