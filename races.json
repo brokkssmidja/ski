@@ -274,7 +274,23 @@
       ],
       "watch": "",
       "results": {
-        "podium": []
+        "podium": [
+          {
+            "place": 1,
+            "name": "GREMAUD Mathilde",
+            "country": "SUI"
+          },
+          {
+            "place": 2,
+            "name": "OLDHAM Megan",
+            "country": "CAN"
+          },
+          {
+            "place": 3,
+            "name": "WOLF Lara",
+            "country": "AUT"
+          }
+        ]
       }
     },
     {
@@ -292,7 +308,23 @@
       ],
       "watch": "",
       "results": {
-        "podium": []
+        "podium": [
+          {
+            "place": 1,
+            "name": "LAPLANTE Cody",
+            "country": "USA"
+          },
+          {
+            "place": 2,
+            "name": "TABANELLI Miro",
+            "country": "ITA"
+          },
+          {
+            "place": 3,
+            "name": "TJADER Jesper",
+            "country": "SWE"
+          }
+        ]
       }
     },
     {
@@ -566,7 +598,23 @@
       ],
       "watch": "US: YouTube & Ski & Snowboard World Cup (live).",
       "results": {
-        "podium": []
+        "podium": [
+          {
+            "place": 1,
+            "name": "SVAHN Linn",
+            "country": "SWE"
+          },
+          {
+            "place": 2,
+            "name": "ILAR Moa",
+            "country": "SWE"
+          },
+          {
+            "place": 3,
+            "name": "ERIKSSON Lisa",
+            "country": "SWE"
+          }
+        ]
       }
     },
     {
