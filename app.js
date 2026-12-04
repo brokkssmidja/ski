@@ -83,6 +83,7 @@ import {
   badgeText,
   displayState,
   findRace,
+  alpineLivePayload,
   ccLivePayload,
   ccTimingUrl,
   chooseCcLive,
@@ -90,6 +91,8 @@ import {
   raceModel,
   raceSlug,
   sameGun,
+  TIMING_PROXY_TIMEOUT_MS,
+  timingProxyUrls,
   timingXmlUrl,
 } from "./racemodel.js";
 import { renderRacePage } from "./racepage.js";
@@ -1229,21 +1232,13 @@ function ccLiveHref(codex) {
   return `https://live.fis-ski.com/cc-${match[1]}/results-pda.htm`;
 }
 
-function within(work, ms) {
-  return Promise.race([
-    work,
-    new Promise((resolve) => setTimeout(() => resolve(""), ms)),
-  ]);
-}
-
 function ccXmlFromText(text) {
   const trimmed = String(text || "").trim();
   if (trimmed.startsWith("{")) {
     try {
       const json = JSON.parse(trimmed);
-      if (typeof json.body === "string" && json.body.includes("<lt>") && json.body.includes("</lt>")) {
-        return json.body;
-      }
+      const body = typeof json.contents === "string" ? json.contents : json.body;
+      if (typeof body === "string" && body.includes("<lt>") && body.includes("</lt>")) return body;
     } catch {
       /* not a proxy envelope */
     }
@@ -1252,20 +1247,30 @@ function ccXmlFromText(text) {
   return "";
 }
 
+/** Stop one attempt without cancelling the poll, unless the page already aborted it. */
+async function fetchTextLimited(url, signal, ms) {
+  const attempt = new AbortController();
+  const timer = setTimeout(() => attempt.abort(), ms);
+  const stop = () => attempt.abort();
+  signal?.addEventListener("abort", stop);
+  try {
+    const response = await fetch(url, { cache: "no-store", signal: attempt.signal });
+    if (!response.ok) return "";
+    return await response.text();
+  } catch (err) {
+    if (signal?.aborted) throw err;
+    return "";
+  } finally {
+    clearTimeout(timer);
+    signal?.removeEventListener("abort", stop);
+  }
+}
+
 async function fetchCcXml(direct, signal) {
-  const urls = [
-    direct,
-    `https://cors.io/?u=${encodeURIComponent(direct)}`,
-  ];
-  for (const url of urls) {
-    try {
-      const response = await fetch(url, { cache: "no-store", signal });
-      if (!response.ok) continue;
-      const xml = ccXmlFromText(await response.text());
-      if (xml) return xml;
-    } catch (err) {
-      if (err?.name === "AbortError") throw err;
-    }
+  for (const url of timingProxyUrls(direct)) {
+    if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
+    const xml = ccXmlFromText(await fetchTextLimited(url, signal, TIMING_PROXY_TIMEOUT_MS));
+    if (xml) return xml;
   }
   return "";
 }
@@ -1286,29 +1291,34 @@ async function pollRace(race) {
       : "";
     const qualUrl = qualCode ? ccTimingUrl(qualCode) : "";
     const [relay, xmlText, ccXml, qualXml] = await Promise.all([
-      fetch(relayUrl(session.codex, { top: 40, next: 40 }), { cache: "no-store", signal: abort.signal })
-        .then(async (response) => {
+      fetchTextLimited(relayUrl(session.codex, { top: 40, next: 40 }), abort.signal, TIMING_PROXY_TIMEOUT_MS)
+        .then((text) => {
           let data = null;
-          try { data = await response.json(); } catch { data = null; }
-          return { response, data };
+          try { data = JSON.parse(text); } catch { data = null; }
+          return { response: data ? { ok: livePayloadOk(data, session.codex) } : null, data };
         })
         .catch((err) => {
-          if (err?.name === "AbortError") throw err;
+          if (err?.name === "AbortError" || abort.signal.aborted) throw err;
           return { response: null, data: null };
         }),
-      xmlUrl ? within(fetchCcXml(xmlUrl, abort.signal), 8000) : Promise.resolve(""),
-      ccUrl ? within(fetchCcXml(ccUrl, abort.signal), 8000) : Promise.resolve(""),
-      qualUrl ? within(fetchCcXml(qualUrl, abort.signal), 8000) : Promise.resolve(""),
+      xmlUrl ? fetchCcXml(xmlUrl, abort.signal) : Promise.resolve(""),
+      ccUrl ? fetchCcXml(ccUrl, abort.signal) : Promise.resolve(""),
+      qualUrl ? fetchCcXml(qualUrl, abort.signal) : Promise.resolve(""),
     ]);
     if (abort.signal.aborted || liveSessions.get(race.id) !== session) return;
     const at = Date.now();
     const relayOk = !!(relay.response?.ok && livePayloadOk(relay.data, session.codex));
     const qualPayload = qualXml ? ccLivePayload(qualXml, session.codex) : null;
     if (qualPayload) qualPayload.timingCodex = qualCode;
-    const fromFile = relayOk ? null : chooseCcLive(
-      ccXml ? ccLivePayload(ccXml, session.codex) : null,
-      qualPayload,
-    );
+    let fromFile = null;
+    if (!relayOk && (ccUrl || qualUrl)) {
+      fromFile = chooseCcLive(
+        ccXml ? ccLivePayload(ccXml, session.codex) : null,
+        qualPayload,
+      );
+    } else if (!relayOk && xmlText) {
+      fromFile = alpineLivePayload(xmlText, session.codex);
+    }
     const data = relayOk ? relay.data : fromFile;
     if (livePayloadOk(data, session.codex)) {
       session.error = null;

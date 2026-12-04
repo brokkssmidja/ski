@@ -13,9 +13,11 @@ import {
   ccLivePayload,
   massOrder,
   sameGun,
+  alpineLivePayload,
   ccTimingUrl,
   chooseCcLive,
   raceModel,
+  timingProxyUrls,
   raceSlug,
   startedRows,
   stillToCome,
@@ -109,6 +111,82 @@ test("the real Levi file has the whole run 2 start list and run 1 ranks", () => 
   assert.equal(model.coming.some((row) => row.nation === "NOR" && row.highlight), true);
   const queued = stillToCome(rewound, { run: 2, onCourse: [{ bib: 12 }] });
   assert.equal(queued.some((row) => row.bib === 12), false);
+});
+
+test("alpine standings come from the same main.xml the relay parses", () => {
+  const xml = readFileSync(new URL("./fixtures/al0002-main.xml", import.meta.url), "utf8");
+  const field = parseTimingXml(xml);
+  const data = alpineLivePayload(xml, "AL0002");
+  assert.equal(data.status, "finished");
+  assert.equal(data.codex, "al0002");
+  assert.equal(data.run, 2);
+  assert.equal(data.runs, 2);
+  assert.equal(data.counts.starters, field.runs[1].length);
+  assert.equal(data.onCourse.length, 0);
+  assert.match(data.timesNote, /cumulative/);
+  const best = field.runs[1]
+    .filter((row) => row.status === "finish" && Number.isFinite(row.timeMs))
+    .reduce((pick, row) => (row.timeMs < pick.timeMs ? row : pick));
+  assert.equal(data.currentLeader.bib, best.bib);
+  assert.equal(data.currentLeader.timeMs, best.timeMs);
+  assert.equal(data.results[0].diff, "0.00");
+  assert.match(data.results[1].diff, /^\+/);
+  assert.equal(data.results.length, data.counts.finished);
+  const model = raceModel({ payload: data, field, at: 0, now: 1000 });
+  assert.equal(model.over, true);
+  assert.equal(model.top[0].name, best.name);
+  assert.equal(model.top[1].gap.startsWith("+"), true);
+
+  const live = alpineLivePayload(`<lt>${php({
+    racers: [
+      [101, "NOEL", "Clement", "FRA"],
+      [102, "STRASSER", "Linus", "GER"],
+      [103, "MEILLARD", "Loic", "SUI"],
+    ],
+    startlist: [[[[
+      [101, 1, "finish"],
+      [102, 2, "start"],
+      [103, 3, "nextstart"],
+    ]]]],
+    result: [[[[52340]]]],
+    racedef: [[[["finish", 9]]]],
+    message: "Start interval 40s",
+  })}</lt>`, "al0009");
+  assert.equal(live.status, "live");
+  assert.equal(live.run, 1);
+  assert.equal(live.currentLeader.name, "Clement NOEL");
+  assert.equal(live.currentLeader.time, "52.34");
+  assert.equal(live.currentLeader.diff, "0.00");
+  assert.deepEqual(live.onCourse, [{ bib: 2, name: "Linus STRASSER", nation: "GER" }]);
+  assert.equal(live.nextOnCourse[0].bib, 3);
+  assert.equal(live.nextOnCourse[0].next, true);
+  assert.equal(live.counts.finished, 1);
+  assert.equal(live.counts.remaining, 1);
+  assert.equal(live.counts.dnf, 0);
+  assert.equal(alpineLivePayload("<lt>a:0:{}</lt>", "al0009"), null);
+});
+
+function php(value) {
+  if (value == null) return "N;";
+  if (typeof value === "number" && Number.isInteger(value)) return `i:${value};`;
+  if (typeof value === "string") return `s:${value.length}:"${value}";`;
+  if (Array.isArray(value)) {
+    return `a:${value.length}:{${value.map((item, index) => `i:${index};${php(item)}`).join("")}}`;
+  }
+  if (typeof value === "object") {
+    const keys = Object.keys(value);
+    return `a:${keys.length}:{${keys.map((key) => `${php(key)}${php(value[key])}`).join("")}}`;
+  }
+  throw new Error("unsupported php value");
+}
+
+test("timing proxies skip Cloudflare and keep the direct file first", () => {
+  const urls = timingProxyUrls("https://live.fis-ski.com/cc-0579/main.xml");
+  assert.equal(urls[0], "https://live.fis-ski.com/cc-0579/main.xml");
+  assert.match(urls[1], /^https:\/\/corsproxy\.net\/\?u=/);
+  assert.match(urls[2], /^https:\/\/api\.allorigins\.win\/raw\?url=/);
+  assert.equal(urls.some((url) => url.includes("cors.io")), false);
+  assert.equal(urls.some((url) => url.includes("workers.dev")), false);
 });
 
 test("cross-country timing comes from the hyphenated main.xml, not the relay path", () => {
