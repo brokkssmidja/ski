@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-04T11:38:52Z",
+  "updated": "2026-12-04T17:02:55Z",
   "people": {
     "LARACOLTURI": {
       "id": 269077,
@@ -685,69 +685,29 @@
       "id": 197939,
       "country": "NOR"
     },
-    "GUSSCHUMACHER": {
-      "id": 207090,
-      "country": "USA"
+    "ELIABARP": {
+      "id": 231213,
+      "country": "ITA"
     },
     "DAVIDEGRAZ": {
       "id": 210377,
       "country": "ITA"
     },
-    "ELIABARP": {
-      "id": 231213,
-      "country": "ITA"
+    "ANDREASFJORDENREE": {
+      "id": 217029,
+      "country": "NOR"
     },
     "EVENSOLEMMICHELSEN": {
       "id": 213625,
       "country": "NOR"
     },
-    "SAVELIIKOROSTELEV": {
-      "id": 240750,
-      "country": "AIN"
+    "GUSSCHUMACHER": {
+      "id": 207090,
+      "country": "USA"
     },
-    "WILLIAMPOROMAA": {
-      "id": 212004,
-      "country": "SWE"
-    },
-    "OSKAROPSTADVIKE": {
-      "id": 255691,
-      "country": "NOR"
-    },
-    "JULESCHAPPAZ": {
-      "id": 208560,
+    "THEOSCHELY": {
+      "id": 207366,
       "country": "FRA"
-    },
-    "ANDREASFJORDENREE": {
-      "id": 217029,
-      "country": "NOR"
-    },
-    "SIMONEMOCELLINI": {
-      "id": 192239,
-      "country": "ITA"
-    },
-    "MARTINOCAROLLO": {
-      "id": 240834,
-      "country": "ITA"
-    },
-    "LEOJOHANSSON": {
-      "id": 206318,
-      "country": "SWE"
-    },
-    "LARSAGNARHJELMESET": {
-      "id": 223917,
-      "country": "NOR"
-    },
-    "RISTOMATTIHAKOLA": {
-      "id": 142125,
-      "country": "FIN"
-    },
-    "NIKOANTTOLA": {
-      "id": 236379,
-      "country": "FIN"
-    },
-    "VALERIOGROND": {
-      "id": 215184,
-      "country": "SUI"
     },
     "ERIKVALNES": {
       "id": 183139,
@@ -757,69 +717,109 @@
       "id": 219591,
       "country": "SWE"
     },
-    "THEOSCHELY": {
-      "id": 207366,
+    "LEOJOHANSSON": {
+      "id": 206318,
+      "country": "SWE"
+    },
+    "GUSTAFBERGLUND": {
+      "id": 198202,
+      "country": "SWE"
+    },
+    "SAVELIIKOROSTELEV": {
+      "id": 240750,
+      "country": "AIN"
+    },
+    "MARTINOCAROLLO": {
+      "id": 240834,
+      "country": "ITA"
+    },
+    "JOEDAVIES": {
+      "id": 221421,
+      "country": "GBR"
+    },
+    "NIKOANTTOLA": {
+      "id": 236379,
+      "country": "FIN"
+    },
+    "ANTOINECYR": {
+      "id": 208442,
+      "country": "CAN"
+    },
+    "LARSAGNARHJELMESET": {
+      "id": 223917,
+      "country": "NOR"
+    },
+    "WILLIAMPOROMAA": {
+      "id": 212004,
+      "country": "SWE"
+    },
+    "OSKAROPSTADVIKE": {
+      "id": 255691,
+      "country": "NOR"
+    },
+    "ANDREWMUSGRAVE": {
+      "id": 90931,
+      "country": "GBR"
+    },
+    "JULESCHAPPAZ": {
+      "id": 208560,
       "country": "FRA"
+    },
+    "RISTOMATTIHAKOLA": {
+      "id": 142125,
+      "country": "FIN"
+    },
+    "SIMONEMOCELLINI": {
+      "id": 192239,
+      "country": "ITA"
     },
     "MATHISDESLOGES": {
       "id": 227688,
       "country": "FRA"
     },
+    "HUGOLAPALUS": {
+      "id": 207367,
+      "country": "FRA"
+    },
+    "VILLEAHONEN": {
+      "id": 169918,
+      "country": "FIN"
+    },
+    "VALERIOGROND": {
+      "id": 215184,
+      "country": "SUI"
+    },
+    "FRIEDRICHMOCH": {
+      "id": 197676,
+      "country": "GER"
+    },
+    "PETTERIKOIVISTO": {
+      "id": 215677,
+      "country": "FIN"
+    },
     "GEORGEERSSON": {
       "id": 221097,
       "country": "SWE"
+    },
+    "JULESLAPIERRE": {
+      "id": 184231,
+      "country": "FRA"
     },
     "MIKAVERMEULEN": {
       "id": 208772,
       "country": "AUT"
     },
-    "ANTOINECYR": {
-      "id": 208442,
+    "MAXHOLLMANN": {
+      "id": 256437,
       "country": "CAN"
     },
     "ZAKKETTERSON": {
       "id": 200909,
       "country": "USA"
     },
-    "EMILDANIELSSON": {
-      "id": 223006,
+    "ALVARMYHLBACK": {
+      "id": 269351,
       "country": "SWE"
-    },
-    "FRIEDRICHMOCH": {
-      "id": 197676,
-      "country": "GER"
-    },
-    "ANDREWMUSGRAVE": {
-      "id": 90931,
-      "country": "GBR"
-    },
-    "JULESLAPIERRE": {
-      "id": 184231,
-      "country": "FRA"
-    },
-    "KAMILBURY": {
-      "id": 178512,
-      "country": "POL"
-    },
-    "SIMONEDAPRA": {
-      "id": 189006,
-      "country": "ITA"
-    },
-    "KRISTIANKOLLERUD": {
-      "id": 255456,
-      "country": "NOR"
-    },
-    "MAXHOLLMANN": {
-      "id": 256437,
-      "country": "CAN"
-    },
-    "GUSTAFBERGLUND": {
-      "id": 198202,
-      "country": "SWE"
-    },
-    "JOEDAVIES": {
-      "id": 221421,
-      "country": "GBR"
     },
     "MATHILDEGREMAUD": {
       "id": 198076,
@@ -1302,35 +1302,35 @@
           "place": 1,
           "name": "KLAEBO Johannes Hoesflot",
           "country": "NOR",
-          "points": 317,
+          "points": 407,
           "id": 184205
         },
         {
           "place": 2,
           "name": "HEGGEN Lars",
           "country": "NOR",
-          "points": 254,
+          "points": 306,
           "id": 264371
         },
         {
           "place": 3,
           "name": "NYENGET Martin Loewstroem",
           "country": "NOR",
-          "points": 190,
+          "points": 290,
           "id": 147076
         },
         {
           "place": 4,
           "name": "IVERSEN Emil",
           "country": "NOR",
-          "points": 176,
+          "points": 256,
           "id": 147554
         },
         {
           "place": 5,
           "name": "STENSHAGEN Mattis",
           "country": "NOR",
-          "points": 168,
+          "points": 243,
           "id": 183928
         }
       ]
