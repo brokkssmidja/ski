@@ -1,7 +1,7 @@
 /* Offline shell for GitHub Pages at /ski/.
    The script is /ski/sw.js, so the worker scope is /ski/. */
 
-const CACHE = "ski-v15";
+const CACHE = "ski-v16";
 const SHELL = [
   "./",
   "./index.html",

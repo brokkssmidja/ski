@@ -78,6 +78,25 @@ export function ccTimingUrl(codex) {
   return `https://live.fis-ski.com/cc-${match[1]}/main.xml`;
 }
 
+/**
+ * How to read a FIS livetiming file from this page.
+ * The file itself only allows https://www.fis-ski.com, and live.fis-ski.com
+ * rejects Cloudflare egress, so the workers relay and cors.io both fail.
+ * Try the file directly (it wins if that CORS rule ever opens), then
+ * corsproxy.net, which is not on Cloudflare, then allorigins.
+ * Each attempt should be given its own short timeout.
+ */
+export function timingProxyUrls(direct) {
+  const encoded = encodeURIComponent(direct);
+  return [
+    direct,
+    `https://corsproxy.net/?u=${encoded}`,
+    `https://api.allorigins.win/raw?url=${encoded}`,
+  ];
+}
+
+export const TIMING_PROXY_TIMEOUT_MS = 6000;
+
 export function ordinal(n) {
   const value = Math.abs(Number(n)) || 0;
   const teen = value % 100;
@@ -150,22 +169,46 @@ function splitsOf(node) {
   return list(node).map(Number).filter((n) => Number.isFinite(n));
 }
 
-/**
- * Alpine livetiming main.xml. The relay only sends who is next, not the whole start list
- * or the run 1 time. This file has both, and live.fis-ski.com allows any site to read it.
- * Returns null when the document is not that feed.
- */
-export function parseTimingXml(xml) {
+function timingRoot(xml) {
   const text = String(xml || "");
   const start = text.indexOf("<lt>");
   const end = text.lastIndexOf("</lt>");
-  if (start < 0 || end < 0) return null;
-  let root;
+  if (start < 0 || end <= start) return null;
   try {
-    [root] = phpParse(text.slice(start + 4, end));
+    const [root] = phpParse(text.slice(start + 4, end));
+    return root && typeof root === "object" ? root : null;
   } catch {
     return null;
   }
+}
+
+/** A split cell. "12670:c" is a corrected time. Zero is not a time. */
+function timingNumber(value) {
+  if (value == null || value === "") return null;
+  const n = parseFloat(String(value).split(":")[0]);
+  return Number.isFinite(n) && n !== 0 ? n : null;
+}
+
+function runClock(info) {
+  if (!info || typeof info !== "object") return "";
+  const year = Number(info[2]);
+  const month = Number(info[3]);
+  const day = Number(info[4]);
+  const hour = Number(info[5]);
+  const minute = Number(info[6]);
+  if (![year, month, day, hour, minute].every((n) => Number.isFinite(n)) || year < 2000) return "";
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${year}-${pad(month)}-${pad(day)}T${pad(hour)}:${pad(minute)}`;
+}
+
+/**
+ * Alpine livetiming main.xml. The relay only sends who is next, not the whole start list
+ * or the run 1 time. This file has both. The browser cannot read it directly.
+ * Returns null when the document is not that feed.
+ */
+export function parseTimingXml(xml) {
+  const root = timingRoot(xml);
+  if (!root) return null;
   const byId = new Map();
   for (const racer of list(root?.racers)) {
     if (!racer || racer[0] == null) continue;
@@ -227,16 +270,156 @@ export function parseTimingXml(xml) {
 }
 
 function alpineRunStart(root) {
-  const info = root?.runinfo?.[0]?.[0];
-  if (!info) return "";
-  const year = Number(info[2]);
-  const month = Number(info[3]);
-  const day = Number(info[4]);
-  const hour = Number(info[5]);
-  const minute = Number(info[6]);
-  if (![year, month, day, hour, minute].every((n) => Number.isFinite(n)) || year < 2000) return "";
-  const pad = (n) => String(n).padStart(2, "0");
-  return `${year}-${pad(month)}-${pad(day)}T${pad(hour)}:${pad(minute)}`;
+  return runClock(root?.runinfo?.[0]?.[0]);
+}
+
+const ALPINE_OUT = new Set(["dnf", "dns", "dq", "dsq"]);
+
+function activeAlpineRun(runs) {
+  let active = 0;
+  runs.forEach((run, index) => {
+    const states = list(run).map((entry) => String(entry?.[2] || "").toLowerCase());
+    if (states.some((state) => state === "start" || state === "nextstart") || states.some(Boolean)) active = index;
+    if (states.some((state) => state === "start" || state === "nextstart")) active = index;
+  });
+  const onCourse = runs.findIndex((run) => list(run).some((entry) => {
+    const state = String(entry?.[2] || "").toLowerCase();
+    return state === "start" || state === "nextstart";
+  }));
+  return onCourse >= 0 ? onCourse : active;
+}
+
+/**
+ * Alpine standings shaped like the relay, read from alNNNN/main.xml.
+ * The relay builds the same view and is unreachable from Cloudflare.
+ * Run 2 and later use the finish split FIS publishes, which is the total time.
+ */
+export function alpineLivePayload(xml, codex) {
+  const root = timingRoot(xml);
+  if (!root) return null;
+  const racers = {};
+  for (const racer of list(root.racers)) {
+    if (!racer || racer[0] == null) continue;
+    racers[String(racer[0])] = {
+      name: `${racer[2] || ""} ${racer[1] || ""}`.trim(),
+      nation: racer[3] || "",
+    };
+  }
+  const runsSL = list(root.startlist?.[0]?.[0]);
+  if (!runsSL.length) return null;
+  const runsRes = list(root.result?.[0]);
+  const runsDef = list(root.racedef?.[0]);
+  const active = activeAlpineRun(runsSL);
+  const defs = list(runsDef[active]).map((item) => ({ type: item?.[0] }));
+  const finIdx = defs.findIndex((item) => item.type === "finish");
+  const startRows = list(runsSL[active]);
+  if (!startRows.length) return null;
+  const res = runsRes[active] || {};
+  const entries = startRows.map((entry, pos) => {
+    const who = racers[String(entry?.[0])] || { name: String(entry?.[0] ?? ""), nation: "" };
+    const row = res[pos] || null;
+    return {
+      pos: pos + 1,
+      bib: entry?.[1],
+      status: String(entry?.[2] || "").toLowerCase(),
+      name: who.name || String(entry?.[0] ?? ""),
+      nation: who.nation || "",
+      finishMs: row && finIdx >= 0 ? timingNumber(row[finIdx]) : null,
+    };
+  }).filter((entry) => entry.bib != null && entry.bib !== "");
+  if (!entries.length) return null;
+
+  const finished = entries
+    .filter((entry) => entry.finishMs != null && !ALPINE_OUT.has(entry.status))
+    .sort((a, b) => a.finishMs - b.finishMs || a.pos - b.pos);
+  const leaderMs = finished[0]?.finishMs;
+  const ranked = (entry, index) => (entry ? {
+    rank: index + 1,
+    bib: entry.bib,
+    name: entry.name,
+    nation: entry.nation,
+    time: formatRunTime(entry.finishMs),
+    timeMs: entry.finishMs,
+    diff: leaderMs == null ? null : (index === 0 ? "0.00" : formatDiff(entry.finishMs - leaderMs)),
+    status: entry.status || undefined,
+  } : null);
+  const on = entries.filter((entry) => entry.status === "start");
+  const waiting = (rows) => rows.filter((entry) => !entry?.[2] || entry[2] === "nextstart");
+  let nextRows = entries.filter((entry) => entry.status === "" || entry.status === "nextstart");
+  const done = entries.filter((entry) => entry.status !== "" && entry.status !== "start" && entry.status !== "nextstart").length;
+  let status = "scheduled";
+  if (on.length || (done > 0 && done < entries.length)) status = "live";
+  else if (done === entries.length) status = active === runsSL.length - 1 ? "finished" : "between_runs";
+  else if (active > 0) status = "between_runs";
+  if (status === "scheduled" && active === 0 && runsSL.length > 1 && list(runsSL[0]).some((entry) => entry?.[2])) {
+    status = "between_runs";
+  }
+  let nextRun = null;
+  if (status === "between_runs" && runsSL[active + 1]) {
+    nextRun = active + 2;
+    nextRows = waiting(list(runsSL[active + 1])).map((entry, index) => {
+      const who = racers[String(entry?.[0])] || { name: String(entry?.[0] ?? ""), nation: "" };
+      return { pos: index + 1, bib: entry?.[1], name: who.name, nation: who.nation || "", status: String(entry?.[2] || "").toLowerCase() };
+    });
+  }
+
+  let lastFinisher = null;
+  const point = finIdx >= 0 ? root.statuspoint?.[finIdx] : null;
+  if (point && point[0] != null) {
+    const who = entries.find((entry) => entry.bib === point[0]);
+    const finishMs = timingNumber(point[1]);
+    lastFinisher = {
+      bib: point[0],
+      name: who?.name ?? null,
+      nation: who?.nation ?? null,
+      time: finishMs == null ? null : formatRunTime(finishMs),
+      diff: typeof point[2] === "number" ? `${point[2] >= 0 ? "+" : ""}${(point[2] / 1000).toFixed(2)}` : null,
+      rank: point[3] === "" ? null : point[3],
+    };
+  } else {
+    const gone = entries.filter((entry) => entry.status && entry.status !== "start" && entry.status !== "nextstart");
+    const last = gone[gone.length - 1];
+    if (last) {
+      const place = finished.indexOf(last);
+      lastFinisher = {
+        bib: last.bib,
+        name: last.name,
+        nation: last.nation,
+        time: last.finishMs == null ? null : formatRunTime(last.finishMs),
+        status: last.status,
+        rank: place >= 0 ? place + 1 : null,
+      };
+    }
+  }
+
+  return {
+    source: "fis-xml",
+    codex: String(codex || "").toLowerCase(),
+    status,
+    run: active + 1,
+    runs: runsSL.length,
+    runStart: runClock(root.runinfo?.[0]?.[active]) || alpineRunStart(root),
+    message: typeof root.message === "string" ? root.message : "",
+    currentLeader: ranked(finished[0], 0),
+    lastFinisher,
+    onCourse: on.map((entry) => ({ bib: entry.bib, name: entry.name, nation: entry.nation })),
+    nextOnCourse: nextRows.map((entry) => ({
+      pos: entry.pos,
+      bib: entry.bib,
+      name: entry.name,
+      nation: entry.nation,
+      next: entry.status === "nextstart" || undefined,
+    })),
+    nextRun,
+    results: finished.map(ranked),
+    counts: {
+      starters: entries.length,
+      finished: finished.length,
+      dnf: entries.filter((entry) => entry.status === "dnf").length,
+      remaining: entries.filter((entry) => entry.status === "" || entry.status === "nextstart").length,
+    },
+    timesNote: active > 0 ? "Run 2+ times are cumulative (total) times, as FIS reports them" : undefined,
+  };
 }
 
 const CC_OUT = new Set(["dnf", "dns", "dsq", "dq", "dqf", "ral"]);
@@ -254,16 +437,8 @@ function clockSeconds(value) {
  * A finish time is milliseconds. People still marked "start" are on course.
  */
 export function ccLivePayload(xml, codex) {
-  const text = String(xml || "");
-  const start = text.indexOf("<lt>");
-  const end = text.lastIndexOf("</lt>");
-  if (start < 0 || end < 0) return null;
-  let root;
-  try {
-    [root] = phpParse(text.slice(start + 4, end));
-  } catch {
-    return null;
-  }
+  const root = timingRoot(xml);
+  if (!root) return null;
   const racers = root?.racers || {};
   const times = root?.result || {};
   const athletes = list(root?.startlist).filter((entry) => entry && typeof entry === "object").map((entry) => {
