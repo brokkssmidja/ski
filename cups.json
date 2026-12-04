@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-04T17:02:55Z",
+  "updated": "2026-12-04T23:54:55Z",
   "people": {
     "LARACOLTURI": {
       "id": 269077,
@@ -500,6 +500,102 @@
     "GIOVANNIFRANZONI": {
       "id": 221571,
       "country": "ITA"
+    },
+    "STEFANROGENTIN": {
+      "id": 156299,
+      "country": "SUI"
+    },
+    "NILSALLEGRE": {
+      "id": 154638,
+      "country": "FRA"
+    },
+    "CAMERONALEXANDER": {
+      "id": 189309,
+      "country": "CAN"
+    },
+    "VINCENTKRIECHMAYR": {
+      "id": 126472,
+      "country": "AUT"
+    },
+    "BLAISEGIEZENDANNER": {
+      "id": 126982,
+      "country": "FRA"
+    },
+    "RYANCOCHRANSIEGLE": {
+      "id": 139503,
+      "country": "USA"
+    },
+    "MIHAHROBAT": {
+      "id": 163381,
+      "country": "SLO"
+    },
+    "ALEXISMONNEY": {
+      "id": 212375,
+      "country": "SUI"
+    },
+    "FRANJOVONALLMEN": {
+      "id": 220878,
+      "country": "SUI"
+    },
+    "JANZABYSTRAN": {
+      "id": 196154,
+      "country": "CZE"
+    },
+    "FREDRIKMOELLER": {
+      "id": 213729,
+      "country": "NOR"
+    },
+    "LARSROESTI": {
+      "id": 195440,
+      "country": "SUI"
+    },
+    "DOMINIKPARIS": {
+      "id": 109079,
+      "country": "ITA"
+    },
+    "ADRIANSMISETHSEJERSTED": {
+      "id": 154956,
+      "country": "NOR"
+    },
+    "BRODIESEGER": {
+      "id": 164059,
+      "country": "CAN"
+    },
+    "FLORIANSCHIEDER": {
+      "id": 165366,
+      "country": "ITA"
+    },
+    "ERIKARVIDSSON": {
+      "id": 173262,
+      "country": "USA"
+    },
+    "LUISVOGT": {
+      "id": 229136,
+      "country": "GER"
+    },
+    "STEFANBABINSKY": {
+      "id": 176974,
+      "country": "AUT"
+    },
+    "MATTIACASSE": {
+      "id": 118669,
+      "country": "ITA"
+    },
+    "SIMONJOCHER": {
+      "id": 175189,
+      "country": "GER"
+    },
+    "SANDROMANSER": {
+      "id": 261730,
+      "country": "SUI"
+    },
+    "JAMESCRAWFORD": {
+      "id": 188682,
+      "country": "CAN"
+    },
+    "VINCENTWIESER": {
+      "id": 231190,
+      "country": "AUT"
     },
     "LINNSVAHN": {
       "id": 206377,
@@ -1215,6 +1311,46 @@
         }
       ]
     },
+    "AL-M-DH": {
+      "label": "Downhill",
+      "rows": [
+        {
+          "place": 1,
+          "name": "ODERMATT Marco",
+          "country": "SUI",
+          "points": 100,
+          "id": 190231
+        },
+        {
+          "place": 2,
+          "name": "SCHWARZ Marco",
+          "country": "AUT",
+          "points": 80,
+          "id": 169280
+        },
+        {
+          "place": 3,
+          "name": "ROGENTIN Stefan",
+          "country": "SUI",
+          "points": 60,
+          "id": 156299
+        },
+        {
+          "place": 4,
+          "name": "FRANZONI Giovanni",
+          "country": "ITA",
+          "points": 50,
+          "id": 221571
+        },
+        {
+          "place": 5,
+          "name": "ALLEGRE Nils",
+          "country": "FRA",
+          "points": 45,
+          "id": 154638
+        }
+      ]
+    },
     "AL-M-ALL": {
       "label": "Overall",
       "rows": [
@@ -1227,31 +1363,31 @@
         },
         {
           "place": 2,
+          "name": "ODERMATT Marco",
+          "country": "SUI",
+          "points": 192,
+          "id": 190231
+        },
+        {
+          "place": 3,
           "name": "MEILLARD Loic",
           "country": "SUI",
           "points": 160,
           "id": 174158
         },
         {
-          "place": 3,
+          "place": 4,
           "name": "SOLBERG Eirik Hystad",
           "country": "NOR",
           "points": 124,
           "id": 231688
         },
         {
-          "place": 4,
+          "place": 5,
           "name": "HAUGAN Timon",
           "country": "NOR",
           "points": 123,
           "id": 174450
-        },
-        {
-          "place": 5,
-          "name": "BRENNSTEINER Stefan",
-          "country": "AUT",
-          "points": 104,
-          "id": 128892
         }
       ]
     },

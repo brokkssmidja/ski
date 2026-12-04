@@ -720,7 +720,23 @@
       ],
       "watch": "US: Peacock (live). Outside TV on demand.",
       "results": {
-        "podium": []
+        "podium": [
+          {
+            "place": 1,
+            "name": "ODERMATT Marco",
+            "country": "SUI"
+          },
+          {
+            "place": 2,
+            "name": "SCHWARZ Marco",
+            "country": "AUT"
+          },
+          {
+            "place": 3,
+            "name": "ROGENTIN Stefan",
+            "country": "SUI"
+          }
+        ]
       }
     },
     {
