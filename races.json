@@ -754,7 +754,23 @@
       ],
       "watch": "US: YouTube & Ski & Snowboard World Cup (live).",
       "results": {
-        "podium": []
+        "podium": [
+          {
+            "place": 1,
+            "name": "KARLSSON Frida",
+            "country": "SWE"
+          },
+          {
+            "place": 2,
+            "name": "SVAHN Linn",
+            "country": "SWE"
+          },
+          {
+            "place": 3,
+            "name": "ANDERSSON Ebba",
+            "country": "SWE"
+          }
+        ]
       }
     },
     {
@@ -772,7 +788,23 @@
       ],
       "watch": "US: YouTube & Ski & Snowboard World Cup (live).",
       "results": {
-        "podium": []
+        "podium": [
+          {
+            "place": 1,
+            "name": "NYENGET Martin Loewstroem",
+            "country": "NOR"
+          },
+          {
+            "place": 2,
+            "name": "REE Andreas Fjorden",
+            "country": "NOR"
+          },
+          {
+            "place": 3,
+            "name": "KLAEBO Johannes Hoesflot",
+            "country": "NOR"
+          }
+        ]
       }
     },
     {
