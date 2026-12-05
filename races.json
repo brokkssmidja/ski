@@ -841,7 +841,23 @@
       ],
       "watch": "US: Peacock (live). Outside TV on demand.",
       "results": {
-        "podium": []
+        "podium": [
+          {
+            "place": 1,
+            "name": "HAASER Raphael",
+            "country": "AUT"
+          },
+          {
+            "place": 2,
+            "name": "ODERMATT Marco",
+            "country": "SUI"
+          },
+          {
+            "place": 3,
+            "name": "KRIECHMAYR Vincent",
+            "country": "AUT"
+          }
+        ]
       }
     },
     {
