@@ -181,7 +181,11 @@ export function renderRacePage(root, view, actions) {
       const li = el("li", row.dnf ? "dnf" : "");
       li.append(el("b", "place", row.rank === "" ? "" : String(row.rank)));
       li.append(el("span", "nm", who(row.nation, row.name)));
-      li.append(el("span", "mark", row.mark));
+      const score = el("span", "score");
+      if (row.time) score.append(el("span", "time", row.time));
+      if (row.gap) score.append(el("span", "gap", row.gap));
+      if (row.tag) score.append(el("span", "result-tag", row.tag));
+      if (score.childNodes.length) li.append(score);
       const sync = syncControl(`${row.bib} ${row.name}`, row.syncAt, actions.onSync);
       if (sync) li.append(sync);
       list.append(li);

@@ -852,14 +852,20 @@ export function topFinishers(payload, limit = 10) {
 export function resultRows(payload) {
   const rows = Array.isArray(payload?.results) ? payload.results : [];
   return rows.map((row) => {
-    const time = [row.time, row.rank === 1 ? "" : row.diff].filter(Boolean).join("  ");
-    const tag = row.status && row.status !== "finish" ? String(row.status).toUpperCase() : "";
+    const time = row.time ? String(row.time) : "";
+    const gap = Number(row.rank) === 1 ? "" : (row.diff ? String(row.diff) : "");
+    const tag = row.status && String(row.status).toLowerCase() !== "finish"
+      ? String(row.status).toUpperCase()
+      : "";
     return {
       rank: row.rank ?? "",
       bib: row.bib ?? "",
       name: displayName(row.name || ""),
       nation: row.nation || "",
-      mark: [time, tag].filter(Boolean).join("  "),
+      time,
+      gap,
+      tag,
+      mark: [time, gap, tag].filter(Boolean).join("  "),
       dnf: CC_OUT.has(String(row.status || "").toLowerCase()),
     };
   });
