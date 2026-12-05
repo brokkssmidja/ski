@@ -41,7 +41,8 @@ main, .top, footer { width: min(560px, calc(100% - 28px)); margin-inline: auto; 
   display: flex; align-items: center; gap: 8px;
   margin: 0; font-size: 1.05rem; font-weight: 700; letter-spacing: -0.02em;
 }
-.mark { width: 18px; height: 18px; color: var(--accent); }
+.mark { color: var(--accent); }
+.brand .mark { width: 18px; height: 18px; }
 .sub { margin: 4px 0 0; color: var(--muted); font-size: 0.86rem; }
 .install:not([hidden]) {
   display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px;
@@ -289,10 +290,10 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outlin
   gap: 8px; align-items: center; min-height: 52px; padding: 3px 0;
 }
 .finish .place { color: var(--accent); font-variant-numeric: tabular-nums; }
-.finish .who { min-width: 0; line-height: 1.35; overflow-wrap: anywhere; }
+.finish .who { min-width: 0; line-height: 1.35; overflow-wrap: break-word; }
 .finish .mark {
   font-variant-numeric: tabular-nums; font-weight: 800; white-space: nowrap;
-  min-width: max-content; justify-self: end;
+  width: auto; height: auto; min-width: max-content; justify-self: end;
 }
 .finish .win .mark { font-size: 1.15rem; letter-spacing: -0.03em; }
 .avatar {
@@ -379,7 +380,33 @@ a.race-open, a.hero.race-open {
   display: grid; grid-template-columns: 4.2rem 2rem minmax(0, 1fr) auto;
   gap: 8px; align-items: center; min-height: 48px; padding: 4px 6px;
 }
-.result-list li { grid-template-columns: 1.6rem minmax(0, 1fr) auto auto; }
+.result-list li {
+  grid-template-columns: 1.6rem minmax(0, 1fr);
+  align-items: start;
+  padding-block: 8px;
+}
+.result-list li:has(.score) { grid-template-columns: 1.6rem minmax(0, 1fr) max-content; }
+.result-list li:has(.sync) { grid-template-columns: 1.6rem minmax(0, 1fr) max-content; }
+.result-list li:has(.score):has(.sync) {
+  grid-template-columns: 1.6rem minmax(0, 1fr) max-content max-content;
+}
+.result-list .place { padding-top: 1px; }
+.result-list .nm { min-width: 0; padding-top: 1px; overflow-wrap: break-word; line-height: 1.3; }
+.result-list .sync { align-self: center; }
+.result-list .score {
+  display: flex; flex-direction: column; align-items: flex-end; justify-self: end;
+  min-width: max-content; gap: 2px; line-height: 1.3;
+  font-variant-numeric: tabular-nums; font-weight: 800; color: var(--accent);
+}
+.result-list .time,
+.result-list .gap { white-space: nowrap; line-height: 1.3; }
+.result-list .gap { font-size: 0.84rem; font-weight: 700; }
+.result-list .result-tag {
+  display: inline-block; margin-top: 3px;
+  font-size: 0.65rem; font-weight: 800; letter-spacing: 0.05em; line-height: 1.2;
+  padding: 1px 6px; border: 1px solid var(--line); border-radius: 999px;
+  color: var(--accent); white-space: nowrap;
+}
 .top-ten { padding: 4px 0 8px; }
 .top-list { list-style: none; margin: 8px 0 0; padding: 0; }
 .top-list li {
@@ -387,10 +414,10 @@ a.race-open, a.hero.race-open {
   gap: 8px; align-items: center; min-height: 44px; padding: 2px 0;
 }
 .top-list .rank { color: var(--accent); font-variant-numeric: tabular-nums; }
-.top-list .nm { min-width: 0; overflow-wrap: anywhere; }
+.top-list .nm { min-width: 0; overflow-wrap: break-word; }
 .top-list .mark {
   font-variant-numeric: tabular-nums; font-weight: 800; white-space: nowrap;
-  justify-self: end;
+  width: auto; height: auto; min-width: max-content; justify-self: end;
 }
 .top-list .podium { min-height: 52px; }
 .top-list .p1 { font-weight: 800; }

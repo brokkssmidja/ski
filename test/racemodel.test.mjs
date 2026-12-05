@@ -17,6 +17,7 @@ import {
   ccTimingUrl,
   chooseCcLive,
   raceModel,
+  resultRows,
   timingProxyUrls,
   raceSlug,
   startedRows,
@@ -350,4 +351,32 @@ test("cross-country timing comes from the hyphenated main.xml, not the relay pat
   assert.equal(chooseCcLive(heats, qual).phase, "Final");
   assert.equal(chooseCcLive(heats, null), heats);
   assert.equal(statusModel(chooseCcLive(shell, qual)).text.startsWith("Qualification"), true);
+});
+
+test("result rows keep the time, the gap, and the status tag apart", () => {
+  const rows = resultRows({
+    results: [
+      { rank: 1, name: "DAHLQVIST Maja", nation: "SWE", time: "3:03.76", status: "q" },
+      { rank: 2, name: "STAVAAS SKISTAD Kristine", nation: "NOR", time: "3:03.84", diff: "+0.08", status: "finish" },
+      { rank: 4, name: "QUINTIN Lena", nation: "FRA", time: "3:04.56", diff: "+0.80", status: "current" },
+      { rank: 12, name: "FAEHNDRICH Nadia", nation: "SUI", time: "3:11.02", diff: "+7.26", status: "ll" },
+      { rank: "", name: "RIBOM Emma", nation: "SWE", status: "dnf" },
+      { rank: 9, name: "MOLTZAN Paula", nation: "USA", status: "dsq" },
+    ],
+  });
+  assert.equal(rows[0].name, "Maja Dahlqvist");
+  assert.equal(rows[0].time, "3:03.76");
+  assert.equal(rows[0].gap, "");
+  assert.equal(rows[0].tag, "Q");
+  assert.equal(rows[1].name, "Kristine Stavaas Skistad");
+  assert.equal(rows[1].gap, "+0.08");
+  assert.equal(rows[1].tag, "");
+  assert.equal(rows[2].tag, "CURRENT");
+  assert.equal(rows[2].time, "3:04.56");
+  assert.equal(rows[3].tag, "LL");
+  assert.equal(rows[4].tag, "DNF");
+  assert.equal(rows[4].time, "");
+  assert.equal(rows[4].dnf, true);
+  assert.equal(rows[5].tag, "DSQ");
+  assert.equal(rows[5].dnf, true);
 });
