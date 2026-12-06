@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-06T11:59:43Z",
+  "updated": "2026-12-06T20:09:06Z",
   "people": {
     "LARACOLTURI": {
       "id": 269077,
@@ -649,13 +649,17 @@
       "id": 190310,
       "country": "SWE"
     },
-    "MAJADAHLQVIST": {
-      "id": 168080,
-      "country": "SWE"
-    },
     "EBBAANDERSSON": {
       "id": 190104,
       "country": "SWE"
+    },
+    "HEIDIWENG": {
+      "id": 147012,
+      "country": "NOR"
+    },
+    "KRISTINAUSTGULENFOSNAES": {
+      "id": 214459,
+      "country": "NOR"
     },
     "GINADELRIO": {
       "id": 239521,
@@ -665,45 +669,57 @@
       "id": 183524,
       "country": "NOR"
     },
-    "IRISDEMARTINPINTER": {
-      "id": 245052,
-      "country": "ITA"
+    "MAJADAHLQVIST": {
+      "id": 168080,
+      "country": "SWE"
     },
-    "KRISTINAUSTGULENFOSNAES": {
-      "id": 214459,
+    "EVAINGEBRIGTSEN": {
+      "id": 258371,
       "country": "NOR"
     },
-    "HEIDIWENG": {
-      "id": 147012,
-      "country": "NOR"
+    "ANJAWEBER": {
+      "id": 210289,
+      "country": "SUI"
     },
-    "JOHANNAMATINTALO": {
-      "id": 185258,
-      "country": "FIN"
-    },
-    "HELENHOFFMANN": {
-      "id": 224184,
+    "PIAFINK": {
+      "id": 159717,
       "country": "GER"
     },
     "LISAERIKSSON": {
       "id": 237658,
       "country": "SWE"
     },
-    "ANJAWEBER": {
-      "id": 210289,
-      "country": "SUI"
-    },
-    "EVAINGEBRIGTSEN": {
-      "id": 258371,
-      "country": "NOR"
-    },
     "CATERINAGANZ": {
       "id": 175848,
       "country": "ITA"
     },
-    "PIAFINK": {
-      "id": 159717,
+    "IRISDEMARTINPINTER": {
+      "id": 245052,
+      "country": "ITA"
+    },
+    "HELENHOFFMANN": {
+      "id": 224184,
       "country": "GER"
+    },
+    "KAROLINEGROETTING": {
+      "id": 222595,
+      "country": "NOR"
+    },
+    "TERESASTADLOBER": {
+      "id": 128976,
+      "country": "AUT"
+    },
+    "VICTORIACARL": {
+      "id": 159560,
+      "country": "GER"
+    },
+    "JOHANNAMATINTALO": {
+      "id": 185258,
+      "country": "FIN"
+    },
+    "LOTTAUDNESWENG": {
+      "id": 183523,
+      "country": "NOR"
     },
     "NATALIATERENTEVA": {
       "id": 167480,
@@ -713,33 +729,33 @@
       "id": 198571,
       "country": "SWE"
     },
+    "KATERINAJANATOVA": {
+      "id": 192498,
+      "country": "CZE"
+    },
     "KRISTINESTAVAASSKISTAD": {
       "id": 206182,
-      "country": "NOR"
-    },
-    "LOTTAUDNESWENG": {
-      "id": 183523,
-      "country": "NOR"
-    },
-    "KAROLINEGROETTING": {
-      "id": 222595,
       "country": "NOR"
     },
     "JASMIJOENSUU": {
       "id": 184356,
       "country": "FIN"
     },
-    "TERESASTADLOBER": {
-      "id": 128976,
-      "country": "AUT"
+    "ALISONMACKIE": {
+      "id": 266914,
+      "country": "CAN"
+    },
+    "KATHARINAHENNIGDOTZLER": {
+      "id": 167367,
+      "country": "GER"
+    },
+    "NORASANNESS": {
+      "id": 214859,
+      "country": "NOR"
     },
     "HEDDAOESTBERGAMUNDSEN": {
       "id": 197964,
       "country": "NOR"
-    },
-    "VICTORIACARL": {
-      "id": 159560,
-      "country": "GER"
     },
     "MILLAGROSBERGHAUGENANDREASSEN": {
       "id": 265378,
@@ -749,9 +765,9 @@
       "id": 233856,
       "country": "GER"
     },
-    "KATERINAJANATOVA": {
-      "id": 192498,
-      "country": "CZE"
+    "HILLANIEMELA": {
+      "id": 225716,
+      "country": "FIN"
     },
     "VILMANISSINEN": {
       "id": 192133,
@@ -761,9 +777,9 @@
       "id": 254369,
       "country": "NOR"
     },
-    "KATHARINAHENNIGDOTZLER": {
-      "id": 167367,
-      "country": "GER"
+    "LILIANEGAGNON": {
+      "id": 226270,
+      "country": "CAN"
     },
     "LAURAGIMMLER": {
       "id": 141970,
@@ -773,10 +789,6 @@
       "id": 235543,
       "country": "CAN"
     },
-    "HILLANIEMELA": {
-      "id": 225716,
-      "country": "FIN"
-    },
     "JASMINKAHARA": {
       "id": 213187,
       "country": "FIN"
@@ -784,18 +796,6 @@
     "INGRIDBERGENEAABREKK": {
       "id": 234222,
       "country": "NOR"
-    },
-    "TIIAOLKKONEN": {
-      "id": 200041,
-      "country": "FIN"
-    },
-    "ALISONMACKIE": {
-      "id": 266914,
-      "country": "CAN"
-    },
-    "FEDERICACASSOL": {
-      "id": 210368,
-      "country": "ITA"
     },
     "JOHANNESHOESFLOTKLAEBO": {
       "id": 184205,
@@ -1538,36 +1538,36 @@
           "place": 1,
           "name": "SVAHN Linn",
           "country": "SWE",
-          "points": 538,
+          "points": 634,
           "id": 206377
         },
         {
           "place": 2,
           "name": "KARLSSON Frida",
           "country": "SWE",
-          "points": 374,
+          "points": 504,
           "id": 206324
         },
         {
           "place": 3,
           "name": "ILAR Moa",
           "country": "SWE",
-          "points": 368,
+          "points": 452,
           "id": 190310
         },
         {
           "place": 4,
-          "name": "DAHLQVIST Maja",
+          "name": "ANDERSSON Ebba",
           "country": "SWE",
-          "points": 272,
-          "id": 168080
+          "points": 384,
+          "id": 190104
         },
         {
           "place": 5,
-          "name": "ANDERSSON Ebba",
-          "country": "SWE",
-          "points": 265,
-          "id": 190104
+          "name": "WENG Heidi",
+          "country": "NOR",
+          "points": 319,
+          "id": 147012
         }
       ]
     },
