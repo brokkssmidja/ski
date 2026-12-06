@@ -59,6 +59,23 @@ test("a reload shows the cached race instead of a blank hold", () => {
   assert.equal(ageLabel(50_000, 62_000), "last update 12 s ago");
 });
 
+test("a 25 minute delay shows the standings from 25 minutes earlier", () => {
+  const earlier = { at: 0, payload: { currentLeader: { name: "KARLSSON" } } };
+  const live = { at: 25 * 60 * 1000, payload: { currentLeader: { name: "SVAHN" } } };
+  const behind = displayState({
+    snapshots: [earlier, live],
+    delayMs: 25 * 60 * 1000,
+    now: 25 * 60 * 1000,
+  });
+  assert.equal(behind.payload.currentLeader.name, "KARLSSON");
+  const now = displayState({
+    snapshots: [earlier, live],
+    delayMs: 0,
+    now: 25 * 60 * 1000,
+  });
+  assert.equal(now.payload.currentLeader.name, "SVAHN");
+});
+
 test("status, leader and last finisher use the counts from the relay", () => {
   const payload = {
     status: "live",

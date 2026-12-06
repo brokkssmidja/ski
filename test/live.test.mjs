@@ -19,6 +19,7 @@ import {
   explicitStartMs,
   formatDiff,
   formatTvDelay,
+  parseTvDelayInput,
   holdMessage,
   livePayloadOk,
   nationFlag,
@@ -368,7 +369,25 @@ test("a sync tap is the gap from the start, and nudges stay in range", () => {
   assert.equal(formatTvDelay(42_000), "0:42");
   assert.equal(formatTvDelay(65_000), "1:05");
   assert.equal(formatTvDelay(0), "0:00");
+  assert.equal(formatTvDelay(25 * 60 * 1000), "25:00");
+  assert.equal(formatTvDelay(65 * 60 * 1000), "1:05:00");
   assert.equal(holdMessage(28_000), "Holding results for 0:28 so a reload stays behind the TV.");
+});
+
+test("a typed delay jumps to minutes, mm:ss, or h:mm:ss and stays at 0 or above", () => {
+  assert.equal(parseTvDelayInput("25"), 25 * 60 * 1000);
+  assert.equal(parseTvDelayInput("  25  "), 25 * 60 * 1000);
+  assert.equal(parseTvDelayInput("25:00"), 25 * 60 * 1000);
+  assert.equal(parseTvDelayInput("1:05:00"), 65 * 60 * 1000);
+  assert.equal(parseTvDelayInput("0"), 0);
+  assert.equal(parseTvDelayInput("0:00"), 0);
+  assert.equal(parseTvDelayInput(""), null);
+  assert.equal(parseTvDelayInput("nope"), null);
+  assert.equal(parseTvDelayInput("-5"), null);
+  assert.equal(parseTvDelayInput("9999"), TV_DELAY_MAX_MS);
+  assert.equal(nudgeDelay(20 * 60 * 1000, 5 * 60 * 1000), 25 * 60 * 1000);
+  assert.equal(nudgeDelay(3_000, -5 * 60 * 1000), 0);
+  assert.equal(nudgeDelay(TV_DELAY_MAX_MS, 5 * 60 * 1000), TV_DELAY_MAX_MS);
 });
 
 test("sync stays disabled until the snapshot on screen reaches that start", () => {

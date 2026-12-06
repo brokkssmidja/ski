@@ -39,7 +39,6 @@ import {
   topResults,
   TV_DELAY_KEY,
   TV_DELAY_MAX_MS,
-  TV_NUDGE_MS,
   updatedAgo,
 } from "./live.js";
 import {
@@ -95,7 +94,7 @@ import {
   timingProxyUrls,
   timingXmlUrl,
 } from "./racemodel.js";
-import { renderRacePage } from "./racepage.js";
+import { renderRacePage, tvDelayControls } from "./racepage.js";
 
 const COUNTRY = {
   ALB: "Albania", AND: "Andorra", AUT: "Austria", CAN: "Canada", CHN: "China", FIN: "Finland", FRA: "France",
@@ -457,30 +456,18 @@ function syncButton(person, ready, partial, onSync) {
   return button;
 }
 
-function tvControls(session, onNudge, onLive) {
+function tvControls(session, onNudge, onLive, onSet) {
   const box = el("div", "tv");
   box.setAttribute("role", "group");
   box.setAttribute("aria-label", "Broadcast sync");
   const delay = el("p", "tv-delay", `TV delay ${formatTvDelay(session.delayMs)}`);
   box.append(delay);
-  const actions = el("div", "tv-actions");
-  const minus = el("button", "", "-5s");
-  minus.type = "button";
-  minus.setAttribute("aria-label", "Subtract 5 seconds from the TV delay");
-  minus.disabled = session.delayMs <= 0;
-  minus.addEventListener("click", () => onNudge(-TV_NUDGE_MS));
-  const plus = el("button", "", "+5s");
-  plus.type = "button";
-  plus.setAttribute("aria-label", "Add 5 seconds to the TV delay");
-  plus.disabled = session.delayMs >= TV_DELAY_MAX_MS;
-  plus.addEventListener("click", () => onNudge(TV_NUDGE_MS));
-  const live = el("button", "", "Live");
-  live.type = "button";
-  live.setAttribute("aria-label", "Clear the TV delay and show live timing");
-  live.disabled = session.delayMs <= 0;
-  live.addEventListener("click", onLive);
-  actions.append(minus, plus, live);
-  box.append(actions);
+  box.append(tvDelayControls({
+    delayMs: session.delayMs,
+    onNudge,
+    onLive,
+    onSet,
+  }));
   box.append(el("p", "tv-hint", "Tap Sync when that skier leaves the start on TV."));
   if (session.syncNote) box.append(el("p", "tv-note", session.syncNote));
   return box;
@@ -493,7 +480,7 @@ function livePanelNode(session, now, actions) {
   if (payload?.status === "live") panel.classList.add("racing");
 
   if (session.holding || !payload) {
-    panel.append(tvControls(session, actions.onNudge, actions.onLive));
+    panel.append(tvControls(session, actions.onNudge, actions.onLive, actions.onSet));
     const wait = el("p", "tv-wait", holdMessage(session.waitMs));
     if (session.holdUntil) wait.dataset.until = String(session.holdUntil);
     panel.append(wait);
@@ -509,7 +496,7 @@ function livePanelNode(session, now, actions) {
   status.append([statusLabel(payload.status), runLabel(payload)].filter(Boolean).join(" · "));
   panel.append(status);
   if (payload.message) panel.append(el("p", "live-message", payload.message));
-  panel.append(tvControls(session, actions.onNudge, actions.onLive));
+  panel.append(tvControls(session, actions.onNudge, actions.onLive, actions.onSet));
 
   const run = Number(payload.run) || 0;
   const buttonFor = (person) => {
@@ -611,12 +598,30 @@ function liveSlot(race) {
   return slot;
 }
 
+function captureDelayDraft(root) {
+  const input = root?.querySelector?.(".delay-input");
+  if (!input || document.activeElement !== input || input.dataset.committed === "1") return null;
+  return { value: input.value, start: input.selectionStart, end: input.selectionEnd };
+}
+
+function restoreDelayDraft(root, draft) {
+  if (!draft || !root) return;
+  const input = root.querySelector(".delay-input");
+  if (!input) return;
+  input.value = draft.value;
+  input.focus();
+  const start = draft.start ?? draft.value.length;
+  const end = draft.end ?? start;
+  try { input.setSelectionRange(start, end); } catch { /* number input */ }
+}
+
 function paintLiveSlot(slot, session) {
   if (!session?.view && !session?.holding) {
     slot.hidden = true;
     slot.replaceChildren();
     return;
   }
+  const draft = captureDelayDraft(slot);
   slot.hidden = false;
   const id = slot.dataset.live;
   slot.replaceChildren(livePanelNode(session, new Date(), {
@@ -626,8 +631,10 @@ function paintLiveSlot(slot, session) {
     },
     onNudge: (delta) => adjustDelay(id, nudgeDelay(session.delayMs, delta)),
     onLive: () => adjustDelay(id, 0),
+    onSet: (ms) => adjustDelay(id, nudgeDelay(0, ms)),
     onSync: (person) => syncSkier(id, person),
   }));
+  restoreDelayDraft(slot, draft);
 }
 
 function paintLiveSlots(id) {
@@ -1132,6 +1139,7 @@ function paintBadge(race) {
 function paintRace(race) {
   if (!raceEl || findRace(location.hash, races)?.id !== race.id) return;
   const session = liveSessions.get(race.id);
+  const draft = captureDelayDraft(raceEl);
   const shown = session?.shown;
   const latest = session?.buffer?.length ? session.buffer[session.buffer.length - 1].at : null;
   const timing = skierTiming({
@@ -1177,6 +1185,7 @@ function paintRace(race) {
     liveHref: ccLiveHref(session?.shown?.payload?.timingCodex) || liveTiming(race, clock)?.href || liveHref(race),
     onSync: (at) => syncAt(race.id, at),
     onNudge: (delta) => adjustDelay(race.id, nudgeDelay(session?.delayMs || 0, delta)),
+    onSetDelay: (ms) => adjustDelay(race.id, nudgeDelay(0, ms)),
     onLive: () => adjustDelay(race.id, 0),
     onToggleResults: () => {
       if (!session) return;
@@ -1186,6 +1195,7 @@ function paintRace(race) {
     onToggleDelay: () => {
       if (!session) return;
       session.delayOpen = !session.delayOpen;
+      session.focusDelay = session.delayOpen;
       paintRace(race);
     },
     onToggleClock: () => {
@@ -1200,6 +1210,16 @@ function paintRace(race) {
       syncClock(race.id, next);
     },
   });
+  if (session?.focusDelay) {
+    session.focusDelay = false;
+    const input = raceEl.querySelector(".delay-input");
+    if (input) {
+      input.focus();
+      input.select();
+    }
+  } else {
+    restoreDelayDraft(raceEl, draft);
+  }
 }
 
 function syncClock(id, elapsedMs) {
@@ -1336,7 +1356,7 @@ async function pollRace(race) {
         const saved = readStoredInterval(session.codex);
         if (saved) session.marks = { ...session.marks, intervalMs: saved };
       }
-      const cutoff = at - 20 * 60 * 1000;
+      const cutoff = at - TV_DELAY_MAX_MS;
       session.buffer = session.buffer.filter((snap) => snap.at >= cutoff);
       session.buffer.push({ at, payload: data, field: field || session.field || null });
     } else {

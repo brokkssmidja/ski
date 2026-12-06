@@ -1,7 +1,7 @@
 /** Race page DOM. The view model comes from racemodel.js. */
 
 import { nationFlag } from "./live.js";
-import { formatTvDelay, parseElapsed } from "./live.js";
+import { formatTvDelay, parseElapsed, parseTvDelayInput, TV_DELAY_MAX_MS } from "./live.js";
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -21,6 +21,72 @@ function syncControl(name, at, onSync) {
   button.setAttribute("aria-label", `Sync TV to ${name}`);
   button.addEventListener("click", () => onSync(at));
   return button;
+}
+
+const DELAY_STEPS = [
+  ["-5m", -300_000, "Subtract 5 minutes from the TV delay"],
+  ["-1m", -60_000, "Subtract 1 minute from the TV delay"],
+  ["+1m", 60_000, "Add 1 minute to the TV delay"],
+  ["+5m", 300_000, "Add 5 minutes to the TV delay"],
+  ["-5s", -5_000, "Subtract 5 seconds from the TV delay"],
+  ["+5s", 5_000, "Add 5 seconds to the TV delay"],
+];
+
+/** Minute steps, the 5-second nudge, a typed delay, and Live. */
+export function tvDelayControls({ delayMs = 0, onNudge, onSet, onLive, hint = false } = {}) {
+  const wrap = el("div", "tv-delay-controls");
+  const current = Math.max(0, Number(delayMs) || 0);
+  const input = el("input", "delay-input");
+  input.type = "text";
+  input.inputMode = "text";
+  input.enterKeyHint = "done";
+  input.autocomplete = "off";
+  input.spellcheck = false;
+  input.setAttribute("aria-label", "TV delay as minutes, mm:ss, or h:mm:ss");
+  input.value = formatTvDelay(current);
+  let sent = false;
+  const commit = () => {
+    if (sent) return;
+    const ms = parseTvDelayInput(input.value);
+    if (ms == null) {
+      input.value = formatTvDelay(current);
+      return;
+    }
+    if (ms === current) {
+      input.value = formatTvDelay(current);
+      return;
+    }
+    sent = true;
+    input.dataset.committed = "1";
+    onSet?.(ms);
+  };
+  input.addEventListener("change", commit);
+  input.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter") return;
+    event.preventDefault();
+    commit();
+  });
+  wrap.append(input);
+  if (hint) wrap.append(el("p", "delay-hint", "Type 25 or 25:00."));
+
+  const actionsRow = el("div", "tv-actions");
+  for (const [label, delta, aria] of DELAY_STEPS) {
+    const button = el("button", "", label);
+    button.type = "button";
+    button.setAttribute("aria-label", aria);
+    if (delta < 0) button.disabled = current <= 0;
+    else button.disabled = current >= TV_DELAY_MAX_MS;
+    button.addEventListener("click", () => onNudge?.(delta));
+    actionsRow.append(button);
+  }
+  const live = el("button", "live-reset", "Live");
+  live.type = "button";
+  live.setAttribute("aria-label", "Clear the TV delay and show live timing");
+  live.disabled = current <= 0;
+  live.addEventListener("click", () => onLive?.());
+  actionsRow.append(live);
+  wrap.append(actionsRow);
+  return wrap;
 }
 
 export function renderRacePage(root, view, actions) {
@@ -201,22 +267,13 @@ export function renderRacePage(root, view, actions) {
   summary.addEventListener("click", () => actions.onToggleDelay?.());
   delay.append(summary);
   if (view.delayOpen) {
-    const actionsRow = el("div", "tv-actions");
-    const minus = el("button", "", "-5s");
-    minus.type = "button";
-    minus.setAttribute("aria-label", "Subtract 5 seconds from the TV delay");
-    minus.addEventListener("click", () => actions.onNudge?.(-5000));
-    const plus = el("button", "", "+5s");
-    plus.type = "button";
-    plus.setAttribute("aria-label", "Add 5 seconds to the TV delay");
-    plus.addEventListener("click", () => actions.onNudge?.(5000));
-    const live = el("button", "", "Live");
-    live.type = "button";
-    live.setAttribute("aria-label", "Clear the TV delay and show live timing");
-    live.disabled = !(view.delayMs > 0);
-    live.addEventListener("click", () => actions.onLive?.());
-    actionsRow.append(minus, plus, live);
-    delay.append(actionsRow);
+    delay.append(tvDelayControls({
+      delayMs: view.delayMs || 0,
+      onNudge: actions.onNudge,
+      onSet: actions.onSetDelay,
+      onLive: actions.onLive,
+      hint: true,
+    }));
   }
   page.append(delay);
 
