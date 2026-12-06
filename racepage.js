@@ -32,8 +32,18 @@ const DELAY_STEPS = [
   ["+5s", 5_000, "Add 5 seconds to the TV delay"],
 ];
 
-/** Minute steps, the 5-second nudge, a typed delay, and Live. */
-export function tvDelayControls({ delayMs = 0, onNudge, onSet, onLive, hint = false } = {}) {
+/** Minute steps, the 5-second nudge, a typed delay, Live, and Sync to TV. */
+export function tvDelayControls({
+  delayMs = 0,
+  onNudge,
+  onSet,
+  onLive,
+  onSyncClock,
+  hint = false,
+  note = "",
+  noteTone = "",
+  clockText = "",
+} = {}) {
   const wrap = el("div", "tv-delay-controls");
   const current = Math.max(0, Number(delayMs) || 0);
   const input = el("input", "delay-input");
@@ -67,7 +77,6 @@ export function tvDelayControls({ delayMs = 0, onNudge, onSet, onLive, hint = fa
     commit();
   });
   wrap.append(input);
-  if (hint) wrap.append(el("p", "delay-hint", "Type 25 or 25:00."));
 
   const actionsRow = el("div", "tv-actions");
   for (const [label, delta, aria] of DELAY_STEPS) {
@@ -86,6 +95,39 @@ export function tvDelayControls({ delayMs = 0, onNudge, onSet, onLive, hint = fa
   live.addEventListener("click", () => onLive?.());
   actionsRow.append(live);
   wrap.append(actionsRow);
+
+  const sync = el("div", "tv-sync");
+  sync.append(el("p", "tv-sync-label", "Sync to TV"));
+  const clock = el("input", "tv-clock-input");
+  clock.type = "text";
+  clock.inputMode = "numeric";
+  clock.enterKeyHint = "go";
+  clock.autocomplete = "off";
+  clock.spellcheck = false;
+  clock.placeholder = "32:15";
+  clock.setAttribute("aria-label", "Sync to TV race clock");
+  clock.value = clockText || "";
+  const syncButton = el("button", "", "Sync");
+  syncButton.type = "button";
+  syncButton.setAttribute("aria-label", "Sync the delay to the TV race clock");
+  const submitClock = () => {
+    clock.dataset.committed = "1";
+    onSyncClock?.(clock.value);
+  };
+  syncButton.addEventListener("click", submitClock);
+  clock.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter") return;
+    event.preventDefault();
+    submitClock();
+  });
+  sync.append(clock, syncButton);
+  wrap.append(sync);
+
+  const line = note || (hint ? "Type 25 or 25:00." : "");
+  if (line) {
+    const hintLine = el("p", noteTone ? `delay-hint ${noteTone}` : "delay-hint", line);
+    wrap.append(hintLine);
+  }
   return wrap;
 }
 
@@ -272,7 +314,10 @@ export function renderRacePage(root, view, actions) {
       onNudge: actions.onNudge,
       onSet: actions.onSetDelay,
       onLive: actions.onLive,
-      hint: true,
+      onSyncClock: actions.onSyncClock,
+      note: view.tvNote || "",
+      noteTone: view.tvTone || "",
+      clockText: view.tvClock || "",
     }));
   }
   page.append(delay);

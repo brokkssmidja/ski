@@ -20,6 +20,9 @@ import {
   formatDiff,
   formatTvDelay,
   parseTvDelayInput,
+  parseRaceClock,
+  raceGun,
+  syncDelayFromClock,
   holdMessage,
   livePayloadOk,
   nationFlag,
@@ -388,6 +391,53 @@ test("a typed delay jumps to minutes, mm:ss, or h:mm:ss and stays at 0 or above"
   assert.equal(nudgeDelay(20 * 60 * 1000, 5 * 60 * 1000), 25 * 60 * 1000);
   assert.equal(nudgeDelay(3_000, -5 * 60 * 1000), 0);
   assert.equal(nudgeDelay(TV_DELAY_MAX_MS, 5 * 60 * 1000), TV_DELAY_MAX_MS);
+});
+
+test("a TV race clock sets the delay from the official gun", () => {
+  assert.equal(parseRaceClock("32:15"), (32 * 60 + 15) * 1000);
+  assert.equal(parseRaceClock("5:03"), (5 * 60 + 3) * 1000);
+  assert.equal(parseRaceClock("1:02:30"), (3600 + 2 * 60 + 30) * 1000);
+  assert.equal(parseRaceClock("25"), null);
+  assert.equal(parseRaceClock("nope"), null);
+  const skiathlon = {
+    date: "2026-12-06",
+    tz: "Europe/Oslo",
+    sport: "xc",
+    discipline: "20 km Skiathlon Classic/Free",
+    starts: ["2026-12-06T11:30:00Z"],
+  };
+  const gunMs = Date.parse("2026-12-06T11:30:00Z");
+  const feed = {
+    clocks: { 1: { start: "12:30:00" }, 4: { start: "12:30:00" }, 9: { start: "12:30:05" } },
+  };
+  const gun = raceGun(feed, skiathlon, { mass: true });
+  assert.equal(gun.kind, "gun");
+  assert.equal(gun.precision, "second");
+  assert.equal(gun.clock, "12:30:00");
+  assert.equal(gun.at, gunMs);
+  const interval = {
+    date: "2026-11-28",
+    tz: "Europe/Helsinki",
+    sport: "xc",
+    discipline: "10 km Interval Start Classic",
+    starts: ["2026-11-28T09:00:00Z"],
+  };
+  const first = raceGun({
+    clocks: { 2: { start: "10:00:30" }, 1: { start: "10:00:00" }, 3: { start: "10:01:00" } },
+  }, interval, { mass: false });
+  assert.equal(first.kind, "first");
+  assert.equal(first.clock, "10:00:00");
+  assert.equal(first.at, Date.parse("2026-11-28T08:00:00Z"));
+  assert.equal(raceGun({ clocks: {} }, skiathlon, { mass: true }).kind, "scheduled");
+  assert.equal(raceGun({}, { starts: [] }, { mass: false }), null);
+  const now = gunMs + (57 * 60 + 27) * 1000;
+  const synced = syncDelayFromClock(now, gun.at, parseRaceClock("32:15"));
+  assert.equal(synced.ok, true);
+  assert.equal(synced.delayMs, (25 * 60 + 12) * 1000);
+  assert.equal(formatTvDelay(synced.delayMs), "25:12");
+  assert.deepEqual(syncDelayFromClock(now, gun.at, parseRaceClock("1:02:30")), { ok: false, reason: "ahead" });
+  assert.deepEqual(syncDelayFromClock(gunMs - 1000, gun.at, parseRaceClock("0:10")), { ok: false, reason: "not-started" });
+  assert.deepEqual(syncDelayFromClock(now, Number.NaN, parseRaceClock("1:00")), { ok: false, reason: "unknown" });
 });
 
 test("sync stays disabled until the snapshot on screen reaches that start", () => {

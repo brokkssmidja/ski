@@ -13,6 +13,9 @@ import {
   emptyStartLog,
   formatTvDelay,
   holdMessage,
+  parseRaceClock,
+  raceGun,
+  syncDelayFromClock,
   livePayloadOk,
   nationFlag,
   nextStarters,
@@ -456,7 +459,7 @@ function syncButton(person, ready, partial, onSync) {
   return button;
 }
 
-function tvControls(session, onNudge, onLive, onSet) {
+function tvControls(session, onNudge, onLive, onSet, onSyncClock) {
   const box = el("div", "tv");
   box.setAttribute("role", "group");
   box.setAttribute("aria-label", "Broadcast sync");
@@ -467,6 +470,10 @@ function tvControls(session, onNudge, onLive, onSet) {
     onNudge,
     onLive,
     onSet,
+    onSyncClock,
+    note: session.tvNote || "",
+    noteTone: session.tvTone || "",
+    clockText: session.tvClock || "",
   }));
   box.append(el("p", "tv-hint", "Tap Sync when that skier leaves the start on TV."));
   if (session.syncNote) box.append(el("p", "tv-note", session.syncNote));
@@ -480,7 +487,7 @@ function livePanelNode(session, now, actions) {
   if (payload?.status === "live") panel.classList.add("racing");
 
   if (session.holding || !payload) {
-    panel.append(tvControls(session, actions.onNudge, actions.onLive, actions.onSet));
+    panel.append(tvControls(session, actions.onNudge, actions.onLive, actions.onSet, actions.onSyncClock));
     const wait = el("p", "tv-wait", holdMessage(session.waitMs));
     if (session.holdUntil) wait.dataset.until = String(session.holdUntil);
     panel.append(wait);
@@ -496,7 +503,7 @@ function livePanelNode(session, now, actions) {
   status.append([statusLabel(payload.status), runLabel(payload)].filter(Boolean).join(" · "));
   panel.append(status);
   if (payload.message) panel.append(el("p", "live-message", payload.message));
-  panel.append(tvControls(session, actions.onNudge, actions.onLive, actions.onSet));
+  panel.append(tvControls(session, actions.onNudge, actions.onLive, actions.onSet, actions.onSyncClock));
 
   const run = Number(payload.run) || 0;
   const buttonFor = (person) => {
@@ -599,14 +606,18 @@ function liveSlot(race) {
 }
 
 function captureDelayDraft(root) {
-  const input = root?.querySelector?.(".delay-input");
-  if (!input || document.activeElement !== input || input.dataset.committed === "1") return null;
-  return { value: input.value, start: input.selectionStart, end: input.selectionEnd };
+  const input = document.activeElement;
+  if (!input || !root?.contains?.(input) || input.dataset.committed === "1") return null;
+  const selector = input.matches?.(".tv-clock-input")
+    ? ".tv-clock-input"
+    : input.matches?.(".delay-input") ? ".delay-input" : "";
+  if (!selector) return null;
+  return { selector, value: input.value, start: input.selectionStart, end: input.selectionEnd };
 }
 
 function restoreDelayDraft(root, draft) {
   if (!draft || !root) return;
-  const input = root.querySelector(".delay-input");
+  const input = root.querySelector(draft.selector);
   if (!input) return;
   input.value = draft.value;
   input.focus();
@@ -632,6 +643,7 @@ function paintLiveSlot(slot, session) {
     onNudge: (delta) => adjustDelay(id, nudgeDelay(session.delayMs, delta)),
     onLive: () => adjustDelay(id, 0),
     onSet: (ms) => adjustDelay(id, nudgeDelay(0, ms)),
+    onSyncClock: (text) => syncRaceClock(id, text),
     onSync: (person) => syncSkier(id, person),
   }));
   restoreDelayDraft(slot, draft);
@@ -827,11 +839,18 @@ function publishView(session, now = Date.now()) {
   session.waitMs = picked.ready ? 0 : Math.max(0, (picked.holdUntil || now) - now);
 }
 
-function adjustDelay(id, delayMs) {
+function adjustDelay(id, delayMs, note) {
   const session = liveSessions.get(id);
   if (!session) return;
   session.delayMs = delayMs;
   session.syncNote = "";
+  if (note) {
+    session.tvNote = note.text;
+    session.tvTone = note.tone || "";
+  } else {
+    session.tvNote = "";
+    session.tvTone = "";
+  }
   writeStoredDelay(session.codex, delayMs);
   publishRace(session, Date.now());
   paintLiveSlots(id);
@@ -1174,6 +1193,9 @@ function paintRace(race) {
     updatedAt: latest ?? shown?.at,
     delayMs: session?.delayMs || 0,
     delayOpen: !!session?.delayOpen,
+    tvNote: session?.tvNote || "",
+    tvTone: session?.tvTone || "",
+    tvClock: session?.tvClock || "",
     resultsOpen: !!session?.resultsOpen,
     waiting: !shown && race.sport !== "freeski",
     gunMs: gun,
@@ -1187,6 +1209,7 @@ function paintRace(race) {
     onNudge: (delta) => adjustDelay(race.id, nudgeDelay(session?.delayMs || 0, delta)),
     onSetDelay: (ms) => adjustDelay(race.id, nudgeDelay(0, ms)),
     onLive: () => adjustDelay(race.id, 0),
+    onSyncClock: (text) => syncRaceClock(race.id, text),
     onToggleResults: () => {
       if (!session) return;
       session.resultsOpen = !session.resultsOpen;
@@ -1220,6 +1243,50 @@ function paintRace(race) {
   } else {
     restoreDelayDraft(raceEl, draft);
   }
+}
+
+const TV_CLOCK_NOTES = {
+  format: "Use 32:15 or 1:02:30.",
+  unknown: "Start time is unknown.",
+  "not-started": "The race has not started.",
+  ahead: "That clock is ahead of live.",
+};
+
+function showTvNote(id, text, tone, clockText) {
+  const session = liveSessions.get(id);
+  if (!session) return;
+  session.tvNote = text;
+  session.tvTone = tone || "";
+  if (clockText != null) session.tvClock = clockText;
+  const race = races.find((item) => item.id === id);
+  if (race) paintRace(race);
+  paintLiveSlots(id);
+}
+
+function syncRaceClock(id, text) {
+  const session = liveSessions.get(id);
+  const race = races.find((item) => item.id === id);
+  if (!session || !race) return;
+  const typed = String(text ?? "");
+  session.tvClock = typed;
+  const tvMs = parseRaceClock(typed);
+  if (tvMs == null) {
+    showTvNote(id, TV_CLOCK_NOTES.format, "bad", typed);
+    return;
+  }
+  const payload = session.payload || session.shown?.payload || null;
+  const mass = sharedStart(race) || sameGun(payload);
+  const gun = raceGun(payload, race, { mass });
+  if (!gun) {
+    showTvNote(id, TV_CLOCK_NOTES.unknown, "bad", typed);
+    return;
+  }
+  const synced = syncDelayFromClock(Date.now(), gun.at, tvMs);
+  if (!synced.ok) {
+    showTvNote(id, TV_CLOCK_NOTES[synced.reason] || TV_CLOCK_NOTES.unknown, "bad", typed);
+    return;
+  }
+  adjustDelay(id, synced.delayMs, { text: `Delay ${formatTvDelay(synced.delayMs)}`, tone: "ok" });
 }
 
 function syncClock(id, elapsedMs) {
