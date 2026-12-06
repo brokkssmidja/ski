@@ -568,6 +568,78 @@ export function delayFromClock(now, gunMs, elapsedMs) {
   return delayFromTap(now, gunMs + Math.max(0, elapsedMs));
 }
 
+/**
+ * When the race clock started.
+ * A mass start uses the start clock most of the field shares: the official gun.
+ * An interval start has a different clock per skier, so the race clock is time
+ * since the first starter, the earliest of those clocks.
+ * Feed clocks are venue-local HH:MM:SS, so that instant is to the second.
+ * With no feed clock, the scheduled start is used, and that is stored to the minute.
+ */
+export function raceGun(payload, race, { mass = false } = {}) {
+  const zone = race?.tz || "";
+  const date = race?.date || "";
+  const clocks = payload?.clocks && typeof payload.clocks === "object" ? payload.clocks : {};
+  const stamped = [];
+  for (const clock of Object.values(clocks)) {
+    const start = clock?.start;
+    if (!start || !zone) continue;
+    const at = venueInstant(start, zone, date);
+    if (at != null) stamped.push({ at, start });
+  }
+  if (stamped.length) {
+    if (mass) {
+      const counts = new Map();
+      for (const row of stamped) counts.set(row.start, (counts.get(row.start) || 0) + 1);
+      const best = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0];
+      const chosen = stamped.find((row) => row.start === best[0]);
+      return { at: chosen.at, kind: "gun", precision: "second", clock: chosen.start };
+    }
+    const first = stamped.reduce((min, row) => (row.at < min.at ? row : min));
+    return { at: first.at, kind: "first", precision: "second", clock: first.start };
+  }
+  const runStart = payload?.runStart;
+  if (runStart && zone) {
+    const at = venueInstant(runStart, zone, date);
+    if (at != null) {
+      return {
+        at,
+        kind: "run",
+        precision: /:\d{2}:\d{2}$/.test(String(runStart)) ? "second" : "minute",
+        clock: String(runStart),
+      };
+    }
+  }
+  const scheduled = (race?.starts || []).find(Boolean);
+  const parsed = scheduled ? Date.parse(scheduled) : NaN;
+  if (Number.isFinite(parsed)) return { at: parsed, kind: "scheduled", precision: "minute", clock: scheduled };
+  return null;
+}
+
+/** "32:15", "5:03", or "1:02:30". A bare number is not a race clock. */
+export function parseRaceClock(text) {
+  const raw = String(text ?? "").trim();
+  if (!raw.includes(":")) return null;
+  return parseElapsed(raw);
+}
+
+/**
+ * Delay that makes the live race clock match the time on TV.
+ * Live elapsed is now minus the gun. A clock ahead of that, or a race
+ * that has not started, does not change the delay.
+ */
+export function syncDelayFromClock(now, gunAt, tvMs) {
+  if (!Number.isFinite(gunAt)) return { ok: false, reason: "unknown" };
+  if (!Number.isFinite(tvMs) || tvMs < 0) return { ok: false, reason: "format" };
+  if (!Number.isFinite(now)) return { ok: false, reason: "unknown" };
+  const live = now - gunAt;
+  if (live < 0) return { ok: false, reason: "not-started" };
+  if (tvMs > live) return { ok: false, reason: "ahead" };
+  const delayMs = delayFromClock(now, gunAt, tvMs);
+  if (delayMs == null) return { ok: false, reason: "unknown" };
+  return { ok: true, delayMs };
+}
+
 /** The start almost every mass-start row shares, else the scheduled gun. */
 export function commonStartMs(payload, race) {
   const clocks = payload?.clocks && typeof payload.clocks === "object" ? payload.clocks : {};
