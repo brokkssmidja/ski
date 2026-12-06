@@ -177,9 +177,9 @@ export function countsLine(payload) {
   return parts.join(" · ");
 }
 
-/** Remembered TV delay. Per race codex, dropped after 12 hours. */
+/** Remembered TV delay. Per race codex, dropped after 12 hours. Capped at 2 hours. */
 export const TV_DELAY_KEY = "ski-tv-delay";
-export const TV_DELAY_MAX_MS = 20 * 60 * 1000;
+export const TV_DELAY_MAX_MS = 2 * 60 * 60 * 1000;
 export const TV_DELAY_TTL_MS = 12 * 60 * 60 * 1000;
 export const TV_NUDGE_MS = 5_000;
 
@@ -587,7 +587,7 @@ export function commonStartMs(payload, race) {
   return Number.isFinite(parsed) ? parsed : null;
 }
 
-/** Tap time minus the skier's start. Early taps stay at 0. Capped at 20 minutes. */
+/** Tap time minus the skier's start. Early taps stay at 0. Capped at 2 hours. */
 export function delayFromTap(tapAt, startAt) {
   if (!Number.isFinite(tapAt) || !Number.isFinite(startAt)) return null;
   const delay = Math.round(tapAt - startAt);
@@ -602,12 +602,31 @@ export function nudgeDelay(delayMs, deltaMs) {
   return Math.min(TV_DELAY_MAX_MS, Math.round(next));
 }
 
-/** "0:42" or "1:05". */
+/** "0:42", "25:00", or "1:05:00". Hours appear only past 59:59. */
 export function formatTvDelay(ms) {
   const total = Math.max(0, Math.round((Number(ms) || 0) / 1000));
   const seconds = total % 60;
-  const minutes = Math.floor(total / 60);
-  return `${minutes}:${String(seconds).padStart(2, "0")}`;
+  const minutesTotal = Math.floor(total / 60);
+  if (minutesTotal >= 60) {
+    const hours = Math.floor(minutesTotal / 60);
+    const minutes = minutesTotal % 60;
+    return `${hours}:${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+  }
+  return `${minutesTotal}:${String(seconds).padStart(2, "0")}`;
+}
+
+/**
+ * A typed TV delay. A bare number is minutes ("25").
+ * "25:00" is mm:ss. "1:05:00" is h:mm:ss. Empty or junk is null.
+ * Never below 0, never above the cap.
+ */
+export function parseTvDelayInput(text) {
+  const raw = String(text ?? "").trim();
+  if (!raw) return null;
+  const ms = /^\d+$/.test(raw) ? Number(raw) * 60_000 : parseElapsed(raw);
+  if (ms == null || !Number.isFinite(ms)) return null;
+  if (ms <= 0) return 0;
+  return Math.min(TV_DELAY_MAX_MS, Math.round(ms));
 }
 
 export function holdMessage(waitMs) {
