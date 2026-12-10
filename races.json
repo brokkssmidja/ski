@@ -875,7 +875,23 @@
       ],
       "watch": "",
       "results": {
-        "podium": []
+        "podium": [
+          {
+            "place": 1,
+            "name": "GREMAUD Mathilde",
+            "country": "SUI"
+          },
+          {
+            "place": 2,
+            "name": "LIU Mengting",
+            "country": "CHN"
+          },
+          {
+            "place": 3,
+            "name": "ORLOVA Ksenia",
+            "country": "AIN"
+          }
+        ]
       }
     },
     {
@@ -912,7 +928,23 @@
       ],
       "watch": "",
       "results": {
-        "podium": []
+        "podium": [
+          {
+            "place": 1,
+            "name": "TABANELLI Miro",
+            "country": "ITA"
+          },
+          {
+            "place": 2,
+            "name": "KOIVISTO Kuura",
+            "country": "FIN"
+          },
+          {
+            "place": 3,
+            "name": "SAMNOEY Ulrik Max Harstad",
+            "country": "NOR"
+          }
+        ]
       }
     },
     {
