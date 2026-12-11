@@ -1175,7 +1175,23 @@
       ],
       "watch": "US: Peacock (live). Outside TV on demand.",
       "results": {
-        "podium": []
+        "podium": [
+          {
+            "place": 1,
+            "name": "HUETTER Cornelia",
+            "country": "AUT"
+          },
+          {
+            "place": 2,
+            "name": "MOLLIN Allison",
+            "country": "USA"
+          },
+          {
+            "place": 3,
+            "name": "LEDECKA Ester",
+            "country": "CZE"
+          }
+        ]
       }
     },
     {

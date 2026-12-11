@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-11T12:14:25Z",
+  "updated": "2026-12-11T20:09:28Z",
   "people": {
     "LARACOLTURI": {
       "id": 269077,
@@ -244,6 +244,110 @@
     "FRANCESCABARUZZIFARRIOL": {
       "id": 194678,
       "country": "ARG"
+    },
+    "CORNELIAHUETTER": {
+      "id": 137633,
+      "country": "AUT"
+    },
+    "ALLISONMOLLIN": {
+      "id": 252069,
+      "country": "USA"
+    },
+    "ESTERLEDECKA": {
+      "id": 163809,
+      "country": "CZE"
+    },
+    "RICARDAHAASER": {
+      "id": 149506,
+      "country": "AUT"
+    },
+    "LAURAPIROVANO": {
+      "id": 188224,
+      "country": "ITA"
+    },
+    "JACQUELINEWILES": {
+      "id": 139509,
+      "country": "USA"
+    },
+    "ISABELLAWRIGHT": {
+      "id": 187638,
+      "country": "USA"
+    },
+    "ARIANERAEDLER": {
+      "id": 166025,
+      "country": "AUT"
+    },
+    "NINAORTLIEB": {
+      "id": 176109,
+      "country": "AUT"
+    },
+    "CORINNESUTER": {
+      "id": 156381,
+      "country": "SUI"
+    },
+    "LAURENMACUGA": {
+      "id": 228398,
+      "country": "USA"
+    },
+    "ROMANEMIRADOLI": {
+      "id": 154598,
+      "country": "FRA"
+    },
+    "ELENACURTONI": {
+      "id": 129653,
+      "country": "ITA"
+    },
+    "TERESARUNGGALDIER": {
+      "id": 205171,
+      "country": "ITA"
+    },
+    "NICOLDELAGO": {
+      "id": 176987,
+      "country": "ITA"
+    },
+    "KAJSAVICKHOFFLIE": {
+      "id": 195696,
+      "country": "NOR"
+    },
+    "JASMINEFLURY": {
+      "id": 147749,
+      "country": "SUI"
+    },
+    "BREEZYJOHNSON": {
+      "id": 173200,
+      "country": "USA"
+    },
+    "MARTEMONSEN": {
+      "id": 213819,
+      "country": "NOR"
+    },
+    "NADINEFEST": {
+      "id": 196723,
+      "country": "AUT"
+    },
+    "PRISKAMINGNUFER": {
+      "id": 138602,
+      "country": "SUI"
+    },
+    "JASMINASUTER": {
+      "id": 168039,
+      "country": "SUI"
+    },
+    "DELIADURRER": {
+      "id": 230189,
+      "country": "SUI"
+    },
+    "NADIADELAGO": {
+      "id": 188278,
+      "country": "ITA"
+    },
+    "LISAGRILL": {
+      "id": 212690,
+      "country": "AUT"
+    },
+    "JANINESCHMITT": {
+      "id": 212842,
+      "country": "SUI"
     },
     "TIMONHAUGAN": {
       "id": 174450,
@@ -1295,6 +1399,46 @@
         }
       ]
     },
+    "AL-W-DH": {
+      "label": "Downhill",
+      "rows": [
+        {
+          "place": 1,
+          "name": "HUETTER Cornelia",
+          "country": "AUT",
+          "points": 100,
+          "id": 137633
+        },
+        {
+          "place": 2,
+          "name": "MOLLIN Allison",
+          "country": "USA",
+          "points": 80,
+          "id": 252069
+        },
+        {
+          "place": 3,
+          "name": "LEDECKA Ester",
+          "country": "CZE",
+          "points": 60,
+          "id": 163809
+        },
+        {
+          "place": 4,
+          "name": "GOGGIA Sofia",
+          "country": "ITA",
+          "points": 50,
+          "id": 140744
+        },
+        {
+          "place": 5,
+          "name": "HAASER Ricarda",
+          "country": "AUT",
+          "points": 45,
+          "id": 149506
+        }
+      ]
+    },
     "AL-W-ALL": {
       "label": "Overall",
       "rows": [
@@ -1307,17 +1451,17 @@
         },
         {
           "place": 2,
+          "name": "AICHER Emma",
+          "country": "GER",
+          "points": 254,
+          "id": 237841
+        },
+        {
+          "place": 2,
           "name": "RAST Camille",
           "country": "SUI",
           "points": 254,
           "id": 203812
-        },
-        {
-          "place": 3,
-          "name": "AICHER Emma",
-          "country": "GER",
-          "points": 240,
-          "id": 237841
         },
         {
           "place": 4,
