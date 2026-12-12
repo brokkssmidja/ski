@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-11T20:09:28Z",
+  "updated": "2026-12-12T10:32:38Z",
   "people": {
     "LARACOLTURI": {
       "id": 269077,
@@ -1065,6 +1065,70 @@
       "id": 184231,
       "country": "FRA"
     },
+    "INDRABROWN": {
+      "id": 285789,
+      "country": "AUS"
+    },
+    "YISHANLIU": {
+      "id": 274073,
+      "country": "CHN"
+    },
+    "AMYFRASER": {
+      "id": 227407,
+      "country": "CAN"
+    },
+    "KEXINZHANG": {
+      "id": 210890,
+      "country": "CHN"
+    },
+    "RILEYJACOBS": {
+      "id": 224238,
+      "country": "USA"
+    },
+    "KATEGRAY": {
+      "id": 249251,
+      "country": "USA"
+    },
+    "HANNAFAULHABER": {
+      "id": 234610,
+      "country": "USA"
+    },
+    "QINYUANLIU": {
+      "id": 283989,
+      "country": "CHN"
+    },
+    "KAITLYNREITAL": {
+      "id": 259993,
+      "country": "USA"
+    },
+    "ALEKSANDRAGLAZKOVA": {
+      "id": 245268,
+      "country": "AIN"
+    },
+    "SABRINACAKMAKLI": {
+      "id": 180096,
+      "country": "GER"
+    },
+    "ABBYWINTERBERGER": {
+      "id": 280842,
+      "country": "USA"
+    },
+    "ZIHANCHEN": {
+      "id": 274074,
+      "country": "CHN"
+    },
+    "YOUXUANLUO": {
+      "id": 301644,
+      "country": "CHN"
+    },
+    "DAEUNKIM": {
+      "id": 235623,
+      "country": "KOR"
+    },
+    "YULAJEONG": {
+      "id": 285543,
+      "country": "KOR"
+    },
     "MATHILDEGREMAUD": {
       "id": 198076,
       "country": "SUI"
@@ -1109,10 +1173,6 @@
       "id": 191666,
       "country": "SUI"
     },
-    "YULAJEONG": {
-      "id": 285543,
-      "country": "KOR"
-    },
     "ELENAGASKELL": {
       "id": 204938,
       "country": "CAN"
@@ -1133,10 +1193,6 @@
       "id": 229716,
       "country": "GBR"
     },
-    "INDRABROWN": {
-      "id": 285789,
-      "country": "AUS"
-    },
     "GRACEHENDERSON": {
       "id": 206973,
       "country": "USA"
@@ -1156,6 +1212,122 @@
     "ASHCLAYTON": {
       "id": 265306,
       "country": "GBR"
+    },
+    "FINLEYMELVILLEIVES": {
+      "id": 240356,
+      "country": "NZL"
+    },
+    "MATTHEWLABAUGH": {
+      "id": 233045,
+      "country": "USA"
+    },
+    "HUNTERHESS": {
+      "id": 186707,
+      "country": "USA"
+    },
+    "AARONBLUNCK": {
+      "id": 169927,
+      "country": "USA"
+    },
+    "LUKEHARROLD": {
+      "id": 261882,
+      "country": "NZL"
+    },
+    "NICKGOEPPER": {
+      "id": 170000,
+      "country": "USA"
+    },
+    "NICKGEISER": {
+      "id": 236601,
+      "country": "USA"
+    },
+    "ALEXANDERSWEDENBORG": {
+      "id": 270813,
+      "country": "USA"
+    },
+    "TRISTANFEINBERG": {
+      "id": 225377,
+      "country": "USA"
+    },
+    "CAELMCCARTHY": {
+      "id": 236167,
+      "country": "USA"
+    },
+    "BRENDANMACKAY": {
+      "id": 175267,
+      "country": "CAN"
+    },
+    "JONSALLINEN": {
+      "id": 207600,
+      "country": "FIN"
+    },
+    "GUSTAVLEGNAVSKY": {
+      "id": 230388,
+      "country": "NZL"
+    },
+    "COOPERBREEN": {
+      "id": 271359,
+      "country": "NZL"
+    },
+    "KAIMORRIS": {
+      "id": 231389,
+      "country": "USA"
+    },
+    "SAMBAUMGARTNER": {
+      "id": 199568,
+      "country": "AUT"
+    },
+    "HUNTERMAYTIN": {
+      "id": 265273,
+      "country": "USA"
+    },
+    "VLADIMIRIVANOV": {
+      "id": 254632,
+      "country": "AIN"
+    },
+    "LIAMRICHARDS": {
+      "id": 263433,
+      "country": "GBR"
+    },
+    "KAZUMASAKA": {
+      "id": 275198,
+      "country": "JPN"
+    },
+    "DONGHOSHIN": {
+      "id": 269931,
+      "country": "KOR"
+    },
+    "EVANWISCHMEYER": {
+      "id": 260354,
+      "country": "USA"
+    },
+    "QUINCYBARR": {
+      "id": 271877,
+      "country": "CAN"
+    },
+    "KAIYUEYANG": {
+      "id": 236939,
+      "country": "CHN"
+    },
+    "STEVENKAHNERT": {
+      "id": 231051,
+      "country": "CAN"
+    },
+    "SHUAIBINGSU": {
+      "id": 264679,
+      "country": "CHN"
+    },
+    "WEIHE": {
+      "id": 232216,
+      "country": "CHN"
+    },
+    "MACKWINTERBERGER": {
+      "id": 263148,
+      "country": "USA"
+    },
+    "DYLANMARINEAU": {
+      "id": 189644,
+      "country": "CAN"
     },
     "MIROTABANELLI": {
       "id": 246495,
@@ -1264,10 +1436,6 @@
     "MATIASROCHE": {
       "id": 235839,
       "country": "FRA"
-    },
-    "LUKEHARROLD": {
-      "id": 261882,
-      "country": "NZL"
     },
     "DYLANDESCHAMPS": {
       "id": 228144,
@@ -1759,6 +1927,46 @@
         }
       ]
     },
+    "FS-W-HP": {
+      "label": "Halfpipe",
+      "rows": [
+        {
+          "place": 1,
+          "name": "BROWN Indra",
+          "country": "AUS",
+          "points": 100,
+          "id": 285789
+        },
+        {
+          "place": 2,
+          "name": "LIU Yishan",
+          "country": "CHN",
+          "points": 80,
+          "id": 274073
+        },
+        {
+          "place": 3,
+          "name": "FRASER Amy",
+          "country": "CAN",
+          "points": 60,
+          "id": 227407
+        },
+        {
+          "place": 4,
+          "name": "ZHANG Kexin",
+          "country": "CHN",
+          "points": 50,
+          "id": 210890
+        },
+        {
+          "place": 5,
+          "name": "JACOBS Riley",
+          "country": "USA",
+          "points": 45,
+          "id": 224238
+        }
+      ]
+    },
     "FS-W-BA": {
       "label": "Big Air",
       "rows": [
@@ -1796,6 +2004,46 @@
           "country": "CAN",
           "points": 80,
           "id": 217197
+        }
+      ]
+    },
+    "FS-M-HP": {
+      "label": "Halfpipe",
+      "rows": [
+        {
+          "place": 1,
+          "name": "MELVILLE IVES Finley",
+          "country": "NZL",
+          "points": 100,
+          "id": 240356
+        },
+        {
+          "place": 2,
+          "name": "LABAUGH Matthew",
+          "country": "USA",
+          "points": 80,
+          "id": 233045
+        },
+        {
+          "place": 3,
+          "name": "HESS Hunter",
+          "country": "USA",
+          "points": 60,
+          "id": 186707
+        },
+        {
+          "place": 4,
+          "name": "BLUNCK Aaron",
+          "country": "USA",
+          "points": 50,
+          "id": 169927
+        },
+        {
+          "place": 5,
+          "name": "HARROLD Luke",
+          "country": "NZL",
+          "points": 45,
+          "id": 261882
         }
       ]
     },

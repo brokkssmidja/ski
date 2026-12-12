@@ -1284,7 +1284,23 @@
       ],
       "watch": "",
       "results": {
-        "podium": []
+        "podium": [
+          {
+            "place": 1,
+            "name": "BROWN Indra",
+            "country": "AUS"
+          },
+          {
+            "place": 2,
+            "name": "LIU Yishan",
+            "country": "CHN"
+          },
+          {
+            "place": 3,
+            "name": "FRASER Amy",
+            "country": "CAN"
+          }
+        ]
       }
     },
     {
@@ -1339,7 +1355,23 @@
       ],
       "watch": "",
       "results": {
-        "podium": []
+        "podium": [
+          {
+            "place": 1,
+            "name": "MELVILLE IVES Finley",
+            "country": "NZL"
+          },
+          {
+            "place": 2,
+            "name": "LABAUGH Matthew",
+            "country": "USA"
+          },
+          {
+            "place": 3,
+            "name": "HESS Hunter",
+            "country": "USA"
+          }
+        ]
       }
     },
     {
