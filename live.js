@@ -640,6 +640,54 @@ export function syncDelayFromClock(now, gunAt, tvMs) {
   return { ok: true, delayMs };
 }
 
+export function emptyHeatLog() {
+  return { primed: false, starts: {} };
+}
+
+/**
+ * Remember when each heat left the start.
+ * The FIS heat grid has no wall-clock start, so this is the poll that first
+ * shows someone in that heat on course. The first payload can only mark a
+ * heat that is already going (partial: the start itself was missed).
+ */
+export function observeHeatStarts(log, heats, observedAt) {
+  const prev = log && typeof log === "object" ? log : emptyHeatLog();
+  const starts = { ...(prev.starts || {}) };
+  const at = Number(observedAt);
+  for (const heat of Array.isArray(heats) ? heats : []) {
+    if (!heat?.id || !heat.live || starts[heat.id] || !Number.isFinite(at)) continue;
+    starts[heat.id] = { at, partial: !prev.primed };
+  }
+  return { primed: true, starts };
+}
+
+/** A start clock on the heat wins. Otherwise the moment this page saw it go. */
+export function heatStartMs(heat, race, log) {
+  const clock = String(heat?.startClock || "");
+  if (clock && race?.tz) {
+    const at = venueInstant(clock, race.tz, race?.date || "");
+    if (at != null) return { at, partial: false, source: "clock" };
+  }
+  const mark = log?.starts?.[heat?.id];
+  if (mark && Number.isFinite(mark.at)) return { at: mark.at, partial: !!mark.partial, source: "seen" };
+  return null;
+}
+
+/**
+ * "Started now": the TV is showing this heat's start at `now`.
+ * With no start yet, the caller waits and applies the tap once the feed shows it.
+ * A finished heat we never saw start cannot be placed.
+ */
+export function syncHeatTap({ now, start, done = false } = {}) {
+  if (start && Number.isFinite(start.at)) {
+    const delayMs = delayFromTap(now, start.at);
+    if (delayMs == null) return { ok: false, reason: "unknown" };
+    return { ok: true, delayMs, partial: !!start.partial };
+  }
+  if (done) return { ok: false, reason: "missed" };
+  return { ok: false, reason: "waiting" };
+}
+
 /** The start almost every mass-start row shares, else the scheduled gun. */
 export function commonStartMs(payload, race) {
   const clocks = payload?.clocks && typeof payload.clocks === "object" ? payload.clocks : {};

@@ -2,6 +2,7 @@
 
 import { formatDiff } from "./live.js";
 import { displayName } from "./results.js";
+import { sharedStart } from "./schedule.js";
 
 const SHORT = {
   Slalom: "sl",
@@ -548,6 +549,7 @@ export function ccLivePayload(xml, codex) {
     },
     message: typeof root.message === "string" ? root.message : "",
     clocks,
+    heats: sprintHeats(root),
     points: timingPoints(root?.racedef),
     timing: athletes.map((athlete) => ({
       bib: athlete.bib,
@@ -577,6 +579,198 @@ export function sameGun(payload) {
   for (const start of starts) counts.set(start, (counts.get(start) || 0) + 1);
   const best = Math.max(...counts.values());
   return best >= starts.length - 1 && best / starts.length >= 0.8;
+}
+
+const HEAT_LIVE = new Set(["start", "nextstart"]);
+
+function clockText(value) {
+  return /^\d{1,2}:\d{2}:\d{2}$/.test(String(value || "")) ? String(value) : "";
+}
+
+function filledSlots(node) {
+  if (!node || typeof node !== "object") return [];
+  return Object.keys(node)
+    .filter((key) => /^\d+$/.test(key) && node[key] && typeof node[key] === "object")
+    .map(Number)
+    .sort((a, b) => a - b);
+}
+
+/**
+ * Sprint heats in a FIS livetiming file sit on a grid, six to a column.
+ * Slots 10–15 are heat 1, 20–25 heat 2, and so on. Qualification and
+ * interval starts are a dense list with a start clock on each row, not this grid.
+ * Checked against the Davos sprint files (cc-0018, cc-0019) on 12 Dec 2026:
+ * the grid is there, and the heat rows do not carry a wall-clock start.
+ */
+function isHeatGrid(node) {
+  const slots = filledSlots(node);
+  if (!slots.length) return false;
+  const timed = slots.filter((slot) => clockText(node[slot]?.[4])).length;
+  if (timed * 2 >= slots.length) return false;
+  const blocks = new Map();
+  for (const slot of slots) {
+    if (slot < 10) continue;
+    const block = Math.floor(slot / 10);
+    blocks.set(block, (blocks.get(block) || 0) + 1);
+  }
+  return [...blocks.values()].some((count) => count >= 2);
+}
+
+function blocksOf(node) {
+  const grouped = new Map();
+  for (const slot of filledSlots(node)) {
+    if (slot < 10) continue;
+    const block = Math.floor(slot / 10);
+    const rows = grouped.get(block) || [];
+    rows.push(node[slot]);
+    grouped.set(block, rows);
+  }
+  return [...grouped.keys()].sort((a, b) => a - b).flatMap((block) => {
+    const bibs = [];
+    const clocks = [];
+    let live = false;
+    let pending = 0;
+    let settled = 0;
+    for (const row of grouped.get(block)) {
+      const bib = row?.[0];
+      if (bib == null || bib === "") continue;
+      bibs.push(bib);
+      const status = String(row?.[1] || "").toLowerCase();
+      const clock = clockText(row?.[4]);
+      if (clock) clocks.push(clock);
+      if (HEAT_LIVE.has(status)) live = true;
+      else if (!status) pending += 1;
+      else settled += 1;
+    }
+    if (bibs.length < 2) return [];
+    return [{
+      bibs,
+      live,
+      done: !live && pending === 0 && settled > 0,
+      startClock: clocks[0] || "",
+    }];
+  });
+}
+
+function heatLabels(count, round, rounds) {
+  const later = rounds.some((item) => item.round > round.round);
+  const prev = [...rounds].reverse().find((item) => item.round < round.round);
+  if (count >= 3) return Array.from({ length: count }, (_, index) => `QF ${index + 1}`);
+  if (count === 1) return ["Final"];
+  if (count === 2 && !later && prev && prev.heats.length === 2) return ["B Final", "Final"];
+  if (count === 2) return ["SF 1", "SF 2"];
+  return Array.from({ length: count }, (_, index) => `Heat ${index + 1}`);
+}
+
+/**
+ * Heats the FIS file actually lists.
+ * Past rounds are in `tabrunsprec`. The round on screen is `startlist`,
+ * and `runno[0]` is that round (1 quarterfinals, 2 semifinals, 3 final).
+ * A round of one is the final. Two heats are semifinals until a later round
+ * exists; two heats after the semifinals are the B final and the final.
+ */
+export function sprintHeats(root) {
+  if (!root || typeof root !== "object") return [];
+  if (String(root.runinfo?.[1] || "") === "Q") return [];
+  const rounds = [];
+  const past = root.tabrunsprec;
+  if (past && typeof past === "object") {
+    for (const key of Object.keys(past).filter((item) => /^\d+$/.test(item)).sort((a, b) => Number(a) - Number(b))) {
+      const heats = blocksOf(past[key]);
+      if (heats.length) rounds.push({ round: Number(key) + 1, heats });
+    }
+  }
+  if (isHeatGrid(root.startlist)) {
+    const heats = blocksOf(root.startlist);
+    const roundNo = Number(root.runno?.[0]);
+    const round = Number.isFinite(roundNo) && roundNo > 0 ? roundNo : rounds.length + 1;
+    if (heats.length) {
+      const existing = rounds.find((item) => item.round === round);
+      if (existing) existing.heats = heats;
+      else rounds.push({ round, heats });
+    }
+  }
+  rounds.sort((a, b) => a.round - b.round);
+  const flat = [];
+  for (const round of rounds) {
+    const labels = heatLabels(round.heats.length, round, rounds);
+    round.heats.forEach((heat, index) => {
+      const label = labels[index] || `Heat ${index + 1}`;
+      flat.push({
+        id: `${round.round}-${label.toLowerCase().replace(/\s+/g, "-")}`,
+        label,
+        round: round.round,
+        index: index + 1,
+        bibs: heat.bibs,
+        live: !!heat.live,
+        done: !!heat.done,
+        startClock: heat.startClock || "",
+      });
+    });
+  }
+  const current = flat.find((heat) => heat.live) || flat.find((heat) => !heat.done) || flat.at(-1);
+  return flat.map((heat) => ({ ...heat, current: !!current && heat.id === current.id }));
+}
+
+/** Distinct shared start clocks. One shared gun is a mass start, not a set of heats. */
+export function heatsFromClocks(payload) {
+  const clocks = payload?.clocks;
+  if (!clocks || typeof clocks !== "object") return [];
+  const groups = new Map();
+  for (const [bib, clock] of Object.entries(clocks)) {
+    const start = clock?.start;
+    if (!start) continue;
+    const list = groups.get(start) || [];
+    list.push(bib);
+    groups.set(start, list);
+  }
+  const clusters = [...groups.entries()].filter(([, bibs]) => bibs.length >= 2);
+  if (clusters.length < 2) return [];
+  const total = [...groups.values()].reduce((sum, bibs) => sum + bibs.length, 0);
+  const biggest = Math.max(...clusters.map(([, bibs]) => bibs.length));
+  if (total > 0 && biggest >= total - 1 && biggest / total >= 0.8) return [];
+  const skiing = new Set((payload?.onCourse || []).map((person) => String(person?.bib ?? person)));
+  clusters.sort((a, b) => String(a[0]).localeCompare(String(b[0])));
+  const heats = clusters.map(([start, bibs], index) => ({
+    id: `heat-${index + 1}`,
+    label: `Heat ${index + 1}`,
+    round: 1,
+    index: index + 1,
+    bibs,
+    live: bibs.some((bib) => skiing.has(String(bib))),
+    done: false,
+    startClock: start,
+  }));
+  const current = heats.find((heat) => heat.live) || heats[0];
+  return heats.map((heat) => ({ ...heat, current: heat.id === current?.id }));
+}
+
+/** Bracket heats from the file, otherwise groups that share a start clock. */
+export function raceHeats(payload, race) {
+  const bracket = Array.isArray(payload?.heats) && payload.heats.length ? payload.heats : null;
+  const heats = bracket || heatsFromClocks(payload);
+  if (!/heat mass start/i.test(String(race?.discipline || ""))) return heats;
+  if (!heats.length || heats.every((heat) => /^Heat \d+$/.test(heat.label))) return heats;
+  return heats.map((heat, index) => ({
+    ...heat,
+    id: `heat-${index + 1}`,
+    label: `Heat ${index + 1}`,
+    index: index + 1,
+  }));
+}
+
+/**
+ * Which sync control to put first.
+ * Heats win when the feed lists more than one. A mass start, skiathlon,
+ * pursuit, or relay matches one race clock. Anything else syncs per skier.
+ */
+export function tvSyncKind(race, payload) {
+  const heats = raceHeats(payload, race);
+  const name = String(race?.discipline || "");
+  if (heats.length >= 2) return "heats";
+  if (heats.length === 1 && /sprint|heat mass/i.test(name)) return "heats";
+  if (sharedStart(race) || sameGun(payload)) return "mass";
+  return "skier";
 }
 
 /**

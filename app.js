@@ -3,19 +3,22 @@ import { IOS_DISMISS_KEY, IOS_INSTALL_COPY, iosHintVisible, iosSafari, standalon
 import {
   athleteDiff,
   cardStatus,
-  commonStartMs,
   countsLine,
   delayFromClock,
   delayFromTap,
   elapsedAt,
   formatElapsed,
+  emptyHeatLog,
   emptyMarks,
   emptyStartLog,
   formatTvDelay,
+  heatStartMs,
   holdMessage,
+  observeHeatStarts,
   parseRaceClock,
   raceGun,
   syncDelayFromClock,
+  syncHeatTap,
   livePayloadOk,
   nationFlag,
   nextStarters,
@@ -61,7 +64,6 @@ import {
   pastRaces,
   phase,
   raceCalendar,
-  sharedStart,
   startClocks,
   statusLine,
   upcomingRaces,
@@ -90,9 +92,10 @@ import {
   ccTimingUrl,
   chooseCcLive,
   parseTimingXml,
+  raceHeats,
   raceModel,
   raceSlug,
-  sameGun,
+  tvSyncKind,
   TIMING_PROXY_TIMEOUT_MS,
   timingProxyUrls,
   timingXmlUrl,
@@ -459,35 +462,43 @@ function syncButton(person, ready, partial, onSync) {
   return button;
 }
 
-function tvControls(session, onNudge, onLive, onSet, onSyncClock) {
+function tvControls(session, race, actions) {
+  const sync = syncProps(race, session);
   const box = el("div", "tv");
   box.setAttribute("role", "group");
   box.setAttribute("aria-label", "Broadcast sync");
-  const delay = el("p", "tv-delay", `TV delay ${formatTvDelay(session.delayMs)}`);
-  box.append(delay);
   box.append(tvDelayControls({
     delayMs: session.delayMs,
-    onNudge,
-    onLive,
-    onSet,
-    onSyncClock,
+    mode: sync.mode,
+    appClock: sync.appClock,
+    gunMs: sync.gunMs,
+    heats: sync.heats,
+    heatId: sync.heatId,
+    onNudge: actions.onNudge,
+    onLive: actions.onLive,
+    onSet: actions.onSet,
+    onSyncClock: (text) => actions.onSyncClock(sync.mode, text),
+    onPickHeat: actions.onPickHeat,
+    onHeatStart: actions.onHeatStart,
+    onFineToggle: actions.onFineToggle,
+    fineOpen: !!session.fineOpen,
     note: session.tvNote || "",
     noteTone: session.tvTone || "",
     clockText: session.tvClock || "",
   }));
-  box.append(el("p", "tv-hint", "Tap Sync when that skier leaves the start on TV."));
   if (session.syncNote) box.append(el("p", "tv-note", session.syncNote));
   return box;
 }
 
-function livePanelNode(session, now, actions) {
+function livePanelNode(session, now, actions, raceId) {
   const payload = session.view;
+  const race = raceFor(session, raceId);
   const panel = el("section", "live-panel");
   panel.setAttribute("aria-label", "Live timing");
   if (payload?.status === "live") panel.classList.add("racing");
 
   if (session.holding || !payload) {
-    panel.append(tvControls(session, actions.onNudge, actions.onLive, actions.onSet, actions.onSyncClock));
+    panel.append(tvControls(session, race, actions));
     const wait = el("p", "tv-wait", holdMessage(session.waitMs));
     if (session.holdUntil) wait.dataset.until = String(session.holdUntil);
     panel.append(wait);
@@ -503,7 +514,7 @@ function livePanelNode(session, now, actions) {
   status.append([statusLabel(payload.status), runLabel(payload)].filter(Boolean).join(" · "));
   panel.append(status);
   if (payload.message) panel.append(el("p", "live-message", payload.message));
-  panel.append(tvControls(session, actions.onNudge, actions.onLive, actions.onSet, actions.onSyncClock));
+  panel.append(tvControls(session, race, actions));
 
   const run = Number(payload.run) || 0;
   const buttonFor = (person) => {
@@ -643,9 +654,12 @@ function paintLiveSlot(slot, session) {
     onNudge: (delta) => adjustDelay(id, nudgeDelay(session.delayMs, delta)),
     onLive: () => adjustDelay(id, 0),
     onSet: (ms) => adjustDelay(id, nudgeDelay(0, ms)),
-    onSyncClock: (text) => syncRaceClock(id, text),
+    onSyncClock: (mode, text) => (mode === "heats" ? syncHeatClock(id, text) : syncRaceClock(id, text)),
+    onPickHeat: (heatId) => pickHeat(id, heatId),
+    onHeatStart: () => syncHeatNow(id),
+    onFineToggle: (open) => { session.fineOpen = open; },
     onSync: (person) => syncSkier(id, person),
-  }));
+  }, id));
   restoreDelayDraft(slot, draft);
 }
 
@@ -764,6 +778,11 @@ function ensureLive() {
         delayMs: readStoredDelay(codex),
         syncNote: "",
         starts: emptyStartLog(),
+        heatLog: emptyHeatLog(),
+        heatId: "",
+        heatPicked: false,
+        heatArm: null,
+        fineOpen: false,
         buffer: [],
         openedAt: Date.now(),
       };
@@ -1167,8 +1186,8 @@ function paintRace(race) {
     race,
     marks: session?.marks,
   });
-  const livePayload = session?.payload || shown?.payload || null;
-  const mass = sharedStart(race) || sameGun(livePayload);
+  const sync = syncProps(race, session);
+  const mass = sync.mode === "mass";
   const model = raceModel({
     payload: shown?.payload || null,
     field: shown?.field || null,
@@ -1180,8 +1199,7 @@ function paintRace(race) {
     sharedStart: mass,
     mass,
   });
-  const gun = mass ? commonStartMs(livePayload, race) : null;
-  const liveNow = shown?.payload?.status === "live" || (shown?.payload?.onCourse?.length > 0);
+  const gun = mass ? sync.gunMs : null;
   renderRacePage(raceEl, {
     title: race.discipline,
     kicker: `${SPORT[race.sport]} · ${GENDER[race.gender]}`,
@@ -1193,15 +1211,21 @@ function paintRace(race) {
     updatedAt: latest ?? shown?.at,
     delayMs: session?.delayMs || 0,
     delayOpen: !!session?.delayOpen,
+    fineOpen: !!session?.fineOpen,
+    syncMode: sync.mode,
+    appClock: sync.appClock,
+    appGun: sync.gunMs,
+    heats: sync.heats,
+    heatId: sync.heatId,
     tvNote: session?.tvNote || "",
     tvTone: session?.tvTone || "",
     tvClock: session?.tvClock || "",
     resultsOpen: !!session?.resultsOpen,
     waiting: !shown && race.sport !== "freeski",
     gunMs: gun,
-    clockSync: mass && liveNow && gun != null,
+    clockSync: mass && gun != null,
     clockOpen: !!session?.clockOpen,
-    clockText: formatElapsed(elapsedAt(Date.now(), gun, session?.delayMs || 0)),
+    clockText: sync.appClock,
   }, {
     onBack: () => { location.hash = ""; },
     liveHref: ccLiveHref(session?.shown?.payload?.timingCodex) || liveTiming(race, clock)?.href || liveHref(race),
@@ -1209,7 +1233,10 @@ function paintRace(race) {
     onNudge: (delta) => adjustDelay(race.id, nudgeDelay(session?.delayMs || 0, delta)),
     onSetDelay: (ms) => adjustDelay(race.id, nudgeDelay(0, ms)),
     onLive: () => adjustDelay(race.id, 0),
-    onSyncClock: (text) => syncRaceClock(race.id, text),
+    onSyncClock: (text) => (sync.mode === "heats" ? syncHeatClock(race.id, text) : syncRaceClock(race.id, text)),
+    onPickHeat: (heatId) => pickHeat(race.id, heatId),
+    onHeatStart: () => syncHeatNow(race.id),
+    onFineToggle: (open) => { if (session) session.fineOpen = open; },
     onToggleResults: () => {
       if (!session) return;
       session.resultsOpen = !session.resultsOpen;
@@ -1228,14 +1255,14 @@ function paintRace(race) {
     },
     onClock: (elapsedMs) => syncClock(race.id, elapsedMs),
     onClockNudge: (delta) => {
-      const start = commonStartMs(session?.payload, race);
+      const start = massGun(session, race);
       const next = Math.max(0, elapsedAt(Date.now(), start, session?.delayMs || 0) + delta);
       syncClock(race.id, next);
     },
   });
   if (session?.focusDelay) {
     session.focusDelay = false;
-    const input = raceEl.querySelector(".delay-input");
+    const input = raceEl.querySelector(".tv-clock-input") || raceEl.querySelector(".delay-input");
     if (input) {
       input.focus();
       input.select();
@@ -1250,7 +1277,63 @@ const TV_CLOCK_NOTES = {
   unknown: "Start time is unknown.",
   "not-started": "The race has not started.",
   ahead: "That clock is ahead of live.",
+  waiting: "Waiting for this heat.",
+  missed: "No start time for this heat.",
 };
+
+function raceFor(session, id) {
+  if (id) {
+    const named = races.find((item) => item.id === id);
+    if (named) return named;
+  }
+  if (session?.raceId) return races.find((item) => item.id === session.raceId) || null;
+  return races.find((item) => liveCodex(item) === session?.codex) || null;
+}
+
+function selectedHeat(heats, session) {
+  if (!heats.length) return null;
+  if (session?.heatPicked && heats.some((heat) => heat.id === session.heatId)) {
+    return heats.find((heat) => heat.id === session.heatId) || null;
+  }
+  return heats.find((heat) => heat.current) || heats[0];
+}
+
+function syncProps(race, session) {
+  const payload = session?.payload || session?.shown?.payload || null;
+  let mode = tvSyncKind(race, payload);
+  const heats = mode === "heats" ? raceHeats(payload, race) : [];
+  const heat = mode === "heats" ? selectedHeat(heats, session) : null;
+  let gunMs = null;
+  if (mode === "mass") {
+    gunMs = raceGun(payload, race, { mass: true })?.at ?? null;
+    if (gunMs == null) mode = "skier";
+  } else if (heat) {
+    gunMs = heatStartMs(heat, race, session?.heatLog)?.at ?? null;
+  }
+  const delayMs = session?.delayMs || 0;
+  return {
+    mode,
+    heats,
+    heatId: heat?.id || "",
+    gunMs: Number.isFinite(gunMs) ? gunMs : null,
+    appClock: Number.isFinite(gunMs) ? formatElapsed(elapsedAt(Date.now(), gunMs, delayMs)) : "",
+    delayMs,
+  };
+}
+
+function massGun(session, race) {
+  return raceGun(session?.payload || session?.shown?.payload, race, { mass: true })?.at ?? null;
+}
+
+function currentHeat(id) {
+  const session = liveSessions.get(id);
+  const race = races.find((item) => item.id === id);
+  if (!session || !race) return null;
+  const payload = session.payload || session.shown?.payload || null;
+  const heats = raceHeats(payload, race);
+  const heat = selectedHeat(heats, session);
+  return heat ? { session, race, heat, heats } : null;
+}
 
 function showTvNote(id, text, tone, clockText) {
   const session = liveSessions.get(id);
@@ -1274,14 +1357,12 @@ function syncRaceClock(id, text) {
     showTvNote(id, TV_CLOCK_NOTES.format, "bad", typed);
     return;
   }
-  const payload = session.payload || session.shown?.payload || null;
-  const mass = sharedStart(race) || sameGun(payload);
-  const gun = raceGun(payload, race, { mass });
-  if (!gun) {
+  const gunAt = massGun(session, race);
+  if (gunAt == null) {
     showTvNote(id, TV_CLOCK_NOTES.unknown, "bad", typed);
     return;
   }
-  const synced = syncDelayFromClock(Date.now(), gun.at, tvMs);
+  const synced = syncDelayFromClock(Date.now(), gunAt, tvMs);
   if (!synced.ok) {
     showTvNote(id, TV_CLOCK_NOTES[synced.reason] || TV_CLOCK_NOTES.unknown, "bad", typed);
     return;
@@ -1293,9 +1374,83 @@ function syncClock(id, elapsedMs) {
   const session = liveSessions.get(id);
   const race = races.find((item) => item.id === id);
   if (!session || !race) return;
-  const delay = delayFromClock(Date.now(), commonStartMs(session.payload, race), elapsedMs);
+  const delay = delayFromClock(Date.now(), massGun(session, race), elapsedMs);
   if (delay == null) return;
   adjustDelay(id, delay);
+}
+
+function pickHeat(id, heatId) {
+  const session = liveSessions.get(id);
+  const race = races.find((item) => item.id === id);
+  if (!session || !race) return;
+  session.heatPicked = true;
+  session.heatId = heatId;
+  if (session.heatArm && session.heatArm.id !== heatId) session.heatArm = null;
+  session.tvClock = "";
+  session.tvNote = "";
+  session.tvTone = "";
+  paintLiveSlots(id);
+  paintRace(race);
+}
+
+function applyHeatResult(id, result, clockText) {
+  if (!result?.ok) {
+    showTvNote(id, TV_CLOCK_NOTES[result?.reason] || TV_CLOCK_NOTES.unknown, "bad", clockText);
+    return;
+  }
+  const session = liveSessions.get(id);
+  if (session) session.heatArm = null;
+  adjustDelay(id, result.delayMs, {
+    text: result.partial ? "Delay may be short." : `Delay ${formatTvDelay(result.delayMs)}`,
+    tone: "ok",
+  });
+}
+
+function syncHeatNow(id) {
+  const found = currentHeat(id);
+  if (!found) return;
+  const { session, race, heat } = found;
+  const start = heatStartMs(heat, race, session.heatLog);
+  const now = Date.now();
+  const result = syncHeatTap({ now, start, done: heat.done });
+  if (result.reason === "waiting") {
+    session.heatArm = { id: heat.id, tapAt: now };
+    showTvNote(id, TV_CLOCK_NOTES.waiting, "", session.tvClock || "");
+    return;
+  }
+  applyHeatResult(id, result);
+}
+
+function syncHeatClock(id, text) {
+  const found = currentHeat(id);
+  if (!found) return;
+  const { session, race, heat } = found;
+  const typed = String(text ?? "");
+  session.tvClock = typed;
+  const tvMs = parseRaceClock(typed);
+  if (tvMs == null) {
+    showTvNote(id, TV_CLOCK_NOTES.format, "bad", typed);
+    return;
+  }
+  const start = heatStartMs(heat, race, session.heatLog);
+  if (!start) {
+    showTvNote(id, heat.done ? TV_CLOCK_NOTES.missed : TV_CLOCK_NOTES.waiting, "bad", typed);
+    return;
+  }
+  applyHeatResult(id, syncDelayFromClock(Date.now(), start.at, tvMs), typed);
+}
+
+function settleHeatArm(id) {
+  const session = liveSessions.get(id);
+  const arm = session?.heatArm;
+  if (!arm) return;
+  const found = currentHeat(id);
+  const heat = found?.heats.find((item) => item.id === arm.id);
+  if (!found || !heat) return;
+  const start = heatStartMs(heat, found.race, session.heatLog);
+  const result = syncHeatTap({ now: arm.tapAt, start, done: heat.done });
+  if (result.reason === "waiting") return;
+  applyHeatResult(id, result);
 }
 
 function armRace(race) {
@@ -1397,16 +1552,17 @@ async function pollRace(race) {
     const relayOk = !!(relay.response?.ok && livePayloadOk(relay.data, session.codex));
     const qualPayload = qualXml ? ccLivePayload(qualXml, session.codex) : null;
     if (qualPayload) qualPayload.timingCodex = qualCode;
+    const ccParsed = ccXml ? ccLivePayload(ccXml, session.codex) : null;
     let fromFile = null;
     if (!relayOk && (ccUrl || qualUrl)) {
-      fromFile = chooseCcLive(
-        ccXml ? ccLivePayload(ccXml, session.codex) : null,
-        qualPayload,
-      );
+      fromFile = chooseCcLive(ccParsed, qualPayload);
     } else if (!relayOk && xmlText) {
       fromFile = alpineLivePayload(xmlText, session.codex);
     }
     const data = relayOk ? relay.data : fromFile;
+    const heatRows = ccParsed?.heats?.length ? ccParsed.heats : (data?.heats || []);
+    if (data && ccParsed?.heats?.length && data.phase !== "Qualification") data.heats = ccParsed.heats;
+    session.heatLog = observeHeatStarts(session.heatLog || emptyHeatLog(), heatRows, at);
     if (livePayloadOk(data, session.codex)) {
       session.error = null;
       session.status = data.status;
@@ -1430,6 +1586,7 @@ async function pollRace(race) {
       session.error = "http";
     }
     publishRace(session, at);
+    settleHeatArm(race.id);
     paintRace(race);
     paintBadge(race);
     armRace(race);
@@ -1465,6 +1622,11 @@ function openFeed(race) {
       delayMs: codex ? readStoredDelay(codex) : 0,
       starts: emptyStartLog(),
       marks: emptyMarks(),
+      heatLog: emptyHeatLog(),
+      heatId: "",
+      heatPicked: false,
+      heatArm: null,
+      fineOpen: false,
       status: cached?.payload?.status || null,
       error: null,
       expanded: false,
@@ -1493,13 +1655,20 @@ function refreshOpenRace() {
   else {
     const age = raceEl?.querySelector(".age[data-at]");
     if (age) age.textContent = ageLabel(Number(age.dataset.at), Date.now());
-    const box = raceEl?.querySelector(".race-clock");
-    const read = box?.querySelector(".race-clock-read");
-    if (box && read && !box.querySelector(".clock-input:focus")) {
-      const gunMs = Number(box.dataset.gun);
-      const delay = Number(box.dataset.delay) || 0;
-      read.textContent = formatElapsed(elapsedAt(Date.now(), gunMs, delay));
-    }
+    paintRunningClocks();
+  }
+}
+
+function paintRunningClocks() {
+  const now = Date.now();
+  for (const node of document.querySelectorAll(".race-clock[data-gun], .app-clock-read[data-gun]")) {
+    const read = node.classList.contains("app-clock-read") ? node : node.querySelector(".race-clock-read");
+    if (!read) continue;
+    if (!node.classList.contains("app-clock-read") && node.querySelector(".clock-input:focus")) continue;
+    const gunMs = Number(node.dataset.gun);
+    const delay = Number(node.dataset.delay) || 0;
+    if (!Number.isFinite(gunMs)) continue;
+    read.textContent = formatElapsed(elapsedAt(now, gunMs, delay));
   }
 }
 
@@ -1734,6 +1903,7 @@ function render() {
 function tick() {
   const hero = nextRace(races, clock, filters);
   refreshOpenRace();
+  paintRunningClocks();
   refreshLiveViews();
   if (viewSignature() !== signature) {
     render();

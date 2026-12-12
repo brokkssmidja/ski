@@ -15,8 +15,12 @@ import {
   parseStartInterval,
   skierTiming,
   venueInstant,
+  emptyHeatLog,
   emptyStartLog,
   explicitStartMs,
+  heatStartMs,
+  observeHeatStarts,
+  syncHeatTap,
   formatDiff,
   formatTvDelay,
   parseTvDelayInput,
@@ -481,6 +485,48 @@ test("a delay replays an older snapshot and hides anything newer", () => {
   const pruned = pruneSnapshots(buffer, 100_000 + TV_DELAY_MAX_MS + 1_000);
   assert.equal(pruned.length, 1);
   assert.equal(pruned[0].at, 100_000);
+});
+
+test("a heat start is the tap, or the shared clock, and a missed heat stays put", () => {
+  const seen = observeHeatStarts(observeHeatStarts(emptyHeatLog(), [
+    { id: "1-qf-1", live: true },
+  ], 10_000), [
+    { id: "1-qf-1", live: true },
+    { id: "1-qf-2", live: true },
+  ], 80_000);
+  assert.equal(seen.starts["1-qf-1"].at, 10_000);
+  assert.equal(seen.starts["1-qf-1"].partial, true);
+  assert.equal(seen.starts["1-qf-2"].at, 80_000);
+  assert.equal(seen.starts["1-qf-2"].partial, false);
+  const fresh = observeHeatStarts(emptyHeatLog(), [{ id: "2-sf-1", live: false }], 5_000);
+  assert.equal(fresh.starts["2-sf-1"], undefined);
+  assert.equal(fresh.primed, true);
+
+  const race = { date: "2026-12-12", tz: "Europe/Zurich" };
+  const clocked = { id: "heat-2", startClock: "16:40:00" };
+  const start = heatStartMs(clocked, race, seen);
+  assert.equal(start.at, Date.parse("2026-12-12T15:40:00Z"));
+  assert.equal(start.partial, false);
+  assert.equal(start.source, "clock");
+  const seenStart = heatStartMs({ id: "1-qf-2" }, race, seen);
+  assert.equal(seenStart.at, 80_000);
+  assert.equal(seenStart.source, "seen");
+  assert.equal(heatStartMs({ id: "1-qf-5" }, race, seen), null);
+
+  const now = start.at + 65_000;
+  const matched = syncDelayFromClock(now, start.at, parseRaceClock("1:05"));
+  assert.equal(matched.ok, true);
+  assert.equal(matched.delayMs, 0);
+  const behind = syncDelayFromClock(start.at + 90_000, start.at, parseRaceClock("0:50"));
+  assert.equal(behind.delayMs, 40_000);
+
+  const tap = syncHeatTap({ now: 80_000 + 40_000, start: seenStart, done: false });
+  assert.equal(tap.ok, true);
+  assert.equal(tap.delayMs, 40_000);
+  assert.equal(tap.partial, false);
+  assert.deepEqual(syncHeatTap({ now: 90_000, start: null, done: false }), { ok: false, reason: "waiting" });
+  assert.deepEqual(syncHeatTap({ now: 90_000, start: null, done: true }), { ok: false, reason: "missed" });
+  assert.equal(syncHeatTap({ now: 5_000, start: { at: 10_000, partial: true }, done: false }).delayMs, 0);
 });
 
 test("the TV delay is kept per race and expires", () => {

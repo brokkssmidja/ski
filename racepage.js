@@ -32,20 +32,10 @@ const DELAY_STEPS = [
   ["+5s", 5_000, "Add 5 seconds to the TV delay"],
 ];
 
-/** Minute steps, the 5-second nudge, a typed delay, Live, and Sync to TV. */
-export function tvDelayControls({
-  delayMs = 0,
-  onNudge,
-  onSet,
-  onLive,
-  onSyncClock,
-  hint = false,
-  note = "",
-  noteTone = "",
-  clockText = "",
-} = {}) {
-  const wrap = el("div", "tv-delay-controls");
+function delayEditor({ delayMs, onNudge, onSet, onLive }) {
+  const box = el("div", "delay-editor");
   const current = Math.max(0, Number(delayMs) || 0);
+  box.append(el("p", "sync-kicker", "Delay"));
   const input = el("input", "delay-input");
   input.type = "text";
   input.inputMode = "text";
@@ -76,7 +66,7 @@ export function tvDelayControls({
     event.preventDefault();
     commit();
   });
-  wrap.append(input);
+  box.append(input);
 
   const actionsRow = el("div", "tv-actions");
   for (const [label, delta, aria] of DELAY_STEPS) {
@@ -94,20 +84,33 @@ export function tvDelayControls({
   live.disabled = current <= 0;
   live.addEventListener("click", () => onLive?.());
   actionsRow.append(live);
-  wrap.append(actionsRow);
+  box.append(actionsRow);
+  return box;
+}
 
-  const sync = el("div", "tv-sync");
-  sync.append(el("p", "tv-sync-label", "Sync to TV"));
+function clockMatch({ appClock, gunMs, delayMs, clockText, placeholder, onSyncClock }) {
+  const row = el("div", "clock-match");
+  const app = el("div", "clock-read");
+  app.append(el("p", "sync-kicker", "App"));
+  const read = el("span", "app-clock-read", appClock || "0:00");
+  if (Number.isFinite(gunMs)) {
+    read.dataset.gun = String(gunMs);
+    read.dataset.delay = String(Math.max(0, Number(delayMs) || 0));
+  }
+  app.append(read);
+  const field = el("label", "clock-field");
+  field.append(el("span", "sync-kicker", "TV"));
   const clock = el("input", "tv-clock-input");
   clock.type = "text";
   clock.inputMode = "numeric";
   clock.enterKeyHint = "go";
   clock.autocomplete = "off";
   clock.spellcheck = false;
-  clock.placeholder = "32:15";
-  clock.setAttribute("aria-label", "Sync to TV race clock");
+  clock.placeholder = placeholder || "32:15";
+  clock.setAttribute("aria-label", "Race clock on TV");
   clock.value = clockText || "";
-  const syncButton = el("button", "", "Sync");
+  field.append(clock);
+  const syncButton = el("button", "sync-go", "Sync");
   syncButton.type = "button";
   syncButton.setAttribute("aria-label", "Sync the delay to the TV race clock");
   const submitClock = () => {
@@ -120,13 +123,101 @@ export function tvDelayControls({
     event.preventDefault();
     submitClock();
   });
-  sync.append(clock, syncButton);
-  wrap.append(sync);
+  row.append(app, field, syncButton);
+  return row;
+}
 
-  const line = note || (hint ? "Type 25 or 25:00." : "");
+function heatPicker({ heats, heatId, onPickHeat }) {
+  const group = el("div", "heat-picks");
+  group.setAttribute("role", "group");
+  group.setAttribute("aria-label", "Heat");
+  for (const heat of heats) {
+    const button = el("button", heat.current ? "heat-chip current" : "heat-chip", heat.label);
+    button.type = "button";
+    button.setAttribute("aria-pressed", String(heat.id === heatId));
+    button.addEventListener("click", () => onPickHeat?.(heat.id));
+    group.append(button);
+  }
+  return group;
+}
+
+/**
+ * TV delay.
+ * Mass start: type the race clock on TV.
+ * Heats: pick the heat and tap Started now. A known start also matches that clock.
+ * Everyone else: the delay itself, with Sync on each skier.
+ * Nudges stay behind Adjust except when the delay is the whole control.
+ */
+export function tvDelayControls({
+  delayMs = 0,
+  mode = "skier",
+  appClock = "",
+  gunMs = null,
+  heats = [],
+  heatId = "",
+  onNudge,
+  onSet,
+  onLive,
+  onSyncClock,
+  onPickHeat,
+  onHeatStart,
+  onFineToggle,
+  fineOpen = false,
+  note = "",
+  noteTone = "",
+  clockText = "",
+} = {}) {
+  const wrap = el("div", "tv-delay-controls");
+  const editor = () => delayEditor({ delayMs, onNudge, onSet, onLive });
+  const cueText = mode === "mass"
+    ? "Match the race clock."
+    : (mode === "skier" ? "Tap Sync as they start on TV." : "");
+
+  if (mode === "heats" && heats.length) {
+    wrap.append(el("p", "sync-kicker", "Heat"));
+    wrap.append(heatPicker({ heats, heatId, onPickHeat }));
+    const started = el("button", "started-now", "Started now");
+    started.type = "button";
+    const picked = heats.find((heat) => heat.id === heatId);
+    started.setAttribute("aria-label", picked ? `${picked.label} started on TV now` : "This heat started on TV now");
+    started.addEventListener("click", () => onHeatStart?.());
+    wrap.append(started);
+    if (appClock) {
+      wrap.append(clockMatch({
+        appClock,
+        gunMs,
+        delayMs,
+        clockText,
+        placeholder: "01:12",
+        onSyncClock,
+      }));
+    }
+  } else if (mode === "mass") {
+    wrap.append(clockMatch({
+      appClock,
+      gunMs,
+      delayMs,
+      clockText,
+      placeholder: "32:15",
+      onSyncClock,
+    }));
+  }
+
+  const line = note || cueText;
   if (line) {
-    const hintLine = el("p", noteTone ? `delay-hint ${noteTone}` : "delay-hint", line);
-    wrap.append(hintLine);
+    wrap.append(el("p", noteTone ? `delay-hint ${noteTone}` : "sync-cue", line));
+  }
+
+  if (mode === "skier" || mode === "manual") {
+    wrap.append(editor());
+  } else {
+    const fine = el("details", "delay-fine");
+    if (fineOpen) fine.open = true;
+    const summary = el("summary", "", `Adjust · ${formatTvDelay(delayMs)}`);
+    fine.append(summary);
+    fine.append(editor());
+    fine.addEventListener("toggle", () => onFineToggle?.(fine.open));
+    wrap.append(fine);
   }
   return wrap;
 }
@@ -311,10 +402,19 @@ export function renderRacePage(root, view, actions) {
   if (view.delayOpen) {
     delay.append(tvDelayControls({
       delayMs: view.delayMs || 0,
+      mode: view.syncMode || "skier",
+      appClock: view.appClock || "",
+      gunMs: Number.isFinite(view.appGun) ? view.appGun : null,
+      heats: view.heats || [],
+      heatId: view.heatId || "",
       onNudge: actions.onNudge,
       onSet: actions.onSetDelay,
       onLive: actions.onLive,
       onSyncClock: actions.onSyncClock,
+      onPickHeat: actions.onPickHeat,
+      onHeatStart: actions.onHeatStart,
+      onFineToggle: actions.onFineToggle,
+      fineOpen: !!view.fineOpen,
       note: view.tvNote || "",
       noteTone: view.tvTone || "",
       clockText: view.tvClock || "",
