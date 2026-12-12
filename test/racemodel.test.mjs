@@ -11,8 +11,12 @@ import {
   ordinal,
   parseTimingXml,
   ccLivePayload,
+  heatsFromClocks,
   massOrder,
+  raceHeats,
   sameGun,
+  sprintHeats,
+  tvSyncKind,
   alpineLivePayload,
   ccTimingUrl,
   chooseCcLive,
@@ -396,4 +400,117 @@ test("result rows keep the time, the gap, and the status tag apart", () => {
   assert.equal(rows[4].dnf, true);
   assert.equal(rows[5].tag, "DSQ");
   assert.equal(rows[5].dnf, true);
+});
+
+test("sprint heats come from the FIS grid, and a qualification does not", () => {
+  const row = (bib, status) => [bib, status, null, null, null];
+  const quarters = {};
+  for (let heat = 1; heat <= 5; heat += 1) {
+    const start = heat * 10;
+    for (let lane = 0; lane < 6; lane += 1) {
+      const fresh = heat === 5;
+      quarters[start + lane] = row(heat * 10 + lane, fresh ? "" : "finish");
+    }
+  }
+  const quartersOnly = ccLivePayload(`<lt>${php({
+    runno: [1, 0],
+    runinfo: [1, "", 0, "", ""],
+    startlist: quarters,
+    racers: { 1: [1, 1, "SVAHN", "Linn", "SWE"] },
+    result: {},
+    message: "",
+  })}</lt>`, "cc0019");
+  assert.equal(quartersOnly.heats.length, 5);
+  assert.deepEqual(quartersOnly.heats.map((heat) => heat.label), ["QF 1", "QF 2", "QF 3", "QF 4", "QF 5"]);
+  assert.equal(quartersOnly.heats.find((heat) => heat.current).label, "QF 5");
+  assert.equal(quartersOnly.heats[0].done, true);
+  assert.equal(quartersOnly.heats[4].done, false);
+
+  const semiGrid = {};
+  [1, 4, 8, 5, 21, 3].forEach((bib, index) => { semiGrid[10 + index] = row(bib, ""); });
+  [10, 18, 6, 13, 27, 22].forEach((bib, index) => { semiGrid[20 + index] = row(bib, "start"); });
+  const past = {};
+  for (let heat = 1; heat <= 5; heat += 1) {
+    for (let lane = 0; lane < 6; lane += 1) past[heat * 10 + lane] = [heat * 10 + lane, "q", 160000, "NAME", "A", "finish"];
+  }
+  const running = sprintHeats({
+    runno: { 0: 2, 1: 0 },
+    runinfo: { 0: 2, 1: "", 2: 0, 3: "", 4: "" },
+    startlist: semiGrid,
+    tabrunsprec: { 0: past },
+  });
+  assert.deepEqual(running.map((heat) => heat.label), ["QF 1", "QF 2", "QF 3", "QF 4", "QF 5", "SF 1", "SF 2"]);
+  assert.equal(running.find((heat) => heat.current).label, "SF 2");
+  assert.equal(running.find((heat) => heat.label === "SF 2").live, true);
+
+  const finalGrid = {};
+  [2, 15, 1, 8, 7, 17].forEach((bib, index) => { finalGrid[10 + index] = row(bib, "finish"); });
+  const semisDone = {};
+  [1, 4, 8, 5, 21, 3].forEach((bib, index) => { semisDone[10 + index] = row(bib, "finish"); });
+  [10, 18, 6, 13, 27, 22].forEach((bib, index) => { semisDone[20 + index] = row(bib, "finish"); });
+  const done = sprintHeats({
+    runno: { 0: 3, 1: 0 },
+    startlist: finalGrid,
+    tabrunsprec: {
+      0: past,
+      1: semisDone,
+    },
+  });
+  assert.equal(done.at(-1).label, "Final");
+  assert.equal(done.find((heat) => heat.label === "SF 1").round, 2);
+  assert.equal(done.find((heat) => heat.current).label, "Final");
+
+  const finals = { 0: {}, 1: {} };
+  [1, 2, 3, 4, 5, 6].forEach((bib, index) => { finals[0][10 + index] = row(bib, "finish"); });
+  [7, 8, 9, 10, 11, 12].forEach((bib, index) => { finals[0][20 + index] = row(bib, "finish"); });
+  [1, 4, 7, 10, 2, 8].forEach((bib, index) => { finals[1][10 + index] = row(bib, "finish"); });
+  [3, 5, 6, 9, 11, 12].forEach((bib, index) => { finals[1][20 + index] = row(bib, "finish"); });
+  const both = sprintHeats({ runno: { 0: 3 }, startlist: finals[1], tabrunsprec: { 0: past, 1: finals[0] } });
+  assert.deepEqual(both.filter((heat) => heat.round === 3).map((heat) => heat.label), ["B Final", "Final"]);
+
+  const qual = ccLivePayload(`<lt>${php({
+    runno: [1, null],
+    runinfo: [1, "Q", "", "", ""],
+    startlist: {
+      0: [1, "q", 1, "finish", "10:15:15"],
+      1: [2, "q", 2, "finish", "10:15:30"],
+    },
+    racers: { 1: [1, 1, "SVAHN", "Linn", "SWE"], 2: [2, 2, "JOENSUU", "Jasmi", "FIN"] },
+    result: { 1: [170000], 2: [171000] },
+    message: "race finished",
+  })}</lt>`, "cc0016");
+  assert.deepEqual(qual.heats, []);
+  assert.equal(tvSyncKind({ sport: "xc", discipline: "1.2 km Sprint Free" }, qual), "skier");
+  assert.equal(tvSyncKind({ sport: "xc", discipline: "1.2 km Sprint Free" }, quartersOnly), "heats");
+  assert.equal(tvSyncKind({ sport: "xc", discipline: "20 km Mass Start Free" }, { clocks: {} }), "mass");
+  assert.equal(tvSyncKind({ sport: "alpine", discipline: "Slalom" }, null), "skier");
+  assert.equal(tvSyncKind({ sport: "xc", discipline: "10 km Interval Start Classic" }, { clocks: {} }), "skier");
+});
+
+test("heat mass starts are separate shared clocks, and one gun is not", () => {
+  const heats = heatsFromClocks({
+    clocks: {
+      1: { start: "11:00:00" },
+      2: { start: "11:00:00" },
+      3: { start: "11:15:00" },
+      4: { start: "11:15:00" },
+    },
+    onCourse: [{ bib: 3 }],
+  });
+  assert.deepEqual(heats.map((heat) => heat.label), ["Heat 1", "Heat 2"]);
+  assert.equal(heats[0].startClock, "11:00:00");
+  assert.equal(heats[1].startClock, "11:15:00");
+  assert.equal(heats[1].live, true);
+  assert.equal(heats[1].current, true);
+  assert.deepEqual(heatsFromClocks({
+    clocks: { 1: { start: "12:30:00" }, 2: { start: "12:30:00" }, 9: { start: "12:30:05" } },
+  }), []);
+  const race = { sport: "xc", discipline: "5 km Heat Mass Start Free" };
+  assert.equal(tvSyncKind(race, { clocks: heats[0] && {
+    1: { start: "11:00:00" },
+    2: { start: "11:00:00" },
+    3: { start: "11:15:00" },
+    4: { start: "11:15:00" },
+  } }), "heats");
+  assert.equal(raceHeats({ heats: [{ id: "1-qf-1", label: "QF 1", current: true }] }, race)[0].label, "Heat 1");
 });
