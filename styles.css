@@ -45,29 +45,55 @@ main, .top, footer { width: min(560px, calc(100% - 28px)); margin-inline: auto; 
 .brand .mark { width: 18px; height: 18px; }
 .sub { margin: 4px 0 0; color: var(--muted); font-size: 0.86rem; }
 .install:not([hidden]) {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px;
-  margin: 12px 0 0; padding: 10px 12px;
-  background: var(--paper); border: 1px solid var(--line); border-radius: 16px;
+  display: flex; flex-wrap: nowrap; align-items: center; gap: 4px 6px;
+  margin: 8px 0 0; padding: 3px 4px 3px 12px;
+  background: var(--paper); border: 1px solid var(--line); border-radius: 999px;
   box-shadow: var(--shadow);
 }
-.install p { margin: 0; flex: 1 1 12rem; font-size: 0.9rem; }
+.install p {
+  margin: 0; flex: 1 1 auto; min-width: 0;
+  font-size: 0.84rem; line-height: 1.25;
+}
+#install-go, #install-dismiss {
+  flex: none;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+#install-go[hidden] { display: none; }
 #install-go {
-  font: inherit; font-weight: 800; color: var(--bg); background: var(--ink);
-  border: 0; border-radius: 999px; min-height: 44px; padding: 8px 16px; cursor: pointer;
+  font: inherit; font-size: 0.88rem; font-weight: 800; color: var(--bg); background: var(--ink);
+  border: 0; border-radius: 999px; min-height: 44px; padding: 4px 13px; cursor: pointer;
 }
 #install-dismiss {
-  font: inherit; font-weight: 650; color: var(--muted); background: transparent;
-  border: 0; min-height: 44px; padding: 8px 10px; cursor: pointer;
+  font: inherit; font-size: 0.88rem; font-weight: 650; color: var(--muted); background: transparent;
+  border: 0; min-height: 44px; padding: 4px 10px; cursor: pointer;
 }
-.filters { display: flex; flex-direction: column; gap: 8px; margin: 16px 0; }
-.chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.chips button, #past-toggle {
+.filters {
+  container-type: inline-size;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 4px; margin: 8px 0;
+}
+.chips {
+  display: inline-flex; flex-wrap: nowrap; align-items: center; gap: 0;
+  max-width: 100%; padding: 2px;
+  background: var(--paper); border: 1px solid var(--line); border-radius: 999px;
+}
+.chips button {
+  font: inherit; font-size: 0.92rem; font-weight: 650; line-height: 1;
+  color: inherit; background: transparent; border: 0; border-radius: 999px;
+  min-height: 40px; min-width: 44px; padding: 0 12px; cursor: pointer; white-space: nowrap;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.chips button + button { box-shadow: -1px 0 0 var(--line); }
+.chips button[aria-pressed="true"] {
+  background: var(--ink); color: var(--bg);
+}
+#past-toggle {
   font: inherit; color: inherit; background: transparent;
   border: 1px solid var(--line); border-radius: 999px;
   min-height: 40px; padding: 6px 14px; cursor: pointer;
 }
-.chips button[aria-pressed="true"] {
-  background: var(--ink); color: var(--bg); border-color: var(--ink);
+@container (max-width: 520px) {
+  .chips button { font-size: 0.84rem; padding: 0 6px; }
 }
 button:focus-visible, a:focus-visible, .delay-input:focus-visible, .tv-clock-input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .hero, .group, .past-card {
