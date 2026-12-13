@@ -1248,7 +1248,23 @@
       ],
       "watch": "US: Peacock (live). YouTube after 24h.",
       "results": {
-        "podium": []
+        "podium": [
+          {
+            "place": 1,
+            "name": "PINHEIRO BRAATHEN Lucas",
+            "country": "BRA"
+          },
+          {
+            "place": 2,
+            "name": "MEILLARD Loic",
+            "country": "SUI"
+          },
+          {
+            "place": 3,
+            "name": "RADAMUS River",
+            "country": "USA"
+          }
+        ]
       }
     },
     {
@@ -1266,7 +1282,23 @@
       ],
       "watch": "US: Peacock (live). Outside TV on demand.",
       "results": {
-        "podium": []
+        "podium": [
+          {
+            "place": 1,
+            "name": "HUETTER Cornelia",
+            "country": "AUT"
+          },
+          {
+            "place": 2,
+            "name": "LEDECKA Ester",
+            "country": "CZE"
+          },
+          {
+            "place": 3,
+            "name": "GOGGIA Sofia",
+            "country": "ITA"
+          }
+        ]
       }
     },
     {
