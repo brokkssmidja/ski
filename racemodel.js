@@ -432,25 +432,74 @@ function clockSeconds(value) {
   return Number(match[1]) * 3600 + Number(match[2]) * 60 + Number(match[3]);
 }
 
+/** A split cell. "12670:c" is corrected. Zero is an empty cell, not a time. */
+function splitCells(node) {
+  return list(node).map((value) => {
+    const n = parseFloat(String(value ?? "").split(":")[0]);
+    return Number.isFinite(n) && n > 0 ? n : null;
+  });
+}
+
+function finishPointIndex(racedef) {
+  const index = list(racedef).findIndex((item) => String(item?.[0] || "") === "finish");
+  return index >= 0 ? index : null;
+}
+
+/**
+ * Time at the finish line.
+ * When racedef has a finish point, only that cell counts. A trailing 0 is an
+ * empty cell (it formats as 0.00). The racer's stored running time, field 8,
+ * lags on a heat mass start: it stays on an earlier split, or on 0, after the
+ * finish cell already has the result. It is the finish only when the file has
+ * no finish point, as in an interval start or a sprint qualification.
+ * A row that has not reached the finish point yet is not a finish.
+ */
+function finishLineMs(cells, finishAt, stored) {
+  if (finishAt != null) {
+    if (finishAt >= cells.length) return null;
+    const atLine = cells[finishAt];
+    return atLine != null ? atLine : null;
+  }
+  const last = [...cells].reverse().find((n) => n != null) ?? null;
+  const cached = Number(stored);
+  const running = Number.isFinite(cached) && cached > 0 ? cached : null;
+  if (running != null && (last == null || running >= last)) return running;
+  return last;
+}
+
+/** FIS sets this once the race is over, sometimes before every heat's status flips. */
+function raceDeclaredOver(message) {
+  return /race finished|official results|race completed/i.test(String(message || ""));
+}
+
 /**
  * Standings shaped like the alpine relay, read from a cross-country main.xml.
  * Start-list rows are bib, status, and the local start clock. Racers carry the name.
- * A finish time is milliseconds. People still marked "start" are on course.
+ * A finish time is the finish-line split, in milliseconds. Someone still marked
+ * "start" is on course until that split arrives, or the file says the race is over.
  */
 export function ccLivePayload(xml, codex) {
   const root = timingRoot(xml);
   if (!root) return null;
   const racers = root?.racers || {};
   const times = root?.result || {};
+  const finishAt = finishPointIndex(root?.racedef);
+  const declaredOver = raceDeclaredOver(root?.message);
   const athletes = list(root?.startlist).filter((entry) => entry && typeof entry === "object").map((entry) => {
     const bib = entry[0];
     if (!Number.isFinite(Number(bib))) return null;
     const who = racers[bib] || {};
-    const status = String(entry[1] || who[7] || "").toLowerCase();
-    const splits = splitsOf(times[bib]);
-    const stored = Number(who[8]);
-    const clock = Number.isFinite(stored) && stored > 0 ? stored : (splits.at(-1) ?? null);
-    const timeMs = status !== "start" && CC_TIMED.has(status) && Number.isFinite(clock) ? clock : null;
+    let status = String(entry[1] || who[7] || "").toLowerCase();
+    const cells = splitCells(times[bib]);
+    const splits = cells.filter((n) => n != null);
+    const line = CC_OUT.has(status) ? null : finishLineMs(cells, finishAt, who[8]);
+    let timeMs = null;
+    if (line != null && CC_TIMED.has(status)) {
+      timeMs = line;
+    } else if (line != null && status === "start" && finishAt != null) {
+      timeMs = line;
+      status = "finish";
+    }
     return {
       bib: Number(bib),
       name: `${who[2] || ""} ${who[3] || ""}`.trim(),
@@ -473,21 +522,20 @@ export function ccLivePayload(xml, codex) {
     time: formatRunTime(athlete.timeMs),
     diff: index === 0 ? "" : formatDiff(athlete.timeMs - best),
   }));
-  const on = athletes
+  const on = declaredOver ? [] : athletes
     .filter((athlete) => athlete.status === "start")
     .sort((a, b) => (a.startSec ?? 0) - (b.startSec ?? 0) || a.bib - b.bib);
   const out = athletes.filter((athlete) => CC_OUT.has(athlete.status));
-  const settled = new Set([...finished, ...on, ...out]);
-  const waiting = athletes.filter((athlete) => !settled.has(athlete));
+  const waiting = athletes.filter((athlete) => athlete.status === "" || athlete.status === "nextstart");
   let status = "scheduled";
-  if (!on.length && !waiting.length && (ranked.length || out.length)) status = "finished";
+  if (declaredOver || (!on.length && !waiting.length && (ranked.length || out.length))) status = "finished";
   else if (on.length || ranked.length || out.length) status = "live";
   const counts = {
     starters: athletes.length,
     finished: ranked.length,
     dnf: out.length,
   };
-  if (waiting.length) counts.remaining = waiting.length;
+  if (waiting.length && status !== "finished") counts.remaining = waiting.length;
   const clocks = {};
   for (const athlete of athletes) {
     if (athlete.startSec == null && athlete.timeMs == null) continue;
@@ -730,6 +778,11 @@ export function heatsFromClocks(payload) {
   const biggest = Math.max(...clusters.map(([, bibs]) => bibs.length));
   if (total > 0 && biggest >= total - 1 && biggest / total >= 0.8) return [];
   const skiing = new Set((payload?.onCourse || []).map((person) => String(person?.bib ?? person)));
+  const resulted = new Set(
+    (Array.isArray(payload?.results) ? payload.results : [])
+      .filter((row) => row && row.bib != null && row.bib !== "")
+      .map((row) => String(row.bib)),
+  );
   clusters.sort((a, b) => String(a[0]).localeCompare(String(b[0])));
   const heats = clusters.map(([start, bibs], index) => ({
     id: `heat-${index + 1}`,
@@ -738,11 +791,11 @@ export function heatsFromClocks(payload) {
     index: index + 1,
     bibs,
     live: bibs.some((bib) => skiing.has(String(bib))),
-    done: false,
+    done: bibs.every((bib) => !skiing.has(String(bib)) && resulted.has(String(bib))),
     startClock: start,
   }));
-  const current = heats.find((heat) => heat.live) || heats[0];
-  return heats.map((heat) => ({ ...heat, current: heat.id === current?.id }));
+  const current = heats.find((heat) => heat.live) || heats.find((heat) => !heat.done) || null;
+  return heats.map((heat) => ({ ...heat, current: !!current && heat.id === current.id }));
 }
 
 /** Bracket heats from the file, otherwise groups that share a start clock. */
