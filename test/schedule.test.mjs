@@ -576,15 +576,18 @@ test("live timing uses the FIS codex and the race window", () => {
   assert.equal(statusLine(xc, at("2026-11-27T10:29:00Z")), "Underway");
   assert.equal(statusLine(xc, at("2026-11-27T10:30:00Z")), "Finished");
 
-  assert.equal(liveTiming(ruka, at("2026-11-27T08:29:59Z")), null);
-  assert.deepEqual(liveTiming(ruka, at("2026-11-27T08:30:00Z")), {
+  // A published podium finishes the race at the gun. These checks are the clock with none.
+  const rukaOpen = { ...ruka, results: { podium: [] } };
+  assert.equal(liveTiming(rukaOpen, at("2026-11-27T08:29:59Z")), null);
+  assert.deepEqual(liveTiming(rukaOpen, at("2026-11-27T08:30:00Z")), {
     href: liveHref(ruka),
     pulsing: false,
   });
-  assert.equal(liveTiming(ruka, at("2026-11-27T09:30:00Z")).pulsing, true);
-  assert.equal(statusLine(ruka, at("2026-11-27T10:59:00Z")), "Underway");
-  assert.equal(statusLine(ruka, at("2026-11-27T11:00:00Z")), "Finished");
-  assert.equal(liveTiming(ruka, at("2026-11-27T11:00:00Z")), null);
+  assert.equal(liveTiming(rukaOpen, at("2026-11-27T09:30:00Z")).pulsing, true);
+  assert.equal(statusLine(rukaOpen, at("2026-11-27T10:59:00Z")), "Underway");
+  assert.equal(statusLine(rukaOpen, at("2026-11-27T11:00:00Z")), "Finished");
+  assert.equal(liveTiming(rukaOpen, at("2026-11-27T11:00:00Z")), null);
+  assert.equal(isFinished(ruka, at("2026-11-27T09:30:00Z")), true);
 
   const menSprint = find("Ruka", "men", "1.2 km Sprint Classic");
   const womenSprint = find("Ruka", "women", "1.2 km Sprint Classic");
@@ -619,15 +622,17 @@ test("live timing uses the FIS codex and the race window", () => {
   assert.equal(formatClock(final.starts[0], NY), "12:45 PM EST");
   assert.equal(liveHref(final), "https://live.fis-ski.com/lv-fss8003.htm");
   assert.equal(liveCodex(final), null);
-  assert.equal(liveTiming(final, at("2026-11-27T16:44:00Z")), null);
-  assert.deepEqual(liveTiming(final, at("2026-11-27T16:45:00Z")), {
+  const finalOpen = { ...final, results: { podium: [] } };
+  assert.equal(liveTiming(finalOpen, at("2026-11-27T16:44:00Z")), null);
+  assert.deepEqual(liveTiming(finalOpen, at("2026-11-27T16:45:00Z")), {
     href: "https://live.fis-ski.com/lv-fss8003.htm",
     pulsing: false,
   });
-  assert.equal(liveTiming(final, at("2026-11-27T17:45:00Z")).pulsing, true);
-  assert.equal(statusLine(final, at("2026-11-27T17:45:00Z")), "Underway");
-  assert.equal(statusLine(final, at("2026-11-27T21:45:00Z")), "Finished");
-  assert.equal(liveTiming(final, at("2026-11-27T21:45:00Z")), null);
+  assert.equal(liveTiming(finalOpen, at("2026-11-27T17:45:00Z")).pulsing, true);
+  assert.equal(statusLine(finalOpen, at("2026-11-27T17:45:00Z")), "Underway");
+  assert.equal(statusLine(finalOpen, at("2026-11-27T21:45:00Z")), "Finished");
+  assert.equal(liveTiming(finalOpen, at("2026-11-27T21:45:00Z")), null);
+  assert.equal(isFinished(final, at("2026-11-27T17:45:00Z")), true);
   const qual = find("Innsbruck", "women", "Big Air Qualification");
   assert.equal(qual.codex, 8001);
   assert.deepEqual(qual.starts, [null]);

@@ -80,6 +80,17 @@ test("a 25 minute delay shows the standings from 25 minutes earlier", () => {
   assert.equal(now.payload.currentLeader.name, "SVAHN");
 });
 
+test("tv delay keeps an in-progress snapshot until the finish reaches the delay", () => {
+  const live = { at: 0, payload: { status: "live", onCourse: [{ bib: 2 }] } };
+  const done = { at: 60_000, payload: { status: "finished", onCourse: [] } };
+  const behind = displayState({ snapshots: [live, done], delayMs: 352_000, now: 400_000 });
+  assert.equal(behind.payload.status, "live");
+  assert.equal(behind.payload.onCourse.length, 1);
+  const caughtUp = displayState({ snapshots: [live, done], delayMs: 352_000, now: 420_000 });
+  assert.equal(caughtUp.payload.status, "finished");
+  assert.equal(caughtUp.payload.onCourse.length, 0);
+});
+
 test("status, leader and last finisher use the counts from the relay", () => {
   const payload = {
     status: "live",
@@ -588,4 +599,126 @@ test("heat mass starts are separate shared clocks, and one gun is not", () => {
     4: { start: "11:15:00" },
   } }), "heats");
   assert.equal(raceHeats({ heats: [{ id: "1-qf-1", label: "QF 1", current: true }] }, race)[0].label, "Heat 1");
+  const finished = heatsFromClocks({
+    clocks: {
+      1: { start: "11:00:00" },
+      3: { start: "11:00:00" },
+      2: { start: "11:16:00" },
+      6: { start: "11:16:00" },
+    },
+    onCourse: [],
+    results: [
+      { bib: 1, status: "finish" },
+      { bib: 3, status: "finish" },
+      { bib: 2, status: "finish" },
+      { bib: 6, status: "finish" },
+    ],
+  });
+  assert.equal(finished.every((heat) => heat.done), true);
+  assert.equal(finished.some((heat) => heat.live || heat.current), false);
+});
+
+test("a zero finish cell is not 0.00, and a stale running time is not the finish", () => {
+  const data = ccLivePayload(`<lt>${php({
+    message: "",
+    racedef: {
+      0: ["inter", 1, 4],
+      1: ["finish", 99, 5],
+    },
+    startlist: {
+      0: [1, "finish", 1, "finish", "11:32:00"],
+      1: [2, "finish", 1, "finish", "11:32:00"],
+      2: [4, "start", 1, "start", "11:32:00"],
+    },
+    racers: {
+      1: [10, 1, "KLAEBO", "Johannes Hoesflot", "NOR", "", "", "finish", 0, 1, 1],
+      2: [11, 2, "SCHUMACHER", "Gus", "USA", "", "", "finish", 546000, 1, 1],
+      4: [12, 4, "HEGGEN", "Lars", "NOR", "", "", "start", 140000, 1, 1],
+    },
+    result: {
+      1: [400000, 0],
+      2: [546000, 678000],
+      4: [140000],
+    },
+  })}</lt>`, "cc0015");
+  assert.equal(data.results.some((row) => row.time === "0.00" || row.diff === "0.00"), false);
+  assert.equal(data.results.find((row) => row.bib === 1), undefined);
+  assert.equal(data.results.find((row) => row.bib === 2).time, "11:18.00");
+  assert.deepEqual(data.onCourse.map((row) => row.bib), [4]);
+  assert.equal(data.status, "live");
+});
+
+test("a heat left on start is finished when the line split or the race message says so", () => {
+  const over = ccLivePayload(`<lt>${php({
+    message: "race finished",
+    racedef: {
+      0: ["inter", 1, 4],
+      1: ["finish", 99, 5],
+    },
+    startlist: {
+      0: [1, "finish", 1, "finish", "11:00:00"],
+      1: [2, "start", 1, "start", "11:16:00"],
+      2: [6, "start", 1, "start", "11:16:00"],
+    },
+    racers: {
+      1: [10, 1, "CYR", "Antoine", "CAN", "", "", "finish", 672000, 1, 1],
+      2: [11, 2, "HEGGEN", "Lars", "NOR", "", "", "start", 0, 1, 1],
+      6: [12, 6, "IVERSEN", "Emil", "NOR", "", "", "start", 549000, 1, 1],
+    },
+    result: {
+      1: [540000, 672000],
+      2: [140000, 0],
+      6: [549000, 677000],
+    },
+  })}</lt>`, "cc0015");
+  assert.equal(over.status, "finished");
+  assert.deepEqual(over.onCourse, []);
+  assert.equal(over.results.find((row) => row.bib === 6).time, "11:17.00");
+  assert.equal(over.results.some((row) => row.time === "0.00" || row.diff === "0.00"), false);
+  assert.equal(over.results.find((row) => row.bib === 2 && row.time), undefined);
+  const model = raceModel({ payload: over, at: 0, now: 1000 });
+  assert.equal(model.over, true);
+  assert.equal(model.onCourse.length, 0);
+  assert.equal(model.status.text.startsWith("Finished"), true);
+  assert.equal(model.results.some((row) => row.time === "0.00"), false);
+});
+
+test("Davos men's 5 km heat mass start uses the finish split from the live file", () => {
+  const xml = readFileSync(new URL("./fixtures/cc0015-main.xml", import.meta.url), "utf8");
+  const data = ccLivePayload(xml, "cc0015");
+  const race = { sport: "xc", discipline: "5 km Heat Mass Start Free" };
+  assert.equal(data.status, "finished");
+  assert.equal(data.message, "race finished");
+  assert.equal(data.onCourse.length, 0);
+  assert.equal(data.counts.starters, 109);
+  assert.equal(data.counts.finished, 106);
+  assert.equal(data.counts.dnf, 3);
+  assert.equal(data.results.some((row) => row.time === "0.00" || row.diff === "0.00"), false);
+  assert.equal(data.currentLeader.name, "CYR Antoine");
+  assert.equal(data.currentLeader.nation, "CAN");
+  assert.equal(data.currentLeader.time, "11:12.17");
+  assert.equal(data.results[0].bib, 23);
+  assert.equal(data.results[1].diff, "+0.41");
+  const klaebo = data.results.find((row) => row.bib === 1);
+  assert.equal(klaebo.name, "KLAEBO Johannes Hoesflot");
+  assert.equal(klaebo.time, "11:18.48");
+  assert.ok(klaebo.rank > 1);
+  const gus = data.results.find((row) => row.bib === 4);
+  assert.equal(gus.name, "SCHUMACHER Gus");
+  assert.match(gus.time, /^11:/);
+  const model = raceModel({ payload: data, at: 0, now: 3000 });
+  assert.equal(model.over, true);
+  assert.equal(model.onCourse.length, 0);
+  assert.equal(model.leader.name, "Antoine Cyr");
+  assert.equal(model.top[0].name, "Antoine Cyr");
+  assert.equal(model.top[0].time, "11:12.17");
+  assert.equal(model.top[1].gap, "+0.41");
+  assert.equal(model.results.find((row) => row.bib === 1).name, "Johannes Hoesflot Klaebo");
+  assert.equal(model.results[0].time, "11:12.17");
+  assert.match(model.status.text, /^Finished · 106 of 109 down/);
+  const heats = raceHeats(data, race);
+  assert.equal(heats.length, 4);
+  assert.deepEqual(heats.map((heat) => heat.label), ["Heat 1", "Heat 2", "Heat 3", "Heat 4"]);
+  assert.equal(heats.every((heat) => heat.done && !heat.live), true);
+  assert.equal(tvSyncKind(race, data), "heats");
 });
