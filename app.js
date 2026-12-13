@@ -72,6 +72,7 @@ import {
   zoneHeading,
 } from "./schedule.js";
 import {
+  displayName,
   initials,
   markText,
   photoUrl,
@@ -101,6 +102,14 @@ import {
   timingXmlUrl,
 } from "./racemodel.js";
 import { renderRacePage, syncActionLabel, tvDelayControls } from "./racepage.js";
+import {
+  openStage,
+  programRaces,
+  programRow,
+  programState,
+  renderProgramList,
+  VIEW_KEY,
+} from "./program.js";
 
 const COUNTRY = {
   ALB: "Albania", AND: "Andorra", AUT: "Austria", CAN: "Canada", CHN: "China", FIN: "Finland", FRA: "France",
@@ -130,8 +139,11 @@ const upcomingEl = document.querySelector("#upcoming");
 const pastEl = document.querySelector("#past");
 const pastToggle = document.querySelector("#past-toggle");
 const preview = document.querySelector("#preview");
+const programEl = document.querySelector("#program");
+const viewSwitch = document.querySelector("#view-switch");
 
 let filters = loadFilters();
+let viewMode = stored(VIEW_KEY, ["program", "detail"], "program");
 let showPast = stored("ski-past", ["0", "1"], "0") === "1";
 let races = [];
 let clock = new Date();
@@ -1123,8 +1135,9 @@ async function ensureFinish() {
     if (race.sport === "xc") choices = [];
     if (own.length) choices = [{ id: "race", label: "This race", rows: own }, ...choices];
     if (!podium.length && !choices.length) {
-      slot.replaceChildren();
       finishViews.delete(race.id);
+      if (slot.dataset.keep === "1") return;
+      slot.replaceChildren();
       return;
     }
     finishViews.set(race.id, { podium, choices, people });
@@ -1176,6 +1189,34 @@ function paintBadge(race) {
   node.textContent = badgeText(session?.shown?.payload || session?.payload);
 }
 
+function seededFinish(race) {
+  const slot = finishSlot(race);
+  slot.dataset.keep = "1";
+  const rows = [...(race.results?.podium || [])].sort((a, b) => a.place - b.place);
+  if (!rows.length) {
+    slot.append(el("p", "quiet", "Results not posted."));
+    return slot;
+  }
+  slot.append(el("p", "role", "Podium"));
+  const list = el("ol", "podium");
+  for (const row of rows) {
+    const li = el("li");
+    li.append(el("b", "", String(row.place)));
+    li.append(el("span", "", displayName(row.name)));
+    li.append(el("span", "", `${flag(row.country)} ${row.country}`));
+    list.append(li);
+  }
+  slot.append(list);
+  return slot;
+}
+
+function upcomingDetails(race) {
+  const wrap = el("div", "race-upcoming");
+  wrap.append(watchNode(race));
+  wrap.append(calendarActions(race));
+  return wrap;
+}
+
 function paintRace(race) {
   if (!raceEl || findRace(location.hash, races)?.id !== race.id) return;
   const session = liveSessions.get(race.id);
@@ -1202,14 +1243,22 @@ function paintRace(race) {
     mass,
   });
   const gun = mass ? sync.gunMs : null;
+  const stage = openStage(race, clock, shown?.payload || session?.payload || null);
+  const storedPodium = Array.isArray(race.results?.podium) && race.results.podium.length > 0;
+  const timingTop = !!(model.over && model.top?.length);
+  let extra = null;
+  if (stage === "upcoming") extra = upcomingDetails(race);
+  else if (stage === "finished" && (storedPodium || !timingTop)) extra = seededFinish(race);
   renderRacePage(raceEl, {
     title: race.discipline,
     kicker: `${SPORT[race.sport]} · ${GENDER[race.gender]}`,
     venue: `${flag(race.country)} ${race.venue}`,
     when: raceCalendar(race).label,
     times: timesNode(race, "p"),
-    team: contenderNode(race),
+    team: stage === "finished" ? null : contenderNode(race),
     model,
+    stage,
+    extra,
     updatedAt: latest ?? shown?.at,
     delayMs: session?.delayMs || 0,
     delayOpen: !!session?.delayOpen,
@@ -1223,7 +1272,7 @@ function paintRace(race) {
     tvTone: session?.tvTone || "",
     tvClock: session?.tvClock || "",
     resultsOpen: !!session?.resultsOpen,
-    waiting: !shown && race.sport !== "freeski",
+    waiting: stage === "live" && !shown && race.sport !== "freeski",
     gunMs: gun,
     clockSync: mass && gun != null,
     clockOpen: !!session?.clockOpen,
@@ -1231,6 +1280,7 @@ function paintRace(race) {
   }, {
     onBack: () => { location.hash = ""; },
     liveHref: ccLiveHref(session?.shown?.payload?.timingCodex) || liveTiming(race, clock)?.href || liveHref(race),
+    resultsHref: stage === "finished" ? (fisUrl(race) || "") : "",
     onSync: (at) => syncAt(race.id, at),
     onNudge: (delta) => adjustDelay(race.id, nudgeDelay(session?.delayMs || 0, delta)),
     onSetDelay: (ms) => adjustDelay(race.id, nudgeDelay(0, ms)),
@@ -1272,6 +1322,7 @@ function paintRace(race) {
   } else {
     restoreDelayDraft(raceEl, draft);
   }
+  if (raceEl.querySelector("[data-finish]")) void ensureFinish();
 }
 
 const TV_CLOCK_NOTES = {
@@ -1685,11 +1736,13 @@ function applyRoute() {
       raceEl.replaceChildren();
     }
     routedId = "";
+    void ensureFinish();
     return;
   }
   raceEl.hidden = false;
   openFeed(race);
   paintRace(race);
+  void ensureFinish();
   if (routedId !== race.id) window.scrollTo(0, 0);
   routedId = race.id;
 }
@@ -1836,6 +1889,17 @@ function renderPast(list) {
     pastEl.append(el("p", "empty", "Nothing has been run in this view yet."));
     return;
   }
+  if (viewMode === "program") {
+    const board = el("div", "program");
+    for (const race of list) {
+      board.append(programRow(race, {
+        href: `#${raceSlug(race, races)}`,
+        timeZone: viewerTimeZone(),
+      }));
+    }
+    pastEl.append(board);
+    return;
+  }
   for (const race of list) {
     const featured = contendersByCountry(race).length ? " featured" : "";
     const card = el("article", `past-card${featured}`);
@@ -1888,17 +1952,45 @@ function paintZone() {
   for (const node of document.querySelectorAll(".tz-name")) node.textContent = label;
 }
 
+function paintViewSwitch() {
+  if (!viewSwitch) return;
+  for (const button of viewSwitch.querySelectorAll("button")) {
+    button.setAttribute("aria-pressed", String(button.dataset.view === viewMode));
+  }
+}
+
+function renderProgram() {
+  renderProgramList(programEl, programRaces(races, clock, filters), {
+    timeZone: viewerTimeZone(),
+    hrefFor: (race) => `#${raceSlug(race, races)}`,
+    stateFor: (race) => programState(race, clock),
+  });
+}
+
 function render() {
   paintZone();
   paintChips();
-  const hero = nextRace(races, clock, filters);
-  renderHero(hero, clock);
-  renderLiveStrip(hero, clock);
-  renderUpcoming(upcomingRaces(races, clock, filters));
+  paintViewSwitch();
+  const detail = viewMode === "detail";
+  programEl.hidden = detail;
+  heroEl.hidden = !detail;
+  liveStrip.hidden = !detail;
+  upcomingEl.hidden = !detail;
+  if (detail) {
+    programEl.replaceChildren();
+    const hero = nextRace(races, clock, filters);
+    renderHero(hero, clock);
+    renderLiveStrip(hero, clock);
+    renderUpcoming(upcomingRaces(races, clock, filters));
+  } else {
+    heroEl.replaceChildren();
+    liveStrip.replaceChildren();
+    upcomingEl.replaceChildren();
+    renderProgram();
+  }
   renderPast(pastRaces(races, clock, filters));
   signature = viewSignature();
   ensureLive();
-  void ensureFinish();
   applyRoute();
 }
 
@@ -1949,6 +2041,16 @@ document.querySelector("main").addEventListener("click", (event) => {
   if (!button) return;
   const race = races.find((item) => item.id === button.dataset.ics);
   if (race) downloadIcs(race);
+});
+
+viewSwitch?.addEventListener("click", (event) => {
+  const button = event.target.closest?.("[data-view]");
+  if (!button || !viewSwitch.contains(button)) return;
+  const next = button.dataset.view === "detail" ? "detail" : "program";
+  if (next === viewMode) return;
+  viewMode = next;
+  save(VIEW_KEY, viewMode);
+  render();
 });
 
 pastToggle.addEventListener("click", () => {

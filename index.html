@@ -17,12 +17,18 @@
 </head>
 <body>
   <header class="top">
-    <h1 class="brand">
-      <svg class="mark" viewBox="0 0 64 64" aria-hidden="true">
-        <path fill="currentColor" d="M32 4l3.2 18.2L52 14.8 41.2 29.2 60 32l-18.8 2.8L52 49.2 35.2 41.8 32 60l-3.2-18.2L12 49.2l10.8-14.4L4 32l18.8-2.8L12 14.8l16.8 7.4z"/>
-      </svg>
-      World Cup
-    </h1>
+    <div class="top-bar">
+      <h1 class="brand">
+        <svg class="mark" viewBox="0 0 64 64" aria-hidden="true">
+          <path fill="currentColor" d="M32 4l3.2 18.2L52 14.8 41.2 29.2 60 32l-18.8 2.8L52 49.2 35.2 41.8 32 60l-3.2-18.2L12 49.2l10.8-14.4L4 32l18.8-2.8L12 14.8l16.8 7.4z"/>
+        </svg>
+        World Cup
+      </h1>
+      <div class="view-switch overview" id="view-switch" role="group" aria-label="Layout">
+        <button type="button" data-view="program" aria-pressed="true">Program</button>
+        <button type="button" data-view="detail" aria-pressed="false">Detail</button>
+      </div>
+    </div>
     <p class="sub">Alpine, cross-country, and freeski · 2026/27 · <span class="tz-name">local time</span></p>
   </header>
   <main>
@@ -44,7 +50,8 @@
         <button type="button" data-filter="women" aria-pressed="true">Women</button>
       </div>
     </div>
-    <section id="hero" class="overview" aria-live="polite"><p class="empty">Loading the next race…</p></section>
+    <section id="program" class="overview" aria-label="Race program"><p class="empty">Loading…</p></section>
+    <section id="hero" class="overview" hidden aria-live="polite"></section>
     <div id="live-strip" class="overview"></div>
     <section id="upcoming" class="overview" aria-label="Upcoming races"></section>
     <div class="past-wrap overview">

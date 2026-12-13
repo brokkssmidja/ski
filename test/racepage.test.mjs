@@ -62,7 +62,8 @@ function installDom() {
     }
 
     click() {
-      for (const fn of this._listeners?.click || []) fn();
+      const event = { preventDefault() {} };
+      for (const fn of this._listeners?.click || []) fn(event);
     }
 
     querySelectorAll(selector) {
@@ -219,6 +220,78 @@ test("the home delay cue only names Started, and the race clock keeps Sync", () 
   assert.equal(clock.querySelector(".sync-cue").textContent, "Match the race clock.");
   assert.equal(clock.querySelector("button.sync-go").textContent, "Sync");
   assert.equal(clock.querySelector("button.sync-go").getAttribute("aria-label"), "Sync the delay to the TV race clock");
+});
+
+test("an upcoming race page shows the schedule and calendar, not a timing wait", () => {
+  const root = document.createElement("div");
+  const extra = document.createElement("div");
+  extra.className = "cals";
+  extra.textContent = "Add to Google Calendar";
+  const team = document.createElement("div");
+  team.className = "contenders";
+  team.textContent = "NOR Johaug";
+  let back = 0;
+  renderRacePage(root, {
+    title: "5 km Heat Mass Start Free",
+    kicker: "Cross-country · Women",
+    venue: "Davos",
+    when: "Sunday, December 13",
+    stage: "upcoming",
+    team,
+    extra,
+    waiting: true,
+  }, { onBack() { back += 1; } });
+
+  assert.equal(root.querySelector(".back").textContent, "Races");
+  root.querySelector(".back").click();
+  assert.equal(back, 1);
+  assert.equal(root.querySelector(".contenders").textContent, "NOR Johaug");
+  assert.equal(root.querySelector(".cals").textContent, "Add to Google Calendar");
+  assert.equal(root.querySelector(".delay-bar"), null);
+  assert.doesNotMatch(root.textContent, /Waiting for the first timing update/);
+  assert.doesNotMatch(root.textContent, /On course/);
+});
+
+test("a finished race page shows the podium and skips the TV delay", () => {
+  const root = document.createElement("div");
+  renderRacePage(root, {
+    title: "Giant Slalom",
+    stage: "finished",
+    podium: [
+      { place: 1, name: "Lucas Pinheiro Braathen", nation: "BRA" },
+      { place: 2, name: "Loic Meillard", nation: "SUI" },
+      { place: 3, name: "River Radamus", nation: "USA" },
+    ],
+  }, {
+    onBack() {},
+    resultsHref: "https://www.fis-ski.com/DB/general/results.html?sectorcode=AL&raceid=131706",
+  });
+
+  assert.match(root.textContent, /Podium/);
+  assert.match(root.textContent, /Lucas Pinheiro Braathen/);
+  assert.match(root.textContent, /Loic Meillard/);
+  assert.match(root.textContent, /River Radamus/);
+  assert.equal(root.querySelector(".text-link").textContent, "FIS results");
+  assert.equal(root.querySelector(".delay-bar"), null);
+  assert.equal(root.querySelector(".on-now"), null);
+  assert.doesNotMatch(root.textContent, /Waiting for the first timing update/);
+});
+
+test("a finished race with timing shows the top 10 instead of a timing wait", () => {
+  const root = document.createElement("div");
+  renderRacePage(root, {
+    title: "Slalom",
+    stage: "finished",
+    model: {
+      top: [{ rank: 1, nation: "NOR", name: "Emma Aicher", time: "1:40.00", gap: "" }],
+      over: true,
+    },
+  }, { onBack() {} });
+
+  assert.match(root.textContent, /Top 10/);
+  assert.match(root.textContent, /Emma Aicher/);
+  assert.equal(root.querySelector(".delay-bar"), null);
+  assert.doesNotMatch(root.textContent, /Waiting for the first timing update/);
 });
 
 test("the live panel and the how-to copy no longer say Sync on a skier", () => {
