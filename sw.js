@@ -1,7 +1,7 @@
 /* Offline shell for GitHub Pages at /ski/.
    The script is /ski/sw.js, so the worker scope is /ski/. */
 
-const CACHE = "ski-v19";
+const CACHE = "ski-v20";
 const SHELL = [
   "./",
   "./index.html",
@@ -24,7 +24,13 @@ const SHELL = [
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting()),
+    caches.open(CACHE).then(async (cache) => {
+      await Promise.all(SHELL.map(async (path) => {
+        const response = await fetch(path, { cache: "no-cache" });
+        if (!response.ok) throw new Error(path);
+        await cache.put(path, response);
+      }));
+    }).then(() => self.skipWaiting()),
   );
 });
 
@@ -44,7 +50,7 @@ self.addEventListener("fetch", (event) => {
   if (url.pathname.endsWith("/sw.js")) return;
 
   event.respondWith(
-    fetch(request)
+    fetch(request, { cache: "no-cache" })
       .then((response) => {
         if (response && response.ok && response.type === "basic") {
           const copy = response.clone();

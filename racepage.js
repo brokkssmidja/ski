@@ -232,6 +232,31 @@ export function tvDelayControls({
   return wrap;
 }
 
+function statusBar(view) {
+  if (!view.model?.status?.text && !view.model?.age) return null;
+  const bar = el("section", "status-bar");
+  bar.append(el("p", "status-line", view.model.status?.text || ""));
+  const track = el("div", "progress");
+  track.setAttribute("role", "progressbar");
+  const pct = Math.round((view.model.status?.progress || 0) * 100);
+  track.setAttribute("aria-valuenow", String(pct));
+  track.setAttribute("aria-valuemin", "0");
+  track.setAttribute("aria-valuemax", "100");
+  const fill = el("span");
+  fill.style.width = `${pct}%`;
+  track.append(fill);
+  bar.append(track);
+  const meta = el("p", "status-meta");
+  if (view.model.status?.dnf) meta.append(el("span", "", view.model.status.dnf));
+  if (view.model.age) {
+    const age = el("span", "age", view.model.age);
+    if (view.updatedAt) age.dataset.at = String(view.updatedAt);
+    meta.append(age);
+  }
+  bar.append(meta);
+  return bar;
+}
+
 export function renderRacePage(root, view, actions) {
   root.replaceChildren();
   const page = el("article", "race-page");
@@ -261,6 +286,8 @@ export function renderRacePage(root, view, actions) {
   }
 
   if (view.stage === "finished") {
+    const bar = statusBar(view);
+    if (bar) page.append(bar);
     if (view.model?.top?.length && !view.extra) page.append(topBoard(view.model.top));
     else if (view.extra) page.append(view.extra);
     else if (view.podium?.length) page.append(podiumBoard(view.podium));
@@ -283,29 +310,8 @@ export function renderRacePage(root, view, actions) {
     return;
   }
 
-  if (view.model.status.text || view.model.age) {
-    const bar = el("section", "status-bar");
-    bar.append(el("p", "status-line", view.model.status.text));
-    const track = el("div", "progress");
-    track.setAttribute("role", "progressbar");
-    const pct = Math.round((view.model.status.progress || 0) * 100);
-    track.setAttribute("aria-valuenow", String(pct));
-    track.setAttribute("aria-valuemin", "0");
-    track.setAttribute("aria-valuemax", "100");
-    const fill = el("span");
-    fill.style.width = `${pct}%`;
-    track.append(fill);
-    bar.append(track);
-    const meta = el("p", "status-meta");
-    if (view.model.status.dnf) meta.append(el("span", "", view.model.status.dnf));
-    if (view.model.age) {
-      const age = el("span", "age", view.model.age);
-      if (view.updatedAt) age.dataset.at = String(view.updatedAt);
-      meta.append(age);
-    }
-    bar.append(meta);
-    page.append(bar);
-  }
+  const bar = statusBar(view);
+  if (bar) page.append(bar);
 
   if (view.model.over && view.model.top?.length) page.append(topBoard(view.model.top));
 
