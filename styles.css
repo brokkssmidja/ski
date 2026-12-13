@@ -347,6 +347,10 @@ button:focus-visible, a:focus-visible, .delay-input:focus-visible, .tv-clock-inp
 }
 .tv-actions .live-reset { grid-column: span 2; }
 .tv-actions button:disabled, .sync:disabled { opacity: 0.4; cursor: default; }
+.sync {
+  font-size: 0.8rem; letter-spacing: -0.02em; white-space: nowrap;
+  padding: 7px 10px;
+}
 .tv-hint, .tv-note, .tv-wait {
   margin: 8px 0 0; color: var(--muted); font-size: 0.82rem; font-weight: 650;
 }

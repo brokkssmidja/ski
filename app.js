@@ -100,7 +100,7 @@ import {
   timingProxyUrls,
   timingXmlUrl,
 } from "./racemodel.js";
-import { renderRacePage, tvDelayControls } from "./racepage.js";
+import { renderRacePage, syncActionLabel, tvDelayControls } from "./racepage.js";
 
 const COUNTRY = {
   ALB: "Albania", AND: "Andorra", AUT: "Austria", CAN: "Canada", CHN: "China", FIN: "Finland", FRA: "France",
@@ -445,18 +445,19 @@ function liveBlock(title, body) {
   return wrap;
 }
 
+// Home-panel rows (On course, Next, Started) all sync to that skier's start.
 function syncButton(person, ready, partial, onSync) {
-  const button = el("button", "sync", "Sync");
+  const button = el("button", "sync", syncActionLabel("start"));
   button.type = "button";
   const who = [person?.bib, person?.name].filter((part) => part != null && part !== "").join(" ");
-  button.setAttribute("aria-label", who ? `Sync TV to ${who}` : "Sync TV");
+  button.setAttribute("aria-label", who ? `${who} started on TV` : "Started on TV");
   if (!ready) {
     button.disabled = true;
-    button.title = "Waiting until the live timing shows this start.";
+    button.title = "Waiting for this start.";
   } else if (partial) {
-    button.title = "Already on course when this page opened. The delay may be short.";
+    button.title = "Already on course. Delay may be short.";
   } else {
-    button.title = "Tap when this skier leaves the start on TV.";
+    button.title = "Leaves the start on TV.";
   }
   button.addEventListener("click", () => { if (ready) onSync(person); });
   return button;
@@ -482,6 +483,7 @@ function tvControls(session, race, actions) {
     onHeatStart: actions.onHeatStart,
     onFineToggle: actions.onFineToggle,
     fineOpen: !!session.fineOpen,
+    skierCue: "start",
     note: session.tvNote || "",
     noteTone: session.tvTone || "",
     clockText: session.tvClock || "",

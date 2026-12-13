@@ -239,8 +239,11 @@ test("cross-country timing comes from the hyphenated main.xml, not the relay pat
   const timed = new Map([["2", { startMs: 5_000, finishMs: null }], ["1", { startMs: 1_000, finishMs: 6_000 }]]);
   const synced = raceModel({ payload: data, at: 0, now: 1000, timing: timed });
   assert.equal(synced.onCourse[0].syncAt, 5_000);
+  assert.equal(synced.onCourse[0].syncKind, "start");
   assert.equal(synced.leader.syncAt, 6_000);
+  assert.equal(synced.leader.syncKind, "finish");
   assert.equal(synced.coming[0].syncAt, null);
+  assert.equal(synced.coming[0].syncKind, null);
   const field = {
     runs: [[
       { bib: 1, name: "A One", nation: "NOR", status: "finish", order: 0 },
@@ -271,8 +274,11 @@ test("cross-country timing comes from the hyphenated main.xml, not the relay pat
   });
   assert.deepEqual(passedModel.recent.map((row) => row.bib), [2, 1]);
   assert.equal(passedModel.recent[0].syncAt, 80);
+  assert.equal(passedModel.recent[0].syncKind, "finish");
   assert.deepEqual(passedModel.started.map((row) => row.bib), [4, 3, 2, 1]);
   assert.equal(passedModel.started[0].syncAt, 40);
+  assert.equal(passedModel.started[0].syncKind, "start");
+  assert.equal(passedModel.started.find((row) => row.bib === 3).syncKind, null);
   const massField = {
     runs: [[
       { bib: 1, name: "A One", nation: "NOR", status: "finish", order: 0, timeMs: 100 },
@@ -297,11 +303,15 @@ test("cross-country timing comes from the hyphenated main.xml, not the relay pat
     ]),
   });
   assert.equal(mass.onCourse[0].syncAt, null);
+  assert.equal(mass.onCourse[0].syncKind, null);
   assert.equal(mass.started.find((row) => row.bib === 4).syncAt, null);
   assert.equal(mass.recent[0].bib, 2);
   assert.equal(mass.recent[0].syncAt, 200);
+  assert.equal(mass.recent[0].syncKind, "finish");
   assert.equal(mass.leader.syncAt, 100);
+  assert.equal(mass.leader.syncKind, "finish");
   assert.equal(mass.last.syncAt, 200);
+  assert.equal(mass.last.syncKind, "finish");
   const done = raceModel({
     payload: {
       status: "finished",
@@ -372,6 +382,71 @@ test("cross-country timing comes from the hyphenated main.xml, not the relay pat
   assert.equal(chooseCcLive(heats, qual).phase, "Final");
   assert.equal(chooseCcLive(heats, null), heats);
   assert.equal(statusModel(chooseCcLive(shell, qual)).text.startsWith("Qualification"), true);
+});
+
+test("a sync label follows the timestamp actually used, including a fallback and a DNF", () => {
+  const field = {
+    runs: [[
+      { bib: 1, name: "A One", nation: "NOR", status: "finish", order: 0 },
+      { bib: 2, name: "B Two", nation: "SWE", status: "finish", order: 1 },
+      { bib: 3, name: "C Three", nation: "USA", status: "dnf", order: 2 },
+      { bib: 4, name: "D Four", nation: "ITA", status: "", order: 3 },
+      { bib: 8, name: "H Eight", nation: "FRA", status: "", order: 4 },
+      { bib: 9, name: "I Nine", nation: "GER", status: "", order: 5 },
+    ]],
+  };
+  const payload = {
+    status: "live",
+    run: 1,
+    onCourse: [
+      { bib: 4, name: "D Four", nation: "ITA" },
+      { bib: 8, name: "H Eight", nation: "FRA" },
+    ],
+    currentLeader: { bib: 1, name: "A One", nation: "NOR", time: "1:00.00", rank: 1 },
+    lastFinisher: { bib: 2, name: "B Two", nation: "SWE", time: "1:01.00", rank: 2, diff: "+1.00" },
+    results: [
+      { rank: 1, bib: 1, name: "ONE A", nation: "NOR", time: "1:00.00", status: "finish" },
+      { rank: 2, bib: 2, name: "TWO B", nation: "SWE", time: "1:01.00", diff: "+1.00", status: "finish" },
+      { rank: "", bib: 3, name: "THREE C", nation: "USA", status: "dnf" },
+    ],
+    counts: { finished: 2, starters: 6, remaining: 1, dnf: 1 },
+  };
+  const model = raceModel({
+    payload,
+    field,
+    now: 1000,
+    at: 1000,
+    timing: new Map([
+      ["1", { startMs: 10, finishMs: 100 }],
+      ["2", { startMs: 20, finishMs: null }],
+      ["3", { startMs: 30, finishMs: 300 }],
+      ["4", { startMs: null, finishMs: 400 }],
+      ["8", { startMs: 80, finishMs: null }],
+      ["9", { startMs: 90, finishMs: null }],
+    ]),
+  });
+  const kind = (rows, bib) => rows.find((row) => row.bib === bib).syncKind;
+  assert.equal(kind(model.onCourse, 8), "start");
+  assert.equal(model.onCourse.find((row) => row.bib === 4).syncAt, 400);
+  assert.equal(kind(model.onCourse, 4), "finish");
+  assert.equal(kind(model.recent, 1), "finish");
+  assert.equal(model.recent.find((row) => row.bib === 2).syncAt, 20);
+  assert.equal(kind(model.recent, 2), "start");
+  assert.equal(kind(model.started, 3), "start");
+  assert.equal(model.started.find((row) => row.bib === 3).syncAt, 30);
+  assert.equal(kind(model.results, 1), "finish");
+  assert.equal(kind(model.results, 2), "start");
+  assert.equal(kind(model.results, 3), "start");
+  assert.equal(kind(model.coming, 9), "start");
+  assert.equal(model.leader.syncKind, "finish");
+  assert.equal(model.last.syncKind, "start");
+  const dnfOnlyFinish = raceModel({
+    payload,
+    field,
+    timing: new Map([["3", { startMs: null, finishMs: 300 }]]),
+  });
+  assert.equal(dnfOnlyFinish.results.find((row) => row.bib === 3).syncKind, "finish");
+  assert.equal(dnfOnlyFinish.started.find((row) => row.bib === 3).syncKind, "finish");
 });
 
 test("result rows keep the time, the gap, and the status tag apart", () => {
