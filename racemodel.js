@@ -1116,14 +1116,25 @@ function syncAt(timing, bib, kind) {
   return Number.isFinite(at) ? at : null;
 }
 
+/** Which timestamp a row will actually sync to, after the preferred kind and its fallback. */
+function pickedSync(preferred, start, finish) {
+  if (preferred === "start") {
+    if (start != null) return { syncAt: start, syncKind: "start" };
+    if (finish != null) return { syncAt: finish, syncKind: "finish" };
+  } else {
+    if (finish != null) return { syncAt: finish, syncKind: "finish" };
+    if (start != null) return { syncAt: start, syncKind: "start" };
+  }
+  return { syncAt: null, syncKind: null };
+}
+
 function withSync(row, timing, kind, sharedStartRace = false) {
   if (!row) return row;
   const finish = syncAt(timing, row.bib, "finish");
   const start = syncAt(timing, row.bib, "start");
   const finished = kind === "finish" && !row.skiing && !row.dnf;
-  if (sharedStartRace && !finished) return { ...row, syncAt: null };
-  const syncAtMs = kind === "start" ? (start ?? finish) : (finish ?? start);
-  return { ...row, syncAt: syncAtMs };
+  if (sharedStartRace && !finished) return { ...row, syncAt: null, syncKind: null };
+  return { ...row, ...pickedSync(kind, start, finish) };
 }
 
 export function raceModel({

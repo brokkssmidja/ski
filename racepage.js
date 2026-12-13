@@ -14,11 +14,18 @@ function who(nation, name) {
   return [nationFlag(nation), nation, name].filter(Boolean).join(" ");
 }
 
-function syncControl(name, at, onSync) {
+/** Visible label for the timestamp a per-skier tap actually uses. */
+export function syncActionLabel(kind) {
+  return kind === "finish" ? "Finished" : "Started";
+}
+
+function syncControl(name, at, onSync, kind) {
   if (!Number.isFinite(at) || !onSync) return null;
-  const button = el("button", "sync", "Sync");
+  const label = syncActionLabel(kind);
+  const button = el("button", "sync", label);
   button.type = "button";
-  button.setAttribute("aria-label", `Sync TV to ${name}`);
+  const verb = kind === "finish" ? "finished" : "started";
+  button.setAttribute("aria-label", name ? `${name} ${verb} on TV` : `${label} on TV`);
   button.addEventListener("click", () => onSync(at));
   return button;
 }
@@ -145,7 +152,7 @@ function heatPicker({ heats, heatId, onPickHeat }) {
  * TV delay.
  * Mass start: type the race clock on TV.
  * Heats: pick the heat and tap Started now. A known start also matches that clock.
- * Everyone else: the delay itself, with Sync on each skier.
+ * Everyone else: the delay itself, with Started or Finished on each skier.
  * Nudges stay behind Adjust except when the delay is the whole control.
  */
 export function tvDelayControls({
@@ -166,12 +173,15 @@ export function tvDelayControls({
   note = "",
   noteTone = "",
   clockText = "",
+  skierCue = "both",
 } = {}) {
   const wrap = el("div", "tv-delay-controls");
   const editor = () => delayEditor({ delayMs, onNudge, onSet, onLive });
   const cueText = mode === "mass"
     ? "Match the race clock."
-    : (mode === "skier" ? "Tap Sync as they start on TV." : "");
+    : (mode === "skier"
+      ? (skierCue === "start" ? "Tap Started on TV." : "Tap Started or Finished on TV.")
+      : "");
 
   if (mode === "heats" && heats.length) {
     wrap.append(el("p", "sync-kicker", "Heat"));
@@ -304,7 +314,7 @@ export function renderRacePage(root, view, actions) {
       name.append(el("p", "nm", who(skier.nation, skier.name)));
       if (skier.note) name.append(el("p", "note", skier.note));
       row.append(name);
-      const sync = syncControl(`${skier.bib} ${skier.name}`, skier.syncAt, actions.onSync);
+      const sync = syncControl(`${skier.bib} ${skier.name}`, skier.syncAt, actions.onSync, skier.syncKind);
       if (sync) row.append(sync);
       course.append(row);
     }
@@ -318,7 +328,7 @@ export function renderRacePage(root, view, actions) {
     leader.append(el("p", "role", view.model.leader.note));
     const leadRow = el("div", "lead-row");
     leadRow.append(el("p", "lead-name", who(view.model.leader.nation, view.model.leader.name)));
-    const leadSync = syncControl(view.model.leader.name, view.model.leader.syncAt, actions.onSync);
+    const leadSync = syncControl(view.model.leader.name, view.model.leader.syncAt, actions.onSync, view.model.leader.syncKind);
     if (leadSync) leadRow.append(leadSync);
     leader.append(leadRow);
     if (view.model.leader.time) leader.append(el("p", "lead-time", view.model.leader.time));
@@ -331,7 +341,7 @@ export function renderRacePage(root, view, actions) {
     const line = el("div", "last-line");
     line.append(el("span", "nm", who(view.model.last.nation, view.model.last.name)));
     if (view.model.last.time) line.append(el("span", "time", view.model.last.time));
-    const lastSync = syncControl(view.model.last.name, view.model.last.syncAt, actions.onSync);
+    const lastSync = syncControl(view.model.last.name, view.model.last.syncAt, actions.onSync, view.model.last.syncKind);
     if (lastSync) line.append(lastSync);
     last.append(line);
     if (view.model.last.delta) last.append(el("p", `delta ${view.model.last.tone}`, view.model.last.delta));
@@ -354,7 +364,7 @@ export function renderRacePage(root, view, actions) {
       name.append(el("span", "", who(skier.nation, skier.name)));
       if (skier.run1) name.append(el("span", "run1", skier.run1));
       li.append(name);
-      const sync = syncControl(`${skier.bib} ${skier.name}`, skier.syncAt, actions.onSync);
+      const sync = syncControl(`${skier.bib} ${skier.name}`, skier.syncAt, actions.onSync, skier.syncKind);
       if (sync) li.append(sync);
       list.append(li);
     }
@@ -385,7 +395,7 @@ export function renderRacePage(root, view, actions) {
       if (row.gap) score.append(el("span", "gap", row.gap));
       if (row.tag) score.append(el("span", "result-tag", row.tag));
       if (score.childNodes.length) li.append(score);
-      const sync = syncControl(`${row.bib} ${row.name}`, row.syncAt, actions.onSync);
+      const sync = syncControl(`${row.bib} ${row.name}`, row.syncAt, actions.onSync, row.syncKind);
       if (sync) li.append(sync);
       list.append(li);
     }
@@ -508,7 +518,7 @@ function passedSection(title, rows, actions) {
     name.append(el("span", "", who(skier.nation, skier.name)));
     if (skier.dnf) name.append(el("span", "run1", "DNF"));
     li.append(name);
-    const sync = syncControl(`${skier.bib} ${skier.name}`, skier.syncAt, actions.onSync);
+    const sync = syncControl(`${skier.bib} ${skier.name}`, skier.syncAt, actions.onSync, skier.syncKind);
     if (sync) li.append(sync);
     list.append(li);
   }

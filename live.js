@@ -755,7 +755,7 @@ export function holdMessage(waitMs) {
 
 /**
  * Skiers who have already left the start in the snapshot on screen.
- * Excludes anyone still listed on course or in the next starters, who have their own Sync button.
+ * Excludes anyone still listed on course or in the next starters, who have their own Started button.
  */
 export function recentStarters(log, { run, asOf, limit = 4, exclude = [] } = {}) {
   const skip = new Set(exclude.filter(Boolean));
@@ -772,7 +772,7 @@ export function recentStarters(log, { run, asOf, limit = 4, exclude = [] } = {})
     .slice(0, limit);
 }
 
-/** A Sync tap is safe once the snapshot on screen has reached that start. */
+/** A Started tap is safe once the snapshot on screen has reached that start. */
 export function syncReady(log, run, person, viewAt) {
   const starter = startFor(log, run, person);
   if (!starter || starter.at == null || !Number.isFinite(viewAt) || starter.at > viewAt) return null;
