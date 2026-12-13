@@ -254,6 +254,22 @@ export function renderRacePage(root, view, actions) {
   if (view.team) head.append(view.team);
   page.append(head);
 
+  if (view.stage === "upcoming") {
+    if (view.extra) page.append(view.extra);
+    root.append(page);
+    return;
+  }
+
+  if (view.stage === "finished") {
+    if (view.model?.top?.length && !view.extra) page.append(topBoard(view.model.top));
+    else if (view.extra) page.append(view.extra);
+    else if (view.podium?.length) page.append(podiumBoard(view.podium));
+    else page.append(el("p", "quiet", "Results not posted."));
+    if (actions.resultsHref) page.append(textLink(actions.resultsHref, "FIS results"));
+    root.append(page);
+    return;
+  }
+
   if (view.waiting) {
     page.append(el("p", "quiet", "Waiting for the first timing update."));
     root.append(page);
@@ -434,6 +450,22 @@ export function renderRacePage(root, view, actions) {
 
   if (actions.liveHref) page.append(textLink(actions.liveHref, "FIS timing"));
   root.append(page);
+}
+
+function podiumBoard(rows) {
+  const section = el("section", "top-ten");
+  section.append(el("p", "role", "Podium"));
+  const list = el("ol", "top-list");
+  for (const row of rows) {
+    const place = Number(row.place);
+    const li = el("li", place <= 3 ? `podium p${place}` : "");
+    li.append(el("b", "rank", String(row.place)));
+    li.append(el("span", "nm", who(row.nation, row.name)));
+    if (row.mark) li.append(el("span", "mark", row.mark));
+    list.append(li);
+  }
+  section.append(list);
+  return section;
 }
 
 function topBoard(rows) {

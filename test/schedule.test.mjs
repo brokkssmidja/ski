@@ -722,6 +722,7 @@ test("pages paths stay under /ski/", () => {
   assert.match(worker, /addEventListener\("fetch"/);
   assert.match(worker, /contenders\.js/);
   assert.match(worker, /install\.js/);
+  assert.match(worker, /program\.js/);
   assert.match(html, /id="install-hint"/);
   assert.match(html, /data-filter="freeski"/);
   assert.match(pages, /actions\/deploy-pages@v4/);
