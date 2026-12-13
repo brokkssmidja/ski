@@ -87,8 +87,10 @@ export function ccTimingUrl(codex) {
  * corsproxy.net, which is not on Cloudflare, then allorigins.
  * Each attempt should be given its own short timeout.
  */
-export function timingProxyUrls(direct) {
-  const encoded = encodeURIComponent(direct);
+export function timingProxyUrls(direct, now = Date.now()) {
+  const bust = Math.floor(Number(now) / 60_000);
+  const fresh = `${direct}${String(direct).includes("?") ? "&" : "?"}_=${bust}`;
+  const encoded = encodeURIComponent(fresh);
   return [
     direct,
     `https://corsproxy.net/?u=${encoded}`,
@@ -876,6 +878,17 @@ function ccHasTiming(payload) {
 }
 
 /**
+ * The relay wins when it answers, except when the timing file already says
+ * the race is finished and the relay does not. The relay reads ccNNNN/main.xml
+ * without the hyphen, and that path fails, so a stale relay payload must not
+ * keep a finished heat on course.
+ */
+export function chooseTimingPayload(relayOk, relay, file) {
+  if (file?.status === "finished" && relay?.status !== "finished") return file || null;
+  return relayOk ? relay : (file || null);
+}
+
+/**
  * A sprint is one race in the list, but FIS times qualification and the heats
  * on different codexes. Show the heats once anyone is on course or has a time.
  * Until then, show qualification.
@@ -1126,26 +1139,58 @@ export function badgeText(payload) {
 }
 
 /**
- * What to paint. A reload must not go blank while the TV delay buffer refills:
- * keep the cached screen until a snapshot is old enough to show.
+ * A saved frame can stand in for the broadcast only when it falls inside
+ * this delay. An older frame is a previous visit, not the TV picture.
+ */
+function cacheCoversDelay(cached, target, delay) {
+  if (!cached?.payload || delay <= 0) return false;
+  const at = Number(cached.at);
+  if (!Number.isFinite(at) || at > target) return false;
+  return target - at <= delay;
+}
+
+/**
+ * What to paint.
+ * The snapshot at or before the broadcast moment is the delayed view.
+ * A reload keeps a saved frame from inside that window, so the page is not
+ * blank and does not jump ahead of the TV.
+ * A finished race does not keep an older in-progress frame once that frame
+ * is outside the delay. The Davos men's heat had been over for longer than
+ * the 5:52 delay; a reload had no snapshot that old, and the saved heat
+ * stayed under On course with a fresh "last update".
  */
 export function displayState({ snapshots = [], delayMs = 0, now = 0, cached = null } = {}) {
   const delay = Math.max(0, Number(delayMs) || 0);
   const target = now - delay;
   let chosen = null;
   for (const snap of snapshots) {
-    if (snap && snap.at <= target) chosen = snap;
+    if (snap && Number.isFinite(Number(snap.at)) && Number(snap.at) <= target) chosen = snap;
   }
   if (chosen) return { ...chosen, fromCache: false };
+  if (cacheCoversDelay(cached, target, delay)) return { ...cached, fromCache: true };
+  const latest = [...snapshots].reverse().find((snap) => snap?.payload) || null;
+  if (latest?.payload?.status === "finished") return { ...latest, fromCache: false };
   if (cached?.payload) return { ...cached, fromCache: true };
   if (snapshots.length) return { ...snapshots[0], fromCache: false };
   return null;
 }
 
+/** Age of the frame on screen. A saved frame is not as fresh as the latest poll. */
+export function shownAgeAt({ shown = null, latest = null } = {}) {
+  if (shown?.fromCache && Number.isFinite(Number(shown.at))) return Number(shown.at);
+  if (Number.isFinite(Number(latest))) return Number(latest);
+  const at = Number(shown?.at);
+  return Number.isFinite(at) ? at : null;
+}
+
 export function ageLabel(at, now) {
   if (!Number.isFinite(at) || !Number.isFinite(now)) return "";
   const seconds = Math.max(0, Math.floor((now - at) / 1000));
-  return `last update ${seconds} s ago`;
+  if (seconds < 60) return `last update ${seconds} s ago`;
+  const minutes = Math.floor(seconds / 60);
+  if (minutes < 60) return `last update ${minutes} min ago`;
+  const hours = Math.floor(minutes / 60);
+  return `last update ${hours} h ago`;
 }
 
 function relayComing(payload) {

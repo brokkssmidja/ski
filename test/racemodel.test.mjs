@@ -4,7 +4,9 @@ import { readFileSync } from "node:fs";
 import {
   ageLabel,
   badgeText,
+  chooseTimingPayload,
   displayState,
+  shownAgeAt,
   finisherModel,
   findRace,
   leaderModel,
@@ -89,6 +91,79 @@ test("tv delay keeps an in-progress snapshot until the finish reaches the delay"
   const caughtUp = displayState({ snapshots: [live, done], delayMs: 352_000, now: 420_000 });
   assert.equal(caughtUp.payload.status, "finished");
   assert.equal(caughtUp.payload.onCourse.length, 0);
+});
+
+test("a reload during the delay keeps the saved frame and does not reveal a live race", () => {
+  const now = 1_000_000;
+  const delayMs = 50_000;
+  const cached = { at: now - delayMs - 120_000, payload: { status: "live", message: "saved" } };
+  const fresh = [{ at: now, payload: { status: "live", message: "just fetched" } }];
+  const shown = displayState({ snapshots: fresh, delayMs, now, cached });
+  assert.equal(shown.payload.message, "saved");
+  assert.equal(shown.fromCache, true);
+  assert.equal(shownAgeAt({ shown, latest: fresh[0].at }), cached.at);
+});
+
+test("Davos men's heat is finished at delay 0 and at a 5:52 delay after a reload", () => {
+  const xml = readFileSync(new URL("./fixtures/cc0015-main.xml", import.meta.url), "utf8");
+  const data = ccLivePayload(xml, "cc0015");
+  const now = 8_000_000;
+  const delayMs = (5 * 60 + 52) * 1000;
+  const cached = {
+    at: now - 2 * 60 * 60 * 1000,
+    payload: {
+      status: "live",
+      counts: { starters: 109, finished: 79, dnf: 3 },
+      onCourse: [2, 6, 10, 14, 18].map((bib) => ({ bib, name: "HEAT TWO" })),
+    },
+  };
+  const fresh = [{ at: now - 25_000, payload: data }];
+  const delayed = displayState({ snapshots: fresh, delayMs, now, cached });
+  assert.equal(delayed.fromCache, false);
+  assert.equal(delayed.payload.status, "finished");
+  assert.equal(delayed.payload.onCourse.length, 0);
+  assert.equal(delayed.payload.counts.finished, 106);
+  assert.equal(delayed.payload.currentLeader.name, "CYR Antoine");
+  assert.equal(delayed.payload.currentLeader.time, "11:12.17");
+  const zero = displayState({ snapshots: fresh, delayMs: 0, now, cached });
+  assert.equal(zero.payload.status, "finished");
+  assert.equal(zero.payload.onCourse.length, 0);
+  const model = raceModel({ payload: delayed.payload, at: delayed.at, freshAt: fresh[0].at, now });
+  assert.equal(model.over, true);
+  assert.equal(model.onCourse.length, 0);
+  assert.match(model.status.text, /^Finished · 106 of 109 down/);
+  assert.equal(model.top[0].time, "11:12.17");
+  const watching = displayState({
+    snapshots: fresh,
+    delayMs,
+    now,
+    cached: { at: now - delayMs - 2_000, payload: cached.payload },
+  });
+  assert.equal(watching.fromCache, true);
+  assert.equal(watching.payload.status, "live");
+  assert.equal(watching.payload.onCourse.map((row) => row.bib).join(","), "2,6,10,14,18");
+});
+
+test("a finished timing file beats a relay that still has the heat on course", () => {
+  const relay = { status: "live", onCourse: [{ bib: 2 }], counts: { finished: 79, starters: 109, dnf: 3 } };
+  const file = { status: "finished", onCourse: [], currentLeader: { time: "11:12.17" } };
+  assert.equal(chooseTimingPayload(true, relay, file), file);
+  assert.equal(chooseTimingPayload(true, { status: "finished", currentLeader: { name: "relay" } }, file).currentLeader.name, "relay");
+  assert.equal(chooseTimingPayload(false, relay, file), file);
+  assert.equal(chooseTimingPayload(true, { status: "live", message: "relay" }, { status: "live", message: "file" }).message, "relay");
+  assert.equal(chooseTimingPayload(false, null, null), null);
+});
+
+test("timing proxies bust a cached copy of main.xml once a minute", () => {
+  const direct = "https://live.fis-ski.com/cc-0015/main.xml";
+  const first = timingProxyUrls(direct, 60_000);
+  const next = timingProxyUrls(direct, 120_000);
+  assert.equal(first[0], direct);
+  assert.notEqual(first[1], next[1]);
+  assert.match(decodeURIComponent(first[1]), /cc-0015\/main\.xml\?_=1$/);
+  assert.match(decodeURIComponent(first[2]), /cc-0015\/main\.xml\?_=1$/);
+  assert.equal(shownAgeAt({ shown: { at: 5, fromCache: false }, latest: 9 }), 9);
+  assert.equal(ageLabel(0, 120_000), "last update 2 min ago");
 });
 
 test("status, leader and last finisher use the counts from the relay", () => {

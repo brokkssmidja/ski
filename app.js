@@ -92,6 +92,8 @@ import {
   ccLivePayload,
   ccTimingUrl,
   chooseCcLive,
+  chooseTimingPayload,
+  shownAgeAt,
   parseTimingXml,
   raceHeats,
   raceModel,
@@ -1223,6 +1225,7 @@ function paintRace(race) {
   const draft = captureDelayDraft(raceEl);
   const shown = session?.shown;
   const latest = session?.buffer?.length ? session.buffer[session.buffer.length - 1].at : null;
+  const ageAt = shownAgeAt({ shown, latest });
   const timing = skierTiming({
     payload: session?.payload || shown?.payload || null,
     field: session?.field || shown?.field || null,
@@ -1235,7 +1238,7 @@ function paintRace(race) {
     payload: shown?.payload || null,
     field: shown?.field || null,
     at: shown?.at,
-    freshAt: latest,
+    freshAt: ageAt,
     now: Date.now(),
     judged: race.sport === "freeski",
     timing,
@@ -1259,7 +1262,7 @@ function paintRace(race) {
     model,
     stage,
     extra,
-    updatedAt: latest ?? shown?.at,
+    updatedAt: ageAt,
     delayMs: session?.delayMs || 0,
     delayOpen: !!session?.delayOpen,
     fineOpen: !!session?.fineOpen,
@@ -1606,13 +1609,9 @@ async function pollRace(race) {
     const qualPayload = qualXml ? ccLivePayload(qualXml, session.codex) : null;
     if (qualPayload) qualPayload.timingCodex = qualCode;
     const ccParsed = ccXml ? ccLivePayload(ccXml, session.codex) : null;
-    let fromFile = null;
-    if (!relayOk && (ccUrl || qualUrl)) {
-      fromFile = chooseCcLive(ccParsed, qualPayload);
-    } else if (!relayOk && xmlText) {
-      fromFile = alpineLivePayload(xmlText, session.codex);
-    }
-    const data = relayOk ? relay.data : fromFile;
+    const ccFile = (ccUrl || qualUrl) ? chooseCcLive(ccParsed, qualPayload) : null;
+    const alpineFile = !ccFile && xmlText ? alpineLivePayload(xmlText, session.codex) : null;
+    const data = chooseTimingPayload(relayOk, relay.data, ccFile || alpineFile);
     const heatRows = ccParsed?.heats?.length ? ccParsed.heats : (data?.heats || []);
     if (data && ccParsed?.heats?.length && data.phase !== "Qualification") data.heats = ccParsed.heats;
     session.heatLog = observeHeatStarts(session.heatLog || emptyHeatLog(), heatRows, at);
@@ -2148,5 +2147,5 @@ setInterval(() => {
 }, 1000);
 
 if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(() => {});
+  navigator.serviceWorker.register("./sw.js", { scope: "./", updateViaCache: "none" }).catch(() => {});
 }

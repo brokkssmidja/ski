@@ -277,6 +277,34 @@ test("a finished race page shows the podium and skips the TV delay", () => {
   assert.doesNotMatch(root.textContent, /Waiting for the first timing update/);
 });
 
+test("a finished heat shows the result line and the top 10, with nobody on course", () => {
+  const root = document.createElement("div");
+  renderRacePage(root, {
+    title: "5 km Heat Mass Start Free",
+    stage: "finished",
+    model: {
+      over: true,
+      onCourse: [{ bib: 2, name: "Lars Heggen", nation: "NOR" }],
+      status: { text: "Finished · 106 of 109 down", progress: 1, dnf: "3 DNF" },
+      age: "last update 25 s ago",
+      top: [
+        { rank: 1, nation: "CAN", name: "Antoine Cyr", time: "11:12.17", gap: "" },
+        { rank: 2, nation: "NOR", name: "Andreas Fjorden Ree", time: "11:12.59", gap: "+0.41" },
+      ],
+    },
+    delayMs: 352000,
+  }, { onBack() {} });
+
+  assert.match(root.textContent, /Finished · 106 of 109 down/);
+  assert.match(root.textContent, /Antoine Cyr/);
+  assert.match(root.textContent, /11:12\.17/);
+  assert.match(root.textContent, /\+0\.41/);
+  assert.equal(root.querySelector(".on-now"), null);
+  assert.equal(root.querySelector(".delay-bar"), null);
+  assert.doesNotMatch(root.textContent, /On course/);
+  assert.doesNotMatch(root.textContent, /Started/);
+});
+
 test("a finished race with timing shows the top 10 instead of a timing wait", () => {
   const root = document.createElement("div");
   renderRacePage(root, {
