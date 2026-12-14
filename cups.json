@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-13T16:24:09Z",
+  "updated": "2026-12-14T06:38:06Z",
   "people": {
     "LARACOLTURI": {
       "id": 269077,
@@ -245,29 +245,13 @@
       "id": 194678,
       "country": "ARG"
     },
-    "CORNELIAHUETTER": {
-      "id": 137633,
-      "country": "AUT"
-    },
-    "ESTERLEDECKA": {
-      "id": 163809,
-      "country": "CZE"
-    },
-    "LAURAPIROVANO": {
-      "id": 188224,
-      "country": "ITA"
-    },
-    "ALLISONMOLLIN": {
-      "id": 252069,
-      "country": "USA"
-    },
     "ARIANERAEDLER": {
       "id": 166025,
       "country": "AUT"
     },
-    "ISABELLAWRIGHT": {
-      "id": 187638,
-      "country": "USA"
+    "KAJSAVICKHOFFLIE": {
+      "id": 195696,
+      "country": "NOR"
     },
     "JACQUELINEWILES": {
       "id": 139509,
@@ -277,6 +261,14 @@
       "id": 156381,
       "country": "SUI"
     },
+    "LAURAPIROVANO": {
+      "id": 188224,
+      "country": "ITA"
+    },
+    "ROBERTAMELESI": {
+      "id": 176167,
+      "country": "ITA"
+    },
     "RICARDAHAASER": {
       "id": 149506,
       "country": "AUT"
@@ -285,21 +277,25 @@
       "id": 176987,
       "country": "ITA"
     },
+    "KEELYCASHMAN": {
+      "id": 202929,
+      "country": "USA"
+    },
+    "NADINEFEST": {
+      "id": 196723,
+      "country": "AUT"
+    },
+    "TERESARUNGGALDIER": {
+      "id": 205171,
+      "country": "ITA"
+    },
     "NINAORTLIEB": {
       "id": 176109,
       "country": "AUT"
     },
-    "LAURENMACUGA": {
-      "id": 228398,
-      "country": "USA"
-    },
-    "KAJSAVICKHOFFLIE": {
-      "id": 195696,
-      "country": "NOR"
-    },
-    "ROMANEMIRADOLI": {
-      "id": 154598,
-      "country": "FRA"
+    "ESTERLEDECKA": {
+      "id": 163809,
+      "country": "CZE"
     },
     "BREEZYJOHNSON": {
       "id": 173200,
@@ -309,21 +305,53 @@
       "id": 213819,
       "country": "NOR"
     },
-    "ELENACURTONI": {
-      "id": 129653,
+    "LAURENMACUGA": {
+      "id": 228398,
+      "country": "USA"
+    },
+    "ANNASCHILCHER": {
+      "id": 212468,
+      "country": "AUT"
+    },
+    "JASMINASUTER": {
+      "id": 168039,
+      "country": "SUI"
+    },
+    "SARAALLEMAND": {
+      "id": 213508,
       "country": "ITA"
+    },
+    "LAURAGAUCHE": {
+      "id": 163669,
+      "country": "FRA"
     },
     "PRISKAMINGNUFER": {
       "id": 138602,
       "country": "SUI"
     },
+    "CORNELIAHUETTER": {
+      "id": 137633,
+      "country": "AUT"
+    },
+    "ALLISONMOLLIN": {
+      "id": 252069,
+      "country": "USA"
+    },
+    "ISABELLAWRIGHT": {
+      "id": 187638,
+      "country": "USA"
+    },
+    "ROMANEMIRADOLI": {
+      "id": 154598,
+      "country": "FRA"
+    },
+    "ELENACURTONI": {
+      "id": 129653,
+      "country": "ITA"
+    },
     "JASMINEFLURY": {
       "id": 147749,
       "country": "SUI"
-    },
-    "TERESARUNGGALDIER": {
-      "id": 205171,
-      "country": "ITA"
     },
     "NADIADELAGO": {
       "id": 188278,
@@ -331,18 +359,6 @@
     },
     "CARMENSPIELBERGER": {
       "id": 231639,
-      "country": "AUT"
-    },
-    "JASMINASUTER": {
-      "id": 168039,
-      "country": "SUI"
-    },
-    "NADINEFEST": {
-      "id": 196723,
-      "country": "AUT"
-    },
-    "ANNASCHILCHER": {
-      "id": 212468,
       "country": "AUT"
     },
     "DELIADURRER": {
@@ -1663,6 +1679,46 @@
         }
       ]
     },
+    "AL-W-SG": {
+      "label": "Super-G",
+      "rows": [
+        {
+          "place": 1,
+          "name": "GOGGIA Sofia",
+          "country": "ITA",
+          "points": 100,
+          "id": 140744
+        },
+        {
+          "place": 2,
+          "name": "BASSINO Marta",
+          "country": "ITA",
+          "points": 80,
+          "id": 173830
+        },
+        {
+          "place": 3,
+          "name": "RAEDLER Ariane",
+          "country": "AUT",
+          "points": 60,
+          "id": 166025
+        },
+        {
+          "place": 4,
+          "name": "HURT A J",
+          "country": "USA",
+          "points": 50,
+          "id": 210951
+        },
+        {
+          "place": 5,
+          "name": "LIE Kajsa Vickhoff",
+          "country": "NOR",
+          "points": 45,
+          "id": 195696
+        }
+      ]
+    },
     "AL-W-DH": {
       "label": "Downhill",
       "rows": [
@@ -1736,10 +1792,10 @@
         },
         {
           "place": 5,
-          "name": "MOLTZAN Paula",
-          "country": "USA",
-          "points": 204,
-          "id": 155859
+          "name": "GOGGIA Sofia",
+          "country": "ITA",
+          "points": 219,
+          "id": 140744
         }
       ]
     },
