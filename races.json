@@ -1350,7 +1350,23 @@
       ],
       "watch": "",
       "results": {
-        "podium": []
+        "podium": [
+          {
+            "place": 1,
+            "name": "WOLF Lara",
+            "country": "AUT"
+          },
+          {
+            "place": 2,
+            "name": "STEEN Lainey Belle",
+            "country": "USA"
+          },
+          {
+            "place": 3,
+            "name": "HAMILL Marin",
+            "country": "USA"
+          }
+        ]
       }
     },
     {
@@ -1421,7 +1437,23 @@
       ],
       "watch": "",
       "results": {
-        "podium": []
+        "podium": [
+          {
+            "place": 1,
+            "name": "FOREHAND Mac",
+            "country": "USA"
+          },
+          {
+            "place": 2,
+            "name": "SCHJERVE Sebastian",
+            "country": "NOR"
+          },
+          {
+            "place": 3,
+            "name": "HENDERSON Alexander",
+            "country": "CAN"
+          }
+        ]
       }
     },
     {
@@ -1493,7 +1525,23 @@
       ],
       "watch": "US: Peacock (live). Outside TV on demand.",
       "results": {
-        "podium": []
+        "podium": [
+          {
+            "place": 1,
+            "name": "GOGGIA Sofia",
+            "country": "ITA"
+          },
+          {
+            "place": 2,
+            "name": "BASSINO Marta",
+            "country": "ITA"
+          },
+          {
+            "place": 3,
+            "name": "RAEDLER Ariane",
+            "country": "AUT"
+          }
+        ]
       }
     },
     {
