@@ -1559,7 +1559,23 @@
       ],
       "watch": "US: YouTube & Ski & Snowboard World Cup (live).",
       "results": {
-        "podium": []
+        "podium": [
+          {
+            "place": 1,
+            "name": "CARL Victoria",
+            "country": "GER"
+          },
+          {
+            "place": 2,
+            "name": "SVAHN Linn",
+            "country": "SWE"
+          },
+          {
+            "place": 3,
+            "name": "KERN Julia",
+            "country": "USA"
+          }
+        ]
       }
     },
     {
@@ -1577,7 +1593,23 @@
       ],
       "watch": "US: YouTube & Ski & Snowboard World Cup (live).",
       "results": {
-        "podium": []
+        "podium": [
+          {
+            "place": 1,
+            "name": "CYR Antoine",
+            "country": "CAN"
+          },
+          {
+            "place": 2,
+            "name": "REE Andreas Fjorden",
+            "country": "NOR"
+          },
+          {
+            "place": 3,
+            "name": "GRAZ Davide",
+            "country": "ITA"
+          }
+        ]
       }
     },
     {
