@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-17T07:16:18Z",
+  "updated": "2026-12-17T14:27:37Z",
   "people": {
     "LARACOLTURI": {
       "id": 269077,
@@ -749,33 +749,57 @@
       "id": 189309,
       "country": "CAN"
     },
-    "MIHAHROBAT": {
-      "id": 163381,
-      "country": "SLO"
-    },
-    "LARSROESTI": {
-      "id": 195440,
-      "country": "SUI"
-    },
-    "BRODIESEGER": {
-      "id": 164059,
-      "country": "CAN"
-    },
     "FLORIANSCHIEDER": {
       "id": 165366,
       "country": "ITA"
     },
-    "LUISVOGT": {
-      "id": 229136,
-      "country": "GER"
+    "MIHAHROBAT": {
+      "id": 163381,
+      "country": "SLO"
     },
     "SANDROMANSER": {
       "id": 261730,
       "country": "SUI"
     },
+    "MAXENCEMUZATON": {
+      "id": 120313,
+      "country": "FRA"
+    },
+    "LARSROESTI": {
+      "id": 195440,
+      "country": "SUI"
+    },
+    "LUISVOGT": {
+      "id": 229136,
+      "country": "GER"
+    },
+    "STEFANEICHBERGER": {
+      "id": 214543,
+      "country": "AUT"
+    },
+    "MARCOABBRUZZESE": {
+      "id": 230284,
+      "country": "ITA"
+    },
+    "BENJAMINJACQUESALLIOD": {
+      "id": 212090,
+      "country": "ITA"
+    },
+    "BRODIESEGER": {
+      "id": 164059,
+      "country": "CAN"
+    },
     "VINCENTWIESER": {
       "id": 231190,
       "country": "AUT"
+    },
+    "FELIXROESLE": {
+      "id": 260949,
+      "country": "GER"
+    },
+    "JUHANLUIK": {
+      "id": 190115,
+      "country": "EST"
     },
     "LINNSVAHN": {
       "id": 206377,
@@ -1926,36 +1950,36 @@
           "place": 1,
           "name": "ODERMATT Marco",
           "country": "SUI",
-          "points": 100,
+          "points": 180,
           "id": 190231
         },
         {
           "place": 2,
+          "name": "PARIS Dominik",
+          "country": "ITA",
+          "points": 113,
+          "id": 109079
+        },
+        {
+          "place": 3,
           "name": "SCHWARZ Marco",
           "country": "AUT",
-          "points": 80,
+          "points": 82,
           "id": 169280
         },
         {
           "place": 3,
-          "name": "ROGENTIN Stefan",
-          "country": "SUI",
-          "points": 60,
-          "id": 156299
-        },
-        {
-          "place": 4,
-          "name": "FRANZONI Giovanni",
-          "country": "ITA",
-          "points": 50,
-          "id": 221571
+          "name": "KRIECHMAYR Vincent",
+          "country": "AUT",
+          "points": 82,
+          "id": 126472
         },
         {
           "place": 5,
-          "name": "ALLEGRE Nils",
-          "country": "FRA",
-          "points": 45,
-          "id": 154638
+          "name": "ROGENTIN Stefan",
+          "country": "SUI",
+          "points": 68,
+          "id": 156299
         }
       ]
     },
@@ -1973,7 +1997,7 @@
           "place": 2,
           "name": "ODERMATT Marco",
           "country": "SUI",
-          "points": 412,
+          "points": 492,
           "id": 190231
         },
         {
@@ -1994,7 +2018,7 @@
           "place": 5,
           "name": "SCHWARZ Marco",
           "country": "AUT",
-          "points": 231,
+          "points": 233,
           "id": 169280
         }
       ]
