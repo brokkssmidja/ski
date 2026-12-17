@@ -234,7 +234,7 @@
       "date": "2026-11-26",
       "tz": "Europe/Vienna",
       "starts": [
-        null
+        "2026-11-26T13:50:00Z"
       ],
       "watch": "",
       "results": {
@@ -249,82 +249,14 @@
       "discipline": "Big Air Qualification",
       "venue": "Innsbruck",
       "country": "AUT",
-      "date": "2026-11-26",
+      "date": "2026-11-27",
       "tz": "Europe/Vienna",
       "starts": [
-        null
+        "2026-11-27T09:10:00Z"
       ],
       "watch": "",
       "results": {
         "podium": []
-      }
-    },
-    {
-      "id": "freeski-19548",
-      "codex": 8003,
-      "sport": "freeski",
-      "gender": "women",
-      "discipline": "Big Air",
-      "venue": "Innsbruck",
-      "country": "AUT",
-      "date": "2026-11-27",
-      "tz": "Europe/Vienna",
-      "starts": [
-        "2026-11-27T17:45:00Z"
-      ],
-      "watch": "",
-      "results": {
-        "podium": [
-          {
-            "place": 1,
-            "name": "GREMAUD Mathilde",
-            "country": "SUI"
-          },
-          {
-            "place": 2,
-            "name": "OLDHAM Megan",
-            "country": "CAN"
-          },
-          {
-            "place": 3,
-            "name": "WOLF Lara",
-            "country": "AUT"
-          }
-        ]
-      }
-    },
-    {
-      "id": "freeski-19701",
-      "codex": 8002,
-      "sport": "freeski",
-      "gender": "men",
-      "discipline": "Big Air",
-      "venue": "Innsbruck",
-      "country": "AUT",
-      "date": "2026-11-27",
-      "tz": "Europe/Vienna",
-      "starts": [
-        "2026-11-27T17:45:00Z"
-      ],
-      "watch": "",
-      "results": {
-        "podium": [
-          {
-            "place": 1,
-            "name": "LAPLANTE Cody",
-            "country": "USA"
-          },
-          {
-            "place": 2,
-            "name": "TABANELLI Miro",
-            "country": "ITA"
-          },
-          {
-            "place": 3,
-            "name": "TJADER Jesper",
-            "country": "SWE"
-          }
-        ]
       }
     },
     {
@@ -396,56 +328,71 @@
       }
     },
     {
-      "id": "alpine-131583",
-      "codex": 5004,
-      "sport": "alpine",
+      "id": "freeski-19548",
+      "codex": 8003,
+      "sport": "freeski",
       "gender": "women",
-      "discipline": "Giant Slalom",
-      "venue": "Killington",
-      "country": "USA",
-      "date": "2026-11-28",
-      "tz": "America/New_York",
+      "discipline": "Big Air",
+      "venue": "Innsbruck",
+      "country": "AUT",
+      "date": "2026-11-27",
+      "tz": "Europe/Vienna",
       "starts": [
-        "2026-11-28T14:30:00Z",
-        "2026-11-28T17:30:00Z"
+        "2026-11-27T17:45:00Z"
       ],
-      "watch": "US: Peacock (live). Outside TV on demand.",
+      "watch": "",
       "results": {
         "podium": [
           {
             "place": 1,
-            "name": "ROBINSON Alice",
-            "country": "NZL"
+            "name": "GREMAUD Mathilde",
+            "country": "SUI"
           },
           {
             "place": 2,
-            "name": "SHIFFRIN Mikaela",
-            "country": "USA"
+            "name": "OLDHAM Megan",
+            "country": "CAN"
           },
           {
             "place": 3,
-            "name": "MOLTZAN Paula",
-            "country": "USA"
+            "name": "WOLF Lara",
+            "country": "AUT"
           }
         ]
       }
     },
     {
-      "id": "alpine-131697",
-      "codex": 4,
-      "sport": "alpine",
+      "id": "freeski-19701",
+      "codex": 8002,
+      "sport": "freeski",
       "gender": "men",
-      "discipline": "Super-G",
-      "venue": "Copper Mountain",
-      "country": "USA",
-      "date": "2026-11-28",
-      "tz": "America/Denver",
+      "discipline": "Big Air",
+      "venue": "Innsbruck",
+      "country": "AUT",
+      "date": "2026-11-27",
+      "tz": "Europe/Vienna",
       "starts": [
-        "2026-11-28T18:45:00Z"
+        "2026-11-27T17:45:00Z"
       ],
-      "watch": "US: Peacock (live). Outside TV on demand.",
+      "watch": "",
       "results": {
-        "podium": []
+        "podium": [
+          {
+            "place": 1,
+            "name": "LAPLANTE Cody",
+            "country": "USA"
+          },
+          {
+            "place": 2,
+            "name": "TABANELLI Miro",
+            "country": "ITA"
+          },
+          {
+            "place": 3,
+            "name": "TJADER Jesper",
+            "country": "SWE"
+          }
+        ]
       }
     },
     {
@@ -492,6 +439,7 @@
           }
         ]
       },
+      "qualId": "52086",
       "qualCodex": 2
     },
     {
@@ -505,13 +453,117 @@
       "date": "2026-11-28",
       "tz": "Europe/Helsinki",
       "starts": [
-        "2026-11-28T10:15:00Z"
+        "2026-11-28T10:45:00Z"
       ],
       "watch": "US: YouTube & Ski & Snowboard World Cup (live).",
       "results": {
         "podium": []
       },
+      "qualId": "52087",
       "qualCodex": 3
+    },
+    {
+      "id": "alpine-131583",
+      "codex": 5004,
+      "sport": "alpine",
+      "gender": "women",
+      "discipline": "Giant Slalom",
+      "venue": "Killington",
+      "country": "USA",
+      "date": "2026-11-28",
+      "tz": "America/New_York",
+      "starts": [
+        "2026-11-28T14:30:00Z",
+        "2026-11-28T17:30:00Z"
+      ],
+      "watch": "US: Peacock (live). Outside TV on demand.",
+      "results": {
+        "podium": [
+          {
+            "place": 1,
+            "name": "ROBINSON Alice",
+            "country": "NZL"
+          },
+          {
+            "place": 2,
+            "name": "SHIFFRIN Mikaela",
+            "country": "USA"
+          },
+          {
+            "place": 3,
+            "name": "MOLTZAN Paula",
+            "country": "USA"
+          }
+        ]
+      }
+    },
+    {
+      "id": "xc-52091",
+      "codex": 7,
+      "sport": "xc",
+      "gender": "men",
+      "discipline": "20 km Mass Start Free",
+      "venue": "Ruka",
+      "country": "FIN",
+      "date": "2026-11-29",
+      "tz": "Europe/Helsinki",
+      "starts": [
+        "2026-11-29T09:00:00Z"
+      ],
+      "watch": "US: YouTube & Ski & Snowboard World Cup (live).",
+      "results": {
+        "podium": [
+          {
+            "place": 1,
+            "name": "KLAEBO Johannes Hoesflot",
+            "country": "NOR"
+          },
+          {
+            "place": 2,
+            "name": "IVERSEN Emil",
+            "country": "NOR"
+          },
+          {
+            "place": 3,
+            "name": "AMUNDSEN Harald Oestberg",
+            "country": "NOR"
+          }
+        ]
+      }
+    },
+    {
+      "id": "xc-52090",
+      "codex": 6,
+      "sport": "xc",
+      "gender": "women",
+      "discipline": "20 km Mass Start Free",
+      "venue": "Ruka",
+      "country": "FIN",
+      "date": "2026-11-29",
+      "tz": "Europe/Helsinki",
+      "starts": [
+        "2026-11-29T10:55:00Z"
+      ],
+      "watch": "US: YouTube & Ski & Snowboard World Cup (live).",
+      "results": {
+        "podium": [
+          {
+            "place": 1,
+            "name": "SVAHN Linn",
+            "country": "SWE"
+          },
+          {
+            "place": 2,
+            "name": "ILAR Moa",
+            "country": "SWE"
+          },
+          {
+            "place": 3,
+            "name": "ERIKSSON Lisa",
+            "country": "SWE"
+          }
+        ]
+      }
     },
     {
       "id": "alpine-131584",
@@ -524,8 +576,8 @@
       "date": "2026-11-29",
       "tz": "America/New_York",
       "starts": [
-        "2026-11-29T15:30:00Z",
-        "2026-11-29T18:30:00Z"
+        "2026-11-29T16:00:00Z",
+        "2026-11-29T19:00:00Z"
       ],
       "watch": "US: Peacock (live). Outside TV on demand.",
       "results": {
@@ -584,92 +636,6 @@
       }
     },
     {
-      "id": "xc-52090",
-      "codex": 6,
-      "sport": "xc",
-      "gender": "women",
-      "discipline": "20 km Mass Start Free",
-      "venue": "Ruka",
-      "country": "FIN",
-      "date": "2026-11-29",
-      "tz": "Europe/Helsinki",
-      "starts": [
-        "2026-11-29T10:55:00Z"
-      ],
-      "watch": "US: YouTube & Ski & Snowboard World Cup (live).",
-      "results": {
-        "podium": [
-          {
-            "place": 1,
-            "name": "SVAHN Linn",
-            "country": "SWE"
-          },
-          {
-            "place": 2,
-            "name": "ILAR Moa",
-            "country": "SWE"
-          },
-          {
-            "place": 3,
-            "name": "ERIKSSON Lisa",
-            "country": "SWE"
-          }
-        ]
-      }
-    },
-    {
-      "id": "xc-52091",
-      "codex": 7,
-      "sport": "xc",
-      "gender": "men",
-      "discipline": "20 km Mass Start Free",
-      "venue": "Ruka",
-      "country": "FIN",
-      "date": "2026-11-29",
-      "tz": "Europe/Helsinki",
-      "starts": [
-        "2026-11-29T09:00:00Z"
-      ],
-      "watch": "US: YouTube & Ski & Snowboard World Cup (live).",
-      "results": {
-        "podium": [
-          {
-            "place": 1,
-            "name": "KLAEBO Johannes Hoesflot",
-            "country": "NOR"
-          },
-          {
-            "place": 2,
-            "name": "IVERSEN Emil",
-            "country": "NOR"
-          },
-          {
-            "place": 3,
-            "name": "AMUNDSEN Harald Oestberg",
-            "country": "NOR"
-          }
-        ]
-      }
-    },
-    {
-      "id": "alpine-131702",
-      "codex": 8,
-      "sport": "alpine",
-      "gender": "men",
-      "discipline": "Downhill",
-      "venue": "Beaver Creek",
-      "country": "USA",
-      "date": "2026-12-03",
-      "tz": "America/Denver",
-      "starts": [
-        "2026-12-03T18:00:00Z"
-      ],
-      "watch": "US: Peacock (live). Outside TV on demand.",
-      "results": {
-        "podium": []
-      }
-    },
-    {
       "id": "freeski-19551",
       "codex": 8005,
       "sport": "freeski",
@@ -680,7 +646,7 @@
       "date": "2026-12-03",
       "tz": "Asia/Shanghai",
       "starts": [
-        null
+        "2026-12-03T03:00:00Z"
       ],
       "watch": "",
       "results": {
@@ -698,45 +664,11 @@
       "date": "2026-12-03",
       "tz": "Asia/Shanghai",
       "starts": [
-        null
+        "2026-12-03T05:40:00Z"
       ],
       "watch": "",
       "results": {
         "podium": []
-      }
-    },
-    {
-      "id": "alpine-131703",
-      "codex": 9,
-      "sport": "alpine",
-      "gender": "men",
-      "discipline": "Downhill",
-      "venue": "Beaver Creek",
-      "country": "USA",
-      "date": "2026-12-04",
-      "tz": "America/Denver",
-      "starts": [
-        "2026-12-04T18:00:00Z"
-      ],
-      "watch": "US: Peacock (live). Outside TV on demand.",
-      "results": {
-        "podium": [
-          {
-            "place": 1,
-            "name": "ODERMATT Marco",
-            "country": "SUI"
-          },
-          {
-            "place": 2,
-            "name": "SCHWARZ Marco",
-            "country": "AUT"
-          },
-          {
-            "place": 3,
-            "name": "ROGENTIN Stefan",
-            "country": "SUI"
-          }
-        ]
       }
     },
     {
@@ -808,23 +740,146 @@
       }
     },
     {
-      "id": "alpine-131597",
-      "codex": 5006,
+      "id": "alpine-131703",
+      "codex": 9,
       "sport": "alpine",
-      "gender": "women",
-      "discipline": "Giant Slalom",
-      "venue": "Tremblant",
-      "country": "CAN",
-      "date": "2026-12-05",
-      "tz": "America/Toronto",
+      "gender": "men",
+      "discipline": "Downhill",
+      "venue": "Beaver Creek",
+      "country": "USA",
+      "date": "2026-12-04",
+      "tz": "America/Denver",
       "starts": [
-        "2026-12-05T16:00:00Z",
-        "2026-12-05T19:00:00Z"
+        "2026-12-04T18:00:00Z"
       ],
-      "watch": "US: Peacock (live). YouTube after 24h.",
+      "watch": "US: Peacock (live). Outside TV on demand.",
+      "results": {
+        "podium": [
+          {
+            "place": 1,
+            "name": "ODERMATT Marco",
+            "country": "SUI"
+          },
+          {
+            "place": 2,
+            "name": "SCHWARZ Marco",
+            "country": "AUT"
+          },
+          {
+            "place": 3,
+            "name": "ROGENTIN Stefan",
+            "country": "SUI"
+          }
+        ]
+      }
+    },
+    {
+      "id": "freeski-19553",
+      "codex": 8007,
+      "sport": "freeski",
+      "gender": "women",
+      "discipline": "Big Air",
+      "venue": "Beijing",
+      "country": "CHN",
+      "date": "2026-12-05",
+      "tz": "Asia/Shanghai",
+      "starts": [
+        "2026-12-05T05:30:00Z"
+      ],
+      "watch": "",
+      "results": {
+        "podium": [
+          {
+            "place": 1,
+            "name": "GREMAUD Mathilde",
+            "country": "SUI"
+          },
+          {
+            "place": 2,
+            "name": "LIU Mengting",
+            "country": "CHN"
+          },
+          {
+            "place": 3,
+            "name": "ORLOVA Ksenia",
+            "country": "AIN"
+          }
+        ]
+      }
+    },
+    {
+      "id": "freeski-19554",
+      "codex": 8006,
+      "sport": "freeski",
+      "gender": "men",
+      "discipline": "Big Air",
+      "venue": "Beijing",
+      "country": "CHN",
+      "date": "2026-12-05",
+      "tz": "Asia/Shanghai",
+      "starts": [
+        "2026-12-05T05:30:00Z"
+      ],
+      "watch": "",
+      "results": {
+        "podium": [
+          {
+            "place": 1,
+            "name": "TABANELLI Miro",
+            "country": "ITA"
+          },
+          {
+            "place": 2,
+            "name": "KOIVISTO Kuura",
+            "country": "FIN"
+          },
+          {
+            "place": 3,
+            "name": "SAMNOEY Ulrik Max Harstad",
+            "country": "NOR"
+          }
+        ]
+      }
+    },
+    {
+      "id": "xc-52096",
+      "codex": 11,
+      "sport": "xc",
+      "gender": "women",
+      "discipline": "1.4 km Sprint Free",
+      "venue": "Trondheim",
+      "country": "NOR",
+      "date": "2026-12-05",
+      "tz": "Europe/Oslo",
+      "starts": [
+        "2026-12-05T11:45:00Z"
+      ],
+      "watch": "US: YouTube & Ski & Snowboard World Cup (live).",
       "results": {
         "podium": []
-      }
+      },
+      "qualId": "52094",
+      "qualCodex": 9
+    },
+    {
+      "id": "xc-52097",
+      "codex": 12,
+      "sport": "xc",
+      "gender": "men",
+      "discipline": "1.4 km Sprint Free",
+      "venue": "Trondheim",
+      "country": "NOR",
+      "date": "2026-12-05",
+      "tz": "Europe/Oslo",
+      "starts": [
+        "2026-12-05T12:33:00Z"
+      ],
+      "watch": "US: YouTube & Ski & Snowboard World Cup (live).",
+      "results": {
+        "podium": []
+      },
+      "qualId": "52095",
+      "qualCodex": 10
     },
     {
       "id": "alpine-131704",
@@ -856,200 +911,6 @@
             "place": 3,
             "name": "KRIECHMAYR Vincent",
             "country": "AUT"
-          }
-        ]
-      }
-    },
-    {
-      "id": "freeski-19553",
-      "codex": 8007,
-      "sport": "freeski",
-      "gender": "women",
-      "discipline": "Big Air",
-      "venue": "Beijing",
-      "country": "CHN",
-      "date": "2026-12-05",
-      "tz": "Asia/Shanghai",
-      "starts": [
-        null
-      ],
-      "watch": "",
-      "results": {
-        "podium": [
-          {
-            "place": 1,
-            "name": "GREMAUD Mathilde",
-            "country": "SUI"
-          },
-          {
-            "place": 2,
-            "name": "LIU Mengting",
-            "country": "CHN"
-          },
-          {
-            "place": 3,
-            "name": "ORLOVA Ksenia",
-            "country": "AIN"
-          }
-        ]
-      }
-    },
-    {
-      "id": "xc-52096",
-      "codex": 11,
-      "sport": "xc",
-      "gender": "women",
-      "discipline": "1.4 km Sprint Free",
-      "venue": "Trondheim",
-      "country": "NOR",
-      "date": "2026-12-05",
-      "tz": "Europe/Oslo",
-      "starts": [
-        "2026-12-05T11:45:00Z"
-      ],
-      "watch": "US: YouTube & Ski & Snowboard World Cup (live).",
-      "results": {
-        "podium": []
-      },
-      "qualCodex": 9
-    },
-    {
-      "id": "freeski-19554",
-      "codex": 8006,
-      "sport": "freeski",
-      "gender": "men",
-      "discipline": "Big Air",
-      "venue": "Beijing",
-      "country": "CHN",
-      "date": "2026-12-05",
-      "tz": "Asia/Shanghai",
-      "starts": [
-        null
-      ],
-      "watch": "",
-      "results": {
-        "podium": [
-          {
-            "place": 1,
-            "name": "TABANELLI Miro",
-            "country": "ITA"
-          },
-          {
-            "place": 2,
-            "name": "KOIVISTO Kuura",
-            "country": "FIN"
-          },
-          {
-            "place": 3,
-            "name": "SAMNOEY Ulrik Max Harstad",
-            "country": "NOR"
-          }
-        ]
-      }
-    },
-    {
-      "id": "xc-52097",
-      "codex": 12,
-      "sport": "xc",
-      "gender": "men",
-      "discipline": "1.4 km Sprint Free",
-      "venue": "Trondheim",
-      "country": "NOR",
-      "date": "2026-12-05",
-      "tz": "Europe/Oslo",
-      "starts": [
-        "2026-12-05T11:45:00Z"
-      ],
-      "watch": "US: YouTube & Ski & Snowboard World Cup (live).",
-      "results": {
-        "podium": []
-      },
-      "qualCodex": 10
-    },
-    {
-      "id": "alpine-131598",
-      "codex": 5007,
-      "sport": "alpine",
-      "gender": "women",
-      "discipline": "Giant Slalom",
-      "venue": "Tremblant",
-      "country": "CAN",
-      "date": "2026-12-06",
-      "tz": "America/Toronto",
-      "starts": [
-        "2026-12-06T15:30:00Z",
-        "2026-12-06T18:30:00Z"
-      ],
-      "watch": "US: Peacock (live). YouTube after 24h.",
-      "results": {
-        "podium": []
-      }
-    },
-    {
-      "id": "alpine-131705",
-      "codex": 11,
-      "sport": "alpine",
-      "gender": "men",
-      "discipline": "Giant Slalom",
-      "venue": "Beaver Creek",
-      "country": "USA",
-      "date": "2026-12-06",
-      "tz": "America/Denver",
-      "starts": [
-        "2026-12-06T17:00:00Z",
-        "2026-12-06T20:00:00Z"
-      ],
-      "watch": "US: Peacock (live). Outside TV on demand.",
-      "results": {
-        "podium": [
-          {
-            "place": 1,
-            "name": "ODERMATT Marco",
-            "country": "SUI"
-          },
-          {
-            "place": 2,
-            "name": "PINHEIRO BRAATHEN Lucas",
-            "country": "BRA"
-          },
-          {
-            "place": 3,
-            "name": "MEILLARD Loic",
-            "country": "SUI"
-          }
-        ]
-      }
-    },
-    {
-      "id": "xc-52098",
-      "codex": 13,
-      "sport": "xc",
-      "gender": "women",
-      "discipline": "20 km Skiathlon Classic/Free",
-      "venue": "Trondheim",
-      "country": "NOR",
-      "date": "2026-12-06",
-      "tz": "Europe/Oslo",
-      "starts": [
-        "2026-12-06T11:30:00Z"
-      ],
-      "watch": "US: YouTube & Ski & Snowboard World Cup (live).",
-      "results": {
-        "podium": [
-          {
-            "place": 1,
-            "name": "KARLSSON Frida",
-            "country": "SWE"
-          },
-          {
-            "place": 2,
-            "name": "ANDERSSON Ebba",
-            "country": "SWE"
-          },
-          {
-            "place": 3,
-            "name": "WENG Heidi",
-            "country": "NOR"
           }
         ]
       }
@@ -1089,6 +950,93 @@
       }
     },
     {
+      "id": "xc-52098",
+      "codex": 13,
+      "sport": "xc",
+      "gender": "women",
+      "discipline": "20 km Skiathlon Classic/Free",
+      "venue": "Trondheim",
+      "country": "NOR",
+      "date": "2026-12-06",
+      "tz": "Europe/Oslo",
+      "starts": [
+        "2026-12-06T11:30:00Z"
+      ],
+      "watch": "US: YouTube & Ski & Snowboard World Cup (live).",
+      "results": {
+        "podium": [
+          {
+            "place": 1,
+            "name": "KARLSSON Frida",
+            "country": "SWE"
+          },
+          {
+            "place": 2,
+            "name": "ANDERSSON Ebba",
+            "country": "SWE"
+          },
+          {
+            "place": 3,
+            "name": "WENG Heidi",
+            "country": "NOR"
+          }
+        ]
+      }
+    },
+    {
+      "id": "alpine-131705",
+      "codex": 11,
+      "sport": "alpine",
+      "gender": "men",
+      "discipline": "Giant Slalom",
+      "venue": "Beaver Creek",
+      "country": "USA",
+      "date": "2026-12-06",
+      "tz": "America/Denver",
+      "starts": [
+        "2026-12-06T17:00:00Z",
+        "2026-12-06T20:00:00Z"
+      ],
+      "watch": "US: Peacock (live). Outside TV on demand.",
+      "results": {
+        "podium": [
+          {
+            "place": 1,
+            "name": "ODERMATT Marco",
+            "country": "SUI"
+          },
+          {
+            "place": 2,
+            "name": "PINHEIRO BRAATHEN Lucas",
+            "country": "BRA"
+          },
+          {
+            "place": 3,
+            "name": "MEILLARD Loic",
+            "country": "SUI"
+          }
+        ]
+      }
+    },
+    {
+      "id": "freeski-19556",
+      "codex": 8012,
+      "sport": "freeski",
+      "gender": "men",
+      "discipline": "Halfpipe Qualification",
+      "venue": "Secret Garden",
+      "country": "CHN",
+      "date": "2026-12-09",
+      "tz": "Asia/Shanghai",
+      "starts": [
+        "2026-12-09T05:30:00Z"
+      ],
+      "watch": "",
+      "results": {
+        "podium": []
+      }
+    },
+    {
       "id": "freeski-19555",
       "codex": 8015,
       "sport": "freeski",
@@ -1099,7 +1047,7 @@
       "date": "2026-12-10",
       "tz": "Asia/Shanghai",
       "starts": [
-        null
+        "2026-12-10T03:00:00Z"
       ],
       "watch": "",
       "results": {
@@ -1117,25 +1065,7 @@
       "date": "2026-12-10",
       "tz": "America/Denver",
       "starts": [
-        null
-      ],
-      "watch": "",
-      "results": {
-        "podium": []
-      }
-    },
-    {
-      "id": "freeski-19556",
-      "codex": 8012,
-      "sport": "freeski",
-      "gender": "men",
-      "discipline": "Halfpipe Qualification",
-      "venue": "Secret Garden",
-      "country": "CHN",
-      "date": "2026-12-10",
-      "tz": "Asia/Shanghai",
-      "starts": [
-        null
+        "2026-12-10T16:20:00Z"
       ],
       "watch": "",
       "results": {
@@ -1153,12 +1083,54 @@
       "date": "2026-12-10",
       "tz": "America/Denver",
       "starts": [
-        null
+        "2026-12-10T19:00:00Z"
       ],
       "watch": "",
       "results": {
         "podium": []
       }
+    },
+    {
+      "id": "xc-52108",
+      "codex": 22,
+      "sport": "xc",
+      "gender": "women",
+      "discipline": "1.4 km Team Sprint Free",
+      "venue": "Davos",
+      "country": "SUI",
+      "date": "2026-12-11",
+      "tz": "Europe/Zurich",
+      "starts": [
+        "2026-12-11T17:00:00Z"
+      ],
+      "watch": "US: YouTube & Ski & Snowboard World Cup (live).",
+      "results": {
+        "podium": []
+      },
+      "qualId": "52106",
+      "note": "Replaces 13.12.2026",
+      "qualCodex": 20
+    },
+    {
+      "id": "xc-52109",
+      "codex": 23,
+      "sport": "xc",
+      "gender": "men",
+      "discipline": "1.4 km Team Sprint Free",
+      "venue": "Davos",
+      "country": "SUI",
+      "date": "2026-12-11",
+      "tz": "Europe/Zurich",
+      "starts": [
+        "2026-12-11T17:30:00Z"
+      ],
+      "watch": "US: YouTube & Ski & Snowboard World Cup (live).",
+      "results": {
+        "podium": []
+      },
+      "qualId": "52107",
+      "note": "Replaces 13.12.2026",
+      "qualCodex": 21
     },
     {
       "id": "alpine-131601",
@@ -1195,113 +1167,6 @@
       }
     },
     {
-      "id": "xc-52108",
-      "codex": 22,
-      "sport": "xc",
-      "gender": "women",
-      "discipline": "1.4 km Team Sprint Free",
-      "venue": "Davos",
-      "country": "SUI",
-      "date": "2026-12-11",
-      "tz": "Europe/Zurich",
-      "starts": [
-        "2026-12-11T17:00:00Z"
-      ],
-      "watch": "US: YouTube & Ski & Snowboard World Cup (live).",
-      "results": {
-        "podium": []
-      },
-      "qualCodex": 20
-    },
-    {
-      "id": "xc-52109",
-      "codex": 23,
-      "sport": "xc",
-      "gender": "men",
-      "discipline": "1.4 km Team Sprint Free",
-      "venue": "Davos",
-      "country": "SUI",
-      "date": "2026-12-11",
-      "tz": "Europe/Zurich",
-      "starts": [
-        "2026-12-11T17:00:00Z"
-      ],
-      "watch": "US: YouTube & Ski & Snowboard World Cup (live).",
-      "results": {
-        "podium": []
-      },
-      "qualCodex": 21
-    },
-    {
-      "id": "alpine-131706",
-      "codex": 12,
-      "sport": "alpine",
-      "gender": "men",
-      "discipline": "Giant Slalom",
-      "venue": "Val d'Isère",
-      "country": "FRA",
-      "date": "2026-12-12",
-      "tz": "Europe/Paris",
-      "starts": [
-        "2026-12-12T09:00:00Z",
-        "2026-12-12T12:00:00Z"
-      ],
-      "watch": "US: Peacock (live). YouTube after 24h.",
-      "results": {
-        "podium": [
-          {
-            "place": 1,
-            "name": "PINHEIRO BRAATHEN Lucas",
-            "country": "BRA"
-          },
-          {
-            "place": 2,
-            "name": "MEILLARD Loic",
-            "country": "SUI"
-          },
-          {
-            "place": 3,
-            "name": "RADAMUS River",
-            "country": "USA"
-          }
-        ]
-      }
-    },
-    {
-      "id": "alpine-131602",
-      "codex": 5011,
-      "sport": "alpine",
-      "gender": "women",
-      "discipline": "Downhill",
-      "venue": "Beaver Creek",
-      "country": "USA",
-      "date": "2026-12-12",
-      "tz": "America/Denver",
-      "starts": [
-        "2026-12-12T17:00:00Z"
-      ],
-      "watch": "US: Peacock (live). Outside TV on demand.",
-      "results": {
-        "podium": [
-          {
-            "place": 1,
-            "name": "HUETTER Cornelia",
-            "country": "AUT"
-          },
-          {
-            "place": 2,
-            "name": "LEDECKA Ester",
-            "country": "CZE"
-          },
-          {
-            "place": 3,
-            "name": "GOGGIA Sofia",
-            "country": "ITA"
-          }
-        ]
-      }
-    },
-    {
       "id": "freeski-19557",
       "codex": 8023,
       "sport": "freeski",
@@ -1312,7 +1177,7 @@
       "date": "2026-12-12",
       "tz": "Asia/Shanghai",
       "starts": [
-        null
+        "2026-12-12T03:00:00Z"
       ],
       "watch": "",
       "results": {
@@ -1336,59 +1201,6 @@
       }
     },
     {
-      "id": "freeski-19560",
-      "codex": 8025,
-      "sport": "freeski",
-      "gender": "women",
-      "discipline": "Slopestyle",
-      "venue": "Breckenridge",
-      "country": "USA",
-      "date": "2026-12-12",
-      "tz": "America/Denver",
-      "starts": [
-        null
-      ],
-      "watch": "",
-      "results": {
-        "podium": [
-          {
-            "place": 1,
-            "name": "WOLF Lara",
-            "country": "AUT"
-          },
-          {
-            "place": 2,
-            "name": "STEEN Lainey Belle",
-            "country": "USA"
-          },
-          {
-            "place": 3,
-            "name": "HAMILL Marin",
-            "country": "USA"
-          }
-        ]
-      }
-    },
-    {
-      "id": "xc-52104",
-      "codex": 18,
-      "sport": "xc",
-      "gender": "women",
-      "discipline": "1.2 km Sprint Free",
-      "venue": "Davos",
-      "country": "SUI",
-      "date": "2026-12-12",
-      "tz": "Europe/Zurich",
-      "starts": [
-        "2026-12-12T16:00:00Z"
-      ],
-      "watch": "US: YouTube & Ski & Snowboard World Cup (live).",
-      "results": {
-        "podium": []
-      },
-      "qualCodex": 16
-    },
-    {
       "id": "freeski-19702",
       "codex": 8020,
       "sport": "freeski",
@@ -1399,7 +1211,7 @@
       "date": "2026-12-12",
       "tz": "Asia/Shanghai",
       "starts": [
-        null
+        "2026-12-12T03:00:00Z"
       ],
       "watch": "",
       "results": {
@@ -1423,6 +1235,149 @@
       }
     },
     {
+      "id": "alpine-131706",
+      "codex": 12,
+      "sport": "alpine",
+      "gender": "men",
+      "discipline": "Giant Slalom",
+      "venue": "Val d'Isère",
+      "country": "FRA",
+      "date": "2026-12-12",
+      "tz": "Europe/Paris",
+      "starts": [
+        "2026-12-12T09:00:00Z",
+        "2026-12-12T12:15:00Z"
+      ],
+      "watch": "US: Peacock (live). YouTube after 24h.",
+      "results": {
+        "podium": [
+          {
+            "place": 1,
+            "name": "PINHEIRO BRAATHEN Lucas",
+            "country": "BRA"
+          },
+          {
+            "place": 2,
+            "name": "MEILLARD Loic",
+            "country": "SUI"
+          },
+          {
+            "place": 3,
+            "name": "RADAMUS River",
+            "country": "USA"
+          }
+        ]
+      }
+    },
+    {
+      "id": "xc-52104",
+      "codex": 18,
+      "sport": "xc",
+      "gender": "women",
+      "discipline": "1.2 km Sprint Free",
+      "venue": "Davos",
+      "country": "SUI",
+      "date": "2026-12-12",
+      "tz": "Europe/Zurich",
+      "starts": [
+        "2026-12-12T16:00:00Z"
+      ],
+      "watch": "US: YouTube & Ski & Snowboard World Cup (live).",
+      "results": {
+        "podium": []
+      },
+      "qualId": "52102",
+      "qualCodex": 16
+    },
+    {
+      "id": "xc-52105",
+      "codex": 19,
+      "sport": "xc",
+      "gender": "men",
+      "discipline": "1.2 km Sprint Free",
+      "venue": "Davos",
+      "country": "SUI",
+      "date": "2026-12-12",
+      "tz": "Europe/Zurich",
+      "starts": [
+        "2026-12-12T16:27:00Z"
+      ],
+      "watch": "US: YouTube & Ski & Snowboard World Cup (live).",
+      "results": {
+        "podium": []
+      },
+      "qualId": "52103",
+      "qualCodex": 17
+    },
+    {
+      "id": "alpine-131602",
+      "codex": 5011,
+      "sport": "alpine",
+      "gender": "women",
+      "discipline": "Downhill",
+      "venue": "Beaver Creek",
+      "country": "USA",
+      "date": "2026-12-12",
+      "tz": "America/Denver",
+      "starts": [
+        "2026-12-12T18:30:00Z"
+      ],
+      "watch": "US: Peacock (live). Outside TV on demand.",
+      "results": {
+        "podium": [
+          {
+            "place": 1,
+            "name": "HUETTER Cornelia",
+            "country": "AUT"
+          },
+          {
+            "place": 2,
+            "name": "LEDECKA Ester",
+            "country": "CZE"
+          },
+          {
+            "place": 3,
+            "name": "GOGGIA Sofia",
+            "country": "ITA"
+          }
+        ]
+      }
+    },
+    {
+      "id": "freeski-19560",
+      "codex": 8025,
+      "sport": "freeski",
+      "gender": "women",
+      "discipline": "Slopestyle",
+      "venue": "Breckenridge",
+      "country": "USA",
+      "date": "2026-12-12",
+      "tz": "America/Denver",
+      "starts": [
+        "2026-12-12T19:00:00Z"
+      ],
+      "watch": "",
+      "results": {
+        "podium": [
+          {
+            "place": 1,
+            "name": "WOLF Lara",
+            "country": "AUT"
+          },
+          {
+            "place": 2,
+            "name": "STEEN Lainey Belle",
+            "country": "USA"
+          },
+          {
+            "place": 3,
+            "name": "HAMILL Marin",
+            "country": "USA"
+          }
+        ]
+      }
+    },
+    {
       "id": "freeski-19561",
       "codex": 8022,
       "sport": "freeski",
@@ -1433,7 +1388,7 @@
       "date": "2026-12-12",
       "tz": "America/Denver",
       "starts": [
-        null
+        "2026-12-12T19:00:00Z"
       ],
       "watch": "",
       "results": {
@@ -1455,25 +1410,6 @@
           }
         ]
       }
-    },
-    {
-      "id": "xc-52105",
-      "codex": 19,
-      "sport": "xc",
-      "gender": "men",
-      "discipline": "1.2 km Sprint Free",
-      "venue": "Davos",
-      "country": "SUI",
-      "date": "2026-12-12",
-      "tz": "Europe/Zurich",
-      "starts": [
-        "2026-12-12T16:00:00Z"
-      ],
-      "watch": "US: YouTube & Ski & Snowboard World Cup (live).",
-      "results": {
-        "podium": []
-      },
-      "qualCodex": 17
     },
     {
       "id": "alpine-131707",
@@ -1511,6 +1447,76 @@
       }
     },
     {
+      "id": "xc-52101",
+      "codex": 15,
+      "sport": "xc",
+      "gender": "men",
+      "discipline": "5 km Heat Mass Start Free",
+      "venue": "Davos",
+      "country": "SUI",
+      "date": "2026-12-13",
+      "tz": "Europe/Zurich",
+      "starts": [
+        "2026-12-13T10:00:00Z"
+      ],
+      "watch": "US: YouTube & Ski & Snowboard World Cup (live).",
+      "results": {
+        "podium": [
+          {
+            "place": 1,
+            "name": "CYR Antoine",
+            "country": "CAN"
+          },
+          {
+            "place": 2,
+            "name": "REE Andreas Fjorden",
+            "country": "NOR"
+          },
+          {
+            "place": 3,
+            "name": "GRAZ Davide",
+            "country": "ITA"
+          }
+        ]
+      },
+      "note": "Replaces 11.12.2026"
+    },
+    {
+      "id": "xc-52100",
+      "codex": 580,
+      "sport": "xc",
+      "gender": "women",
+      "discipline": "5 km Heat Mass Start Free",
+      "venue": "Davos",
+      "country": "SUI",
+      "date": "2026-12-13",
+      "tz": "Europe/Zurich",
+      "starts": [
+        "2026-12-13T13:00:00Z"
+      ],
+      "watch": "US: YouTube & Ski & Snowboard World Cup (live).",
+      "results": {
+        "podium": [
+          {
+            "place": 1,
+            "name": "CARL Victoria",
+            "country": "GER"
+          },
+          {
+            "place": 2,
+            "name": "SVAHN Linn",
+            "country": "SWE"
+          },
+          {
+            "place": 3,
+            "name": "KERN Julia",
+            "country": "USA"
+          }
+        ]
+      },
+      "note": "Replaces 11.12.2026"
+    },
+    {
       "id": "alpine-131603",
       "codex": 5012,
       "sport": "alpine",
@@ -1545,72 +1551,23 @@
       }
     },
     {
-      "id": "xc-52100",
-      "codex": 580,
-      "sport": "xc",
-      "gender": "women",
-      "discipline": "5 km Heat Mass Start Free",
-      "venue": "Davos",
-      "country": "SUI",
-      "date": "2026-12-13",
-      "tz": "Europe/Zurich",
-      "starts": [
-        "2026-12-13T13:00:00Z"
-      ],
-      "watch": "US: YouTube & Ski & Snowboard World Cup (live).",
-      "results": {
-        "podium": [
-          {
-            "place": 1,
-            "name": "CARL Victoria",
-            "country": "GER"
-          },
-          {
-            "place": 2,
-            "name": "SVAHN Linn",
-            "country": "SWE"
-          },
-          {
-            "place": 3,
-            "name": "KERN Julia",
-            "country": "USA"
-          }
-        ]
-      }
-    },
-    {
-      "id": "xc-52101",
-      "codex": 15,
-      "sport": "xc",
+      "id": "alpine-135921",
+      "codex": 77,
+      "sport": "alpine",
       "gender": "men",
-      "discipline": "5 km Heat Mass Start Free",
-      "venue": "Davos",
-      "country": "SUI",
-      "date": "2026-12-13",
-      "tz": "Europe/Zurich",
+      "discipline": "Downhill",
+      "venue": "Val Gardena",
+      "country": "ITA",
+      "date": "2026-12-17",
+      "tz": "Europe/Rome",
       "starts": [
-        "2026-12-13T10:00:00Z"
+        "2026-12-17T11:00:00Z"
       ],
-      "watch": "US: YouTube & Ski & Snowboard World Cup (live).",
+      "watch": "US: Peacock (live). YouTube after 24h.",
       "results": {
-        "podium": [
-          {
-            "place": 1,
-            "name": "CYR Antoine",
-            "country": "CAN"
-          },
-          {
-            "place": 2,
-            "name": "REE Andreas Fjorden",
-            "country": "NOR"
-          },
-          {
-            "place": 3,
-            "name": "GRAZ Davide",
-            "country": "ITA"
-          }
-        ]
-      }
+        "podium": []
+      },
+      "note": "Replaces Beaver Creek 03.12.2026"
     },
     {
       "id": "alpine-131604",
@@ -1769,7 +1726,7 @@
       "date": "2026-12-20",
       "tz": "America/Denver",
       "starts": [
-        null
+        "2026-12-20T19:00:00Z"
       ],
       "watch": "",
       "results": {
@@ -1787,7 +1744,7 @@
       "date": "2026-12-20",
       "tz": "America/Denver",
       "starts": [
-        null
+        "2026-12-20T19:00:00Z"
       ],
       "watch": "",
       "results": {
@@ -1939,12 +1896,13 @@
       "date": "2027-01-01",
       "tz": "Europe/Paris",
       "starts": [
-        null
+        "2027-01-01T01:15:00Z"
       ],
       "watch": "US: YouTube & Ski & Snowboard World Cup (live).",
       "results": {
         "podium": []
       },
+      "qualId": "52110",
       "note": "Tour de Ski",
       "qualCodex": 581
     },
@@ -1959,12 +1917,13 @@
       "date": "2027-01-01",
       "tz": "Europe/Paris",
       "starts": [
-        null
+        "2027-01-01T13:15:00Z"
       ],
       "watch": "US: YouTube & Ski & Snowboard World Cup (live).",
       "results": {
         "podium": []
       },
+      "qualId": "52111",
       "note": "Tour de Ski",
       "qualCodex": 24
     },
@@ -1998,7 +1957,7 @@
       "date": "2027-01-02",
       "tz": "Europe/Paris",
       "starts": [
-        null
+        "2027-01-02T09:25:00Z"
       ],
       "watch": "US: YouTube & Ski & Snowboard World Cup (live).",
       "results": {
@@ -2017,7 +1976,7 @@
       "date": "2027-01-02",
       "tz": "Europe/Paris",
       "starts": [
-        null
+        "2027-01-02T13:15:00Z"
       ],
       "watch": "US: YouTube & Ski & Snowboard World Cup (live).",
       "results": {
@@ -2055,7 +2014,7 @@
       "date": "2027-01-03",
       "tz": "Europe/Paris",
       "starts": [
-        null
+        "2027-01-03T12:20:00Z"
       ],
       "watch": "US: YouTube & Ski & Snowboard World Cup (live).",
       "results": {
@@ -2074,7 +2033,7 @@
       "date": "2027-01-03",
       "tz": "Europe/Paris",
       "starts": [
-        null
+        "2027-01-03T14:30:00Z"
       ],
       "watch": "US: YouTube & Ski & Snowboard World Cup (live).",
       "results": {
@@ -2103,6 +2062,44 @@
       "note": "Night"
     },
     {
+      "id": "xc-52119",
+      "codex": 31,
+      "sport": "xc",
+      "gender": "men",
+      "discipline": "15 km Mass Start Classic",
+      "venue": "Oberstdorf",
+      "country": "GER",
+      "date": "2027-01-05",
+      "tz": "Europe/Berlin",
+      "starts": [
+        "2027-01-05T12:15:00Z"
+      ],
+      "watch": "US: YouTube & Ski & Snowboard World Cup (live).",
+      "results": {
+        "podium": []
+      },
+      "note": "Tour de Ski"
+    },
+    {
+      "id": "xc-52118",
+      "codex": 582,
+      "sport": "xc",
+      "gender": "women",
+      "discipline": "15 km Mass Start Classic",
+      "venue": "Oberstdorf",
+      "country": "GER",
+      "date": "2027-01-05",
+      "tz": "Europe/Berlin",
+      "starts": [
+        "2027-01-05T14:40:00Z"
+      ],
+      "watch": "US: YouTube & Ski & Snowboard World Cup (live).",
+      "results": {
+        "podium": []
+      },
+      "note": "Tour de Ski"
+    },
+    {
       "id": "alpine-131655",
       "codex": 5020,
       "sport": "alpine",
@@ -2123,44 +2120,6 @@
       "note": "Night"
     },
     {
-      "id": "xc-52118",
-      "codex": 582,
-      "sport": "xc",
-      "gender": "women",
-      "discipline": "15 km Mass Start Classic",
-      "venue": "Oberstdorf",
-      "country": "GER",
-      "date": "2027-01-05",
-      "tz": "Europe/Berlin",
-      "starts": [
-        null
-      ],
-      "watch": "US: YouTube & Ski & Snowboard World Cup (live).",
-      "results": {
-        "podium": []
-      },
-      "note": "Tour de Ski"
-    },
-    {
-      "id": "xc-52119",
-      "codex": 31,
-      "sport": "xc",
-      "gender": "men",
-      "discipline": "15 km Mass Start Classic",
-      "venue": "Oberstdorf",
-      "country": "GER",
-      "date": "2027-01-05",
-      "tz": "Europe/Berlin",
-      "starts": [
-        null
-      ],
-      "watch": "US: YouTube & Ski & Snowboard World Cup (live).",
-      "results": {
-        "podium": []
-      },
-      "note": "Tour de Ski"
-    },
-    {
       "id": "xc-52120",
       "codex": 32,
       "sport": "xc",
@@ -2171,7 +2130,7 @@
       "date": "2027-01-06",
       "tz": "Europe/Berlin",
       "starts": [
-        null
+        "2027-01-06T12:00:00Z"
       ],
       "watch": "US: YouTube & Ski & Snowboard World Cup (live).",
       "results": {
@@ -2190,7 +2149,7 @@
       "date": "2027-01-06",
       "tz": "Europe/Berlin",
       "starts": [
-        null
+        "2027-01-06T14:30:00Z"
       ],
       "watch": "US: YouTube & Ski & Snowboard World Cup (live).",
       "results": {
@@ -2235,24 +2194,6 @@
       }
     },
     {
-      "id": "freeski-19569",
-      "codex": 8048,
-      "sport": "freeski",
-      "gender": "women",
-      "discipline": "Big Air",
-      "venue": "Kreischberg",
-      "country": "AUT",
-      "date": "2027-01-08",
-      "tz": "Europe/Vienna",
-      "starts": [
-        null
-      ],
-      "watch": "",
-      "results": {
-        "podium": []
-      }
-    },
-    {
       "id": "xc-52122",
       "codex": 583,
       "sport": "xc",
@@ -2263,31 +2204,13 @@
       "date": "2027-01-08",
       "tz": "Europe/Rome",
       "starts": [
-        null
+        "2027-01-08T12:00:00Z"
       ],
       "watch": "US: YouTube & Ski & Snowboard World Cup (live).",
       "results": {
         "podium": []
       },
       "note": "Tour de Ski"
-    },
-    {
-      "id": "freeski-19568",
-      "codex": 8047,
-      "sport": "freeski",
-      "gender": "men",
-      "discipline": "Big Air",
-      "venue": "Kreischberg",
-      "country": "AUT",
-      "date": "2027-01-08",
-      "tz": "Europe/Vienna",
-      "starts": [
-        null
-      ],
-      "watch": "",
-      "results": {
-        "podium": []
-      }
     },
     {
       "id": "xc-52123",
@@ -2300,13 +2223,49 @@
       "date": "2027-01-08",
       "tz": "Europe/Rome",
       "starts": [
-        null
+        "2027-01-08T14:30:00Z"
       ],
       "watch": "US: YouTube & Ski & Snowboard World Cup (live).",
       "results": {
         "podium": []
       },
       "note": "Tour de Ski"
+    },
+    {
+      "id": "freeski-19569",
+      "codex": 8048,
+      "sport": "freeski",
+      "gender": "women",
+      "discipline": "Big Air",
+      "venue": "Kreischberg",
+      "country": "AUT",
+      "date": "2027-01-08",
+      "tz": "Europe/Vienna",
+      "starts": [
+        "2027-01-08T16:45:00Z"
+      ],
+      "watch": "",
+      "results": {
+        "podium": []
+      }
+    },
+    {
+      "id": "freeski-19568",
+      "codex": 8047,
+      "sport": "freeski",
+      "gender": "men",
+      "discipline": "Big Air",
+      "venue": "Kreischberg",
+      "country": "AUT",
+      "date": "2027-01-08",
+      "tz": "Europe/Vienna",
+      "starts": [
+        "2027-01-08T16:45:00Z"
+      ],
+      "watch": "",
+      "results": {
+        "podium": []
+      }
     },
     {
       "id": "alpine-131718",
@@ -2356,12 +2315,13 @@
       "date": "2027-01-09",
       "tz": "Europe/Rome",
       "starts": [
-        null
+        "2027-01-09T14:00:00Z"
       ],
       "watch": "US: YouTube & Ski & Snowboard World Cup (live).",
       "results": {
         "podium": []
       },
+      "qualId": "52124",
       "note": "Tour de Ski",
       "qualCodex": 35
     },
@@ -2376,12 +2336,13 @@
       "date": "2027-01-09",
       "tz": "Europe/Rome",
       "starts": [
-        null
+        "2027-01-09T14:00:00Z"
       ],
       "watch": "US: YouTube & Ski & Snowboard World Cup (live).",
       "results": {
         "podium": []
       },
+      "qualId": "52125",
       "note": "Tour de Ski",
       "qualCodex": 36
     },
@@ -2423,25 +2384,6 @@
       }
     },
     {
-      "id": "xc-52128",
-      "codex": 39,
-      "sport": "xc",
-      "gender": "women",
-      "discipline": "10 km Mass Start Free",
-      "venue": "Val di Fiemme",
-      "country": "ITA",
-      "date": "2027-01-10",
-      "tz": "Europe/Rome",
-      "starts": [
-        null
-      ],
-      "watch": "US: YouTube & Ski & Snowboard World Cup (live).",
-      "results": {
-        "podium": []
-      },
-      "note": "Tour de Ski"
-    },
-    {
       "id": "xc-52129",
       "codex": 40,
       "sport": "xc",
@@ -2452,7 +2394,26 @@
       "date": "2027-01-10",
       "tz": "Europe/Rome",
       "starts": [
-        null
+        "2027-01-10T11:35:00Z"
+      ],
+      "watch": "US: YouTube & Ski & Snowboard World Cup (live).",
+      "results": {
+        "podium": []
+      },
+      "note": "Tour de Ski"
+    },
+    {
+      "id": "xc-52128",
+      "codex": 39,
+      "sport": "xc",
+      "gender": "women",
+      "discipline": "10 km Mass Start Free",
+      "venue": "Val di Fiemme",
+      "country": "ITA",
+      "date": "2027-01-10",
+      "tz": "Europe/Rome",
+      "starts": [
+        "2027-01-10T14:40:00Z"
       ],
       "watch": "US: YouTube & Ski & Snowboard World Cup (live).",
       "results": {
@@ -2579,7 +2540,7 @@
       "date": "2027-01-16",
       "tz": "Europe/Zurich",
       "starts": [
-        null
+        "2027-01-16T12:30:00Z"
       ],
       "watch": "",
       "results": {
@@ -2597,7 +2558,7 @@
       "date": "2027-01-16",
       "tz": "Europe/Zurich",
       "starts": [
-        null
+        "2027-01-16T12:30:00Z"
       ],
       "watch": "",
       "results": {
@@ -2715,6 +2676,24 @@
       }
     },
     {
+      "id": "xc-52131",
+      "codex": 41,
+      "sport": "xc",
+      "gender": "mixed",
+      "discipline": "4×5 km Mixed Relay",
+      "venue": "Engadin",
+      "country": "SUI",
+      "date": "2027-01-22",
+      "tz": "Europe/Zurich",
+      "starts": [
+        "2027-01-22T14:15:00Z"
+      ],
+      "watch": "US: YouTube & Ski & Snowboard World Cup (live).",
+      "results": {
+        "podium": []
+      }
+    },
+    {
       "id": "freeski-19576",
       "codex": 8077,
       "sport": "freeski",
@@ -2725,7 +2704,7 @@
       "date": "2027-01-22",
       "tz": "Europe/Paris",
       "starts": [
-        null
+        "2027-01-22T17:00:00Z"
       ],
       "watch": "",
       "results": {
@@ -2743,27 +2722,9 @@
       "date": "2027-01-22",
       "tz": "Europe/Paris",
       "starts": [
-        null
+        "2027-01-22T17:00:00Z"
       ],
       "watch": "",
-      "results": {
-        "podium": []
-      }
-    },
-    {
-      "id": "xc-52131",
-      "codex": 41,
-      "sport": "xc",
-      "gender": "mixed",
-      "discipline": "4×5 km Mixed Relay",
-      "venue": "Engadin",
-      "country": "SUI",
-      "date": "2027-01-22",
-      "tz": "Europe/Zurich",
-      "starts": [
-        null
-      ],
-      "watch": "US: YouTube & Ski & Snowboard World Cup (live).",
       "results": {
         "podium": []
       }
@@ -2816,12 +2777,13 @@
       "date": "2027-01-23",
       "tz": "Europe/Zurich",
       "starts": [
-        null
+        "2027-01-23T14:15:00Z"
       ],
       "watch": "US: YouTube & Ski & Snowboard World Cup (live).",
       "results": {
         "podium": []
       },
+      "qualId": "52132",
       "qualCodex": 42
     },
     {
@@ -2835,12 +2797,13 @@
       "date": "2027-01-23",
       "tz": "Europe/Zurich",
       "starts": [
-        null
+        "2027-01-23T14:15:00Z"
       ],
       "watch": "US: YouTube & Ski & Snowboard World Cup (live).",
       "results": {
         "podium": []
       },
+      "qualId": "52133",
       "qualCodex": 43
     },
     {
@@ -2882,25 +2845,6 @@
       }
     },
     {
-      "id": "xc-52136",
-      "codex": 46,
-      "sport": "xc",
-      "gender": "women",
-      "discipline": "20 km Mass Start Free",
-      "venue": "Engadin",
-      "country": "SUI",
-      "date": "2027-01-24",
-      "tz": "Europe/Zurich",
-      "starts": [
-        null
-      ],
-      "watch": "US: YouTube & Ski & Snowboard World Cup (live).",
-      "results": {
-        "podium": []
-      },
-      "note": "St. Moritz–Surlej"
-    },
-    {
       "id": "xc-52137",
       "codex": 47,
       "sport": "xc",
@@ -2911,7 +2855,26 @@
       "date": "2027-01-24",
       "tz": "Europe/Zurich",
       "starts": [
-        null
+        "2027-01-24T10:30:00Z"
+      ],
+      "watch": "US: YouTube & Ski & Snowboard World Cup (live).",
+      "results": {
+        "podium": []
+      },
+      "note": "St. Moritz–Surlej"
+    },
+    {
+      "id": "xc-52136",
+      "codex": 46,
+      "sport": "xc",
+      "gender": "women",
+      "discipline": "20 km Mass Start Free",
+      "venue": "Engadin",
+      "country": "SUI",
+      "date": "2027-01-24",
+      "tz": "Europe/Zurich",
+      "starts": [
+        "2027-01-24T13:30:00Z"
       ],
       "watch": "US: YouTube & Ski & Snowboard World Cup (live).",
       "results": {
@@ -2979,24 +2942,6 @@
       }
     },
     {
-      "id": "xc-52138",
-      "codex": 584,
-      "sport": "xc",
-      "gender": "women",
-      "discipline": "10 km Interval Start Free",
-      "venue": "Toblach",
-      "country": "ITA",
-      "date": "2027-01-29",
-      "tz": "Europe/Rome",
-      "starts": [
-        null
-      ],
-      "watch": "US: YouTube & Ski & Snowboard World Cup (live).",
-      "results": {
-        "podium": []
-      }
-    },
-    {
       "id": "xc-52139",
       "codex": 48,
       "sport": "xc",
@@ -3007,7 +2952,25 @@
       "date": "2027-01-29",
       "tz": "Europe/Rome",
       "starts": [
-        null
+        "2027-01-29T12:00:00Z"
+      ],
+      "watch": "US: YouTube & Ski & Snowboard World Cup (live).",
+      "results": {
+        "podium": []
+      }
+    },
+    {
+      "id": "xc-52138",
+      "codex": 584,
+      "sport": "xc",
+      "gender": "women",
+      "discipline": "10 km Interval Start Free",
+      "venue": "Toblach",
+      "country": "ITA",
+      "date": "2027-01-29",
+      "tz": "Europe/Rome",
+      "starts": [
+        "2027-01-29T13:45:00Z"
       ],
       "watch": "US: YouTube & Ski & Snowboard World Cup (live).",
       "results": {
@@ -3063,12 +3026,13 @@
       "date": "2027-01-30",
       "tz": "Europe/Rome",
       "starts": [
-        null
+        "2027-01-30T13:15:00Z"
       ],
       "watch": "US: YouTube & Ski & Snowboard World Cup (live).",
       "results": {
         "podium": []
       },
+      "qualId": "52140",
       "qualCodex": 49
     },
     {
@@ -3082,31 +3046,14 @@
       "date": "2027-01-30",
       "tz": "Europe/Rome",
       "starts": [
-        null
+        "2027-01-30T13:15:00Z"
       ],
       "watch": "US: YouTube & Ski & Snowboard World Cup (live).",
       "results": {
         "podium": []
       },
+      "qualId": "52141",
       "qualCodex": 50
-    },
-    {
-      "id": "xc-52144",
-      "codex": 53,
-      "sport": "xc",
-      "gender": "women",
-      "discipline": "20 km Mass Start Classic",
-      "venue": "Toblach",
-      "country": "ITA",
-      "date": "2027-01-31",
-      "tz": "Europe/Rome",
-      "starts": [
-        null
-      ],
-      "watch": "US: YouTube & Ski & Snowboard World Cup (live).",
-      "results": {
-        "podium": []
-      }
     },
     {
       "id": "xc-52145",
@@ -3119,7 +3066,25 @@
       "date": "2027-01-31",
       "tz": "Europe/Rome",
       "starts": [
-        null
+        "2027-01-31T09:00:00Z"
+      ],
+      "watch": "US: YouTube & Ski & Snowboard World Cup (live).",
+      "results": {
+        "podium": []
+      }
+    },
+    {
+      "id": "xc-52144",
+      "codex": 53,
+      "sport": "xc",
+      "gender": "women",
+      "discipline": "20 km Mass Start Classic",
+      "venue": "Toblach",
+      "country": "ITA",
+      "date": "2027-01-31",
+      "tz": "Europe/Rome",
+      "starts": [
+        "2027-01-31T11:00:00Z"
       ],
       "watch": "US: YouTube & Ski & Snowboard World Cup (live).",
       "results": {
@@ -3137,12 +3102,13 @@
       "date": "2027-02-12",
       "tz": "Europe/Helsinki",
       "starts": [
-        null
+        "2027-02-12T16:00:00Z"
       ],
       "watch": "US: YouTube & Ski & Snowboard World Cup (live).",
       "results": {
         "podium": []
       },
+      "qualId": "52146",
       "qualCodex": 585
     },
     {
@@ -3156,31 +3122,14 @@
       "date": "2027-02-12",
       "tz": "Europe/Helsinki",
       "starts": [
-        null
+        "2027-02-12T16:00:00Z"
       ],
       "watch": "US: YouTube & Ski & Snowboard World Cup (live).",
       "results": {
         "podium": []
       },
+      "qualId": "52147",
       "qualCodex": 55
-    },
-    {
-      "id": "xc-52150",
-      "codex": 58,
-      "sport": "xc",
-      "gender": "women",
-      "discipline": "20 km Skiathlon Classic/Free",
-      "venue": "Lahti",
-      "country": "FIN",
-      "date": "2027-02-13",
-      "tz": "Europe/Helsinki",
-      "starts": [
-        null
-      ],
-      "watch": "US: YouTube & Ski & Snowboard World Cup (live).",
-      "results": {
-        "podium": []
-      }
     },
     {
       "id": "xc-52151",
@@ -3193,7 +3142,25 @@
       "date": "2027-02-13",
       "tz": "Europe/Helsinki",
       "starts": [
-        null
+        "2027-02-13T09:00:00Z"
+      ],
+      "watch": "US: YouTube & Ski & Snowboard World Cup (live).",
+      "results": {
+        "podium": []
+      }
+    },
+    {
+      "id": "xc-52150",
+      "codex": 58,
+      "sport": "xc",
+      "gender": "women",
+      "discipline": "20 km Skiathlon Classic/Free",
+      "venue": "Lahti",
+      "country": "FIN",
+      "date": "2027-02-13",
+      "tz": "Europe/Helsinki",
+      "starts": [
+        "2027-02-13T12:00:00Z"
       ],
       "watch": "US: YouTube & Ski & Snowboard World Cup (live).",
       "results": {
@@ -3211,7 +3178,7 @@
       "date": "2027-02-14",
       "tz": "Europe/Helsinki",
       "starts": [
-        null
+        "2027-02-14T10:00:00Z"
       ],
       "watch": "US: YouTube & Ski & Snowboard World Cup (live).",
       "results": {
@@ -3229,7 +3196,7 @@
       "date": "2027-02-14",
       "tz": "Europe/Helsinki",
       "starts": [
-        null
+        "2027-02-14T12:40:00Z"
       ],
       "watch": "US: YouTube & Ski & Snowboard World Cup (live).",
       "results": {
@@ -3283,7 +3250,7 @@
       "date": "2027-02-18",
       "tz": "America/Edmonton",
       "starts": [
-        null
+        "2027-02-18T17:00:00Z"
       ],
       "watch": "",
       "results": {
@@ -3301,7 +3268,7 @@
       "date": "2027-02-18",
       "tz": "America/Edmonton",
       "starts": [
-        null
+        "2027-02-18T17:00:00Z"
       ],
       "watch": "",
       "results": {
@@ -3499,7 +3466,7 @@
       "date": "2027-02-27",
       "tz": "America/Denver",
       "starts": [
-        null
+        "2027-02-27T16:30:00Z"
       ],
       "watch": "",
       "results": {
@@ -3517,7 +3484,7 @@
       "date": "2027-02-27",
       "tz": "America/Denver",
       "starts": [
-        null
+        "2027-02-27T16:30:00Z"
       ],
       "watch": "",
       "results": {
@@ -3571,7 +3538,7 @@
       "date": "2027-02-28",
       "tz": "America/Denver",
       "starts": [
-        null
+        "2027-02-28T20:00:00Z"
       ],
       "watch": "",
       "results": {
@@ -3589,7 +3556,7 @@
       "date": "2027-02-28",
       "tz": "America/Denver",
       "starts": [
-        null
+        "2027-02-28T20:00:00Z"
       ],
       "watch": "",
       "results": {
@@ -3671,22 +3638,22 @@
       }
     },
     {
-      "id": "alpine-narvik-20270312-dh",
+      "id": "alpine-131683",
+      "codex": 5057,
       "sport": "alpine",
       "gender": "women",
       "discipline": "Downhill",
-      "venue": "Narvik",
+      "venue": "Kvitfjell",
       "country": "NOR",
       "date": "2027-03-12",
       "tz": "Europe/Oslo",
       "starts": [
-        null
+        "2027-03-12T10:00:00Z"
       ],
       "watch": "US: Peacock (live). YouTube after 24h.",
       "results": {
         "podium": []
-      },
-      "note": "Venue TBC"
+      }
     },
     {
       "id": "alpine-131748",
@@ -3708,24 +3675,6 @@
       }
     },
     {
-      "id": "alpine-narvik-20270313-sg",
-      "sport": "alpine",
-      "gender": "women",
-      "discipline": "Super-G",
-      "venue": "Narvik",
-      "country": "NOR",
-      "date": "2027-03-13",
-      "tz": "Europe/Oslo",
-      "starts": [
-        null
-      ],
-      "watch": "US: Peacock (live). YouTube after 24h.",
-      "results": {
-        "podium": []
-      },
-      "note": "Venue TBC"
-    },
-    {
       "id": "xc-52154",
       "codex": 586,
       "sport": "xc",
@@ -3736,9 +3685,27 @@
       "date": "2027-03-13",
       "tz": "Europe/Oslo",
       "starts": [
-        null
+        "2027-03-13T09:30:00Z"
       ],
       "watch": "US: YouTube & Ski & Snowboard World Cup (live).",
+      "results": {
+        "podium": []
+      }
+    },
+    {
+      "id": "alpine-131684",
+      "codex": 5058,
+      "sport": "alpine",
+      "gender": "women",
+      "discipline": "Super-G",
+      "venue": "Kvitfjell",
+      "country": "NOR",
+      "date": "2027-03-13",
+      "tz": "Europe/Oslo",
+      "starts": [
+        "2027-03-13T10:00:00Z"
+      ],
+      "watch": "US: Peacock (live). YouTube after 24h.",
       "results": {
         "podium": []
       }
@@ -3755,7 +3722,7 @@
       "tz": "Europe/Stockholm",
       "starts": [
         "2027-03-14T08:30:00Z",
-        "2027-03-14T12:00:00Z"
+        "2027-03-14T11:30:00Z"
       ],
       "watch": "US: Peacock (live). YouTube after 24h.",
       "results": {
@@ -3773,7 +3740,7 @@
       "date": "2027-03-14",
       "tz": "Europe/Oslo",
       "starts": [
-        null
+        "2027-03-14T10:30:00Z"
       ],
       "watch": "US: YouTube & Ski & Snowboard World Cup (live).",
       "results": {
@@ -3791,12 +3758,13 @@
       "date": "2027-03-16",
       "tz": "Europe/Oslo",
       "starts": [
-        null
+        "2027-03-16T15:15:00Z"
       ],
       "watch": "US: YouTube & Ski & Snowboard World Cup (live).",
       "results": {
         "podium": []
       },
+      "qualId": "52156",
       "qualCodex": 587
     },
     {
@@ -3810,31 +3778,14 @@
       "date": "2027-03-16",
       "tz": "Europe/Oslo",
       "starts": [
-        null
+        "2027-03-16T15:15:00Z"
       ],
       "watch": "US: YouTube & Ski & Snowboard World Cup (live).",
       "results": {
         "podium": []
       },
+      "qualId": "52157",
       "qualCodex": 63
-    },
-    {
-      "id": "xc-52160",
-      "codex": 588,
-      "sport": "xc",
-      "gender": "women",
-      "discipline": "10 km Interval Start Free",
-      "venue": "Ulricehamn",
-      "country": "SWE",
-      "date": "2027-03-19",
-      "tz": "Europe/Stockholm",
-      "starts": [
-        null
-      ],
-      "watch": "US: YouTube & Ski & Snowboard World Cup (live).",
-      "results": {
-        "podium": []
-      }
     },
     {
       "id": "xc-52161",
@@ -3847,12 +3798,70 @@
       "date": "2027-03-19",
       "tz": "Europe/Stockholm",
       "starts": [
-        null
+        "2027-03-19T10:30:00Z"
       ],
       "watch": "US: YouTube & Ski & Snowboard World Cup (live).",
       "results": {
         "podium": []
       }
+    },
+    {
+      "id": "xc-52160",
+      "codex": 588,
+      "sport": "xc",
+      "gender": "women",
+      "discipline": "10 km Interval Start Free",
+      "venue": "Ulricehamn",
+      "country": "SWE",
+      "date": "2027-03-19",
+      "tz": "Europe/Stockholm",
+      "starts": [
+        "2027-03-19T12:45:00Z"
+      ],
+      "watch": "US: YouTube & Ski & Snowboard World Cup (live).",
+      "results": {
+        "podium": []
+      }
+    },
+    {
+      "id": "xc-52164",
+      "codex": 69,
+      "sport": "xc",
+      "gender": "women",
+      "discipline": "1.3 km Sprint Free",
+      "venue": "Ulricehamn",
+      "country": "SWE",
+      "date": "2027-03-20",
+      "tz": "Europe/Stockholm",
+      "starts": [
+        "2027-03-20T11:45:00Z"
+      ],
+      "watch": "US: YouTube & Ski & Snowboard World Cup (live).",
+      "results": {
+        "podium": []
+      },
+      "qualId": "52162",
+      "qualCodex": 67
+    },
+    {
+      "id": "xc-52165",
+      "codex": 70,
+      "sport": "xc",
+      "gender": "men",
+      "discipline": "1.3 km Sprint Free",
+      "venue": "Ulricehamn",
+      "country": "SWE",
+      "date": "2027-03-20",
+      "tz": "Europe/Stockholm",
+      "starts": [
+        "2027-03-20T11:45:00Z"
+      ],
+      "watch": "US: YouTube & Ski & Snowboard World Cup (live).",
+      "results": {
+        "podium": []
+      },
+      "qualId": "52163",
+      "qualCodex": 68
     },
     {
       "id": "alpine-131690",
@@ -3893,42 +3902,40 @@
       "note": "Finals"
     },
     {
-      "id": "xc-52164",
-      "codex": 69,
-      "sport": "xc",
-      "gender": "women",
-      "discipline": "1.3 km Sprint Free",
-      "venue": "Ulricehamn",
-      "country": "SWE",
-      "date": "2027-03-20",
-      "tz": "Europe/Stockholm",
-      "starts": [
-        null
-      ],
-      "watch": "US: YouTube & Ski & Snowboard World Cup (live).",
-      "results": {
-        "podium": []
-      },
-      "qualCodex": 67
-    },
-    {
-      "id": "xc-52165",
-      "codex": 70,
+      "id": "xc-52167",
+      "codex": 72,
       "sport": "xc",
       "gender": "men",
-      "discipline": "1.3 km Sprint Free",
+      "discipline": "20 km Mass Start Classic",
       "venue": "Ulricehamn",
       "country": "SWE",
-      "date": "2027-03-20",
+      "date": "2027-03-21",
       "tz": "Europe/Stockholm",
       "starts": [
-        null
+        "2027-03-21T11:00:00Z"
       ],
       "watch": "US: YouTube & Ski & Snowboard World Cup (live).",
       "results": {
         "podium": []
-      },
-      "qualCodex": 68
+      }
+    },
+    {
+      "id": "xc-52166",
+      "codex": 71,
+      "sport": "xc",
+      "gender": "women",
+      "discipline": "20 km Mass Start Classic",
+      "venue": "Ulricehamn",
+      "country": "SWE",
+      "date": "2027-03-21",
+      "tz": "Europe/Stockholm",
+      "starts": [
+        "2027-03-21T13:30:00Z"
+      ],
+      "watch": "US: YouTube & Ski & Snowboard World Cup (live).",
+      "results": {
+        "podium": []
+      }
     },
     {
       "id": "alpine-131691",
@@ -3967,42 +3974,6 @@
         "podium": []
       },
       "note": "Finals"
-    },
-    {
-      "id": "xc-52166",
-      "codex": 71,
-      "sport": "xc",
-      "gender": "women",
-      "discipline": "20 km Mass Start Classic",
-      "venue": "Ulricehamn",
-      "country": "SWE",
-      "date": "2027-03-21",
-      "tz": "Europe/Stockholm",
-      "starts": [
-        null
-      ],
-      "watch": "US: YouTube & Ski & Snowboard World Cup (live).",
-      "results": {
-        "podium": []
-      }
-    },
-    {
-      "id": "xc-52167",
-      "codex": 72,
-      "sport": "xc",
-      "gender": "men",
-      "discipline": "20 km Mass Start Classic",
-      "venue": "Ulricehamn",
-      "country": "SWE",
-      "date": "2027-03-21",
-      "tz": "Europe/Stockholm",
-      "starts": [
-        null
-      ],
-      "watch": "US: YouTube & Ski & Snowboard World Cup (live).",
-      "results": {
-        "podium": []
-      }
     },
     {
       "id": "alpine-131693",
@@ -4167,7 +4138,7 @@
       "date": "2027-04-03",
       "tz": "Europe/Zurich",
       "starts": [
-        null
+        "2027-04-03T08:30:00Z"
       ],
       "watch": "",
       "results": {
@@ -4185,7 +4156,7 @@
       "date": "2027-04-03",
       "tz": "Europe/Zurich",
       "starts": [
-        null
+        "2027-04-03T08:30:00Z"
       ],
       "watch": "",
       "results": {
@@ -4203,7 +4174,7 @@
       "date": "2027-04-04",
       "tz": "Europe/Zurich",
       "starts": [
-        null
+        "2027-04-04T11:30:00Z"
       ],
       "watch": "",
       "results": {
@@ -4221,7 +4192,7 @@
       "date": "2027-04-04",
       "tz": "Europe/Zurich",
       "starts": [
-        null
+        "2027-04-04T11:30:00Z"
       ],
       "watch": "",
       "results": {

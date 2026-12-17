@@ -10,6 +10,13 @@ Clock times in that feed are venue-local. They are converted to UTC with
 the venue IANA zone, so the 25 Oct 2026 Europe DST fallback is applied.
 Each race stores those UTC instants. `tz` is the venue zone (TBA days and
 the conversion), not the zone the page displays.
+
+FIS does not cancel a race with STATUS:CANCELLED. Every row in the
+2026/27 World Cup feeds uses STATUS:FREE, which is a busy flag. A
+cancelled race starts DESCRIPTION with "Cancelled" or
+"Cancelled: rescheduled to …". A makeup race starts with "Replaces: …"
+and is a normal race with that note. STATUS:CANCELLED is still dropped,
+in case the feed switches to the iCal value.
 """
 
 from __future__ import annotations
@@ -20,7 +27,7 @@ import sys
 import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -122,6 +129,25 @@ def unescape(value: str) -> str:
     )
 
 
+def calendar_flags(ev: dict[str, str]) -> tuple[bool, str | None]:
+    """Whether FIS cancelled this row, and the makeup note when it replaces one.
+
+    Cancellation lives in the description. STATUS is FREE on a cancelled
+    row and on a live one, so it cannot be the signal. A leading
+    "Cancelled" or "Canceled" (with or without ": rescheduled to …") drops
+    the row. "Replaces: …" keeps it and becomes the note.
+    """
+    desc = ev.get("DESCRIPTION", "").lstrip()
+    first = desc.split("\n", 1)[0].strip()
+    status = ev.get("STATUS", "").strip().upper()
+    if status == "CANCELLED" or re.match(r"(?i)cancell?ed\b", first):
+        return True, None
+    replaced = re.match(r"(?i)replaces:\s*(.+)$", first)
+    if replaced:
+        return False, "Replaces " + replaced.group(1).strip()
+    return False, None
+
+
 def events(text: str) -> list[dict[str, str]]:
     out = []
     for block in re.findall(r"BEGIN:VEVENT(.*?)END:VEVENT", unfold(text), re.S):
@@ -141,6 +167,34 @@ def to_utc(local_date: str, hhmm: str, tz_name: str) -> str:
     year, month, day = map(int, local_date.split("-"))
     local = datetime(year, month, day, hour, minute, tzinfo=ZoneInfo(tz_name))
     return local.astimezone(ZoneInfo("UTC")).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def utc_matches(summary: str, local_hhmm: str, date: str, tz_name: str, start: str, stamp: str) -> None:
+    """Require the venue clock and FIS DTSTART to be the same instant.
+
+    Alberta has been on permanent UTC-6 (Alberta Time) since 2026-11-01.
+    FIS still stamps some Calgary clocks an hour later, which is the old
+    winter Mountain offset. Those rows keep the wall clock. Any other
+    disagreement is a bad zone or a bad feed and stops the rebuild.
+    """
+    got = datetime.strptime(start, "%Y-%m-%dT%H:%M:%SZ").strftime("%Y%m%dT%H%M%SZ")
+    if got == stamp:
+        return
+    got_dt = datetime.strptime(got, "%Y%m%dT%H%M%SZ").replace(tzinfo=ZoneInfo("UTC"))
+    stamp_dt = datetime.strptime(stamp, "%Y%m%dT%H%M%SZ").replace(tzinfo=ZoneInfo("UTC"))
+    if (
+        tz_name == "America/Edmonton"
+        and date >= "2026-11-01"
+        and stamp_dt - got_dt == timedelta(hours=1)
+    ):
+        print(
+            f"warning: {summary} wall {local_hhmm} {date} {tz_name} -> {got}, "
+            f"FIS DTSTART {stamp} still uses the old Mountain offset; keeping the wall clock"
+        )
+        return
+    raise SystemExit(
+        f"UTC mismatch {summary}: local {local_hhmm} {date} {tz_name} -> {got}, FIS DTSTART {stamp}"
+    )
 
 
 def local_date_from_utc(utc_stamp: str, tz_name: str) -> str:
@@ -166,7 +220,10 @@ def pretty_xc(event: str) -> str:
     return name
 
 
-def parse_alpine(ev: dict[str, str]) -> dict:
+def parse_alpine(ev: dict[str, str]) -> dict | None:
+    cancelled, replaces = calendar_flags(ev)
+    if cancelled:
+        return None
     desc = ev.get("DESCRIPTION", "")
     summary = ev.get("SUMMARY", "")
     if "Category: World Cup" not in desc:
@@ -192,13 +249,9 @@ def parse_alpine(ev: dict[str, str]) -> dict:
         starts.append(to_utc(date, run2.group(1), tz_name))
     elif run2:
         starts.append(to_utc(date, run2.group(1), tz_name))
-    expected = ev["DTSTART"]
-    got = datetime.strptime(starts[0], "%Y-%m-%dT%H:%M:%SZ").strftime("%Y%m%dT%H%M%SZ")
-    if got != expected:
-        raise SystemExit(
-            f"UTC mismatch {venue} {raw_event} {gender}: local {run1.group(1)} {date} "
-            f"{tz_name} -> {got}, FIS DTSTART {expected}"
-        )
+    utc_matches(
+        f"{venue} {raw_event} {gender}", run1.group(1), date, tz_name, starts[0], ev["DTSTART"]
+    )
     notes = []
     if desc.startswith("Night event") or "\nNight event" in desc or desc.startswith("Night"):
         notes.append("Night")
@@ -209,6 +262,8 @@ def parse_alpine(ev: dict[str, str]) -> dict:
         notes.append("Opening")
     if venue == "Sun Valley":
         notes.append("Finals")
+    if replaces:
+        notes.append(replaces)
     race_id = ev["UID"].replace("AL", "")
     race = {
         "id": f"alpine-{race_id}",
@@ -244,12 +299,7 @@ def xc_when(ev: dict[str, str], tz_name: str) -> tuple[str, str | None]:
             raise SystemExit(f"timed xc missing a UTC start: {summary} ({stamp})")
         date = local_date_from_utc(stamp, tz_name)
         start = to_utc(date, run1.group(1), tz_name)
-        got = datetime.strptime(start, "%Y-%m-%dT%H:%M:%SZ").strftime("%Y%m%dT%H%M%SZ")
-        if got != stamp:
-            raise SystemExit(
-                f"UTC mismatch {summary}: local {run1.group(1)} {date} "
-                f"{tz_name} -> {got}, FIS DTSTART {stamp}"
-            )
+        utc_matches(summary, run1.group(1), date, tz_name, start, stamp)
         return date, start
     if not re.fullmatch(r"\d{8}", stamp):
         raise SystemExit(f"expected a date-only xc start, got {stamp} for {summary}")
@@ -259,6 +309,9 @@ def xc_when(ev: dict[str, str], tz_name: str) -> tuple[str, str | None]:
 def parse_xc_rows(evs: list[dict[str, str]]) -> list[dict]:
     grouped: dict[tuple, dict] = {}
     for ev in evs:
+        cancelled, replaces = calendar_flags(ev)
+        if cancelled:
+            continue
         desc = ev.get("DESCRIPTION", "")
         summary = ev.get("SUMMARY", "")
         if "Overall Standings" in summary or "Overall Standings" in desc:
@@ -292,9 +345,13 @@ def parse_xc_rows(evs: list[dict[str, str]]) -> list[dict]:
                 "start": start,
                 "stage": "Stage World Cup" in desc,
                 "mass_engadin": venue == "Engadin" and "Mass Start" in base,
+                "replaces": replaces or (row or {}).get("replaces"),
             }
-        elif qual_uid:
-            row["qual_uid"] = qual_uid
+        else:
+            if qual_uid:
+                row["qual_uid"] = qual_uid
+            if replaces and not row.get("replaces"):
+                row["replaces"] = replaces
     races = []
     for row in grouped.values():
         notes = []
@@ -302,6 +359,8 @@ def parse_xc_rows(evs: list[dict[str, str]]) -> list[dict]:
             notes.append("Tour de Ski")
         if row["mass_engadin"]:
             notes.append("St. Moritz–Surlej")
+        if row.get("replaces"):
+            notes.append(row["replaces"])
         race = {
             "id": f"xc-{row['uid']}",
             "sport": "xc",
@@ -332,6 +391,9 @@ FREESKI_EVENT = {
 
 def parse_freeski(ev: dict[str, str]) -> dict | None:
     """Halfpipe, slopestyle, and big air only. Qualification is its own FIS race."""
+    cancelled, replaces = calendar_flags(ev)
+    if cancelled:
+        return None
     desc = ev.get("DESCRIPTION", "")
     summary = ev.get("SUMMARY", "")
     if "Category: World Cup" not in desc:
@@ -357,19 +419,16 @@ def parse_freeski(ev: dict[str, str]) -> dict | None:
             raise SystemExit(f"timed freeski missing a UTC start: {summary}")
         date = local_date_from_utc(stamp, tz_name)
         starts = [to_utc(date, run1.group(1), tz_name)]
-        got = datetime.strptime(starts[0], "%Y-%m-%dT%H:%M:%SZ").strftime("%Y%m%dT%H%M%SZ")
-        if got != stamp:
-            raise SystemExit(
-                f"UTC mismatch {venue} {raw_event} {gender}: local {run1.group(1)} {date} "
-                f"{tz_name} -> {got}, FIS DTSTART {stamp}"
-            )
+        utc_matches(
+            f"{venue} {raw_event} {gender}", run1.group(1), date, tz_name, starts[0], stamp
+        )
     else:
         if not re.fullmatch(r"\d{8}", stamp):
             raise SystemExit(f"expected a date-only freeski start, got {stamp} for {summary}")
         date = f"{stamp[0:4]}-{stamp[4:6]}-{stamp[6:8]}"
         starts = [None]
     discipline = FREESKI_EVENT[base] + (" Qualification" if qualification else "")
-    return {
+    race = {
         "id": f"freeski-{ev['UID'].replace('FS', '')}",
         "sport": "freeski",
         "gender": gender,
@@ -382,27 +441,51 @@ def parse_freeski(ev: dict[str, str]) -> dict | None:
         "watch": "",
         "results": {"podium": []},
     }
+    if replaces:
+        race["note"] = replaces
+    return race
+
+
+SECTOR = {"alpine": "AL", "xc": "CC", "freeski": "FS"}
 
 
 def fetch_codex(race_id: str) -> int:
-    number = race_id.split("-", 1)[1]
-    url = f"https://www.fis-ski.com/DB/general/results.html?sectorcode=FS&raceid={number}"
+    sport, number = race_id.split("-", 1)
+    sector = SECTOR.get(sport)
+    if not sector or not number.isdigit():
+        raise SystemExit(f"no codex lookup for {race_id}")
+    url = (
+        "https://www.fis-ski.com/DB/general/results.html"
+        f"?sectorcode={sector}&raceid={number}"
+    )
     match = re.search(r'"competitionCodex"\s*:\s*(\d+)', fetch(url))
     if not match:
-        raise SystemExit(f"no freeski codex for {race_id}")
+        raise SystemExit(f"no codex for {race_id}")
     codex = int(match.group(1))
     if not 0 <= codex <= 9999:
-        raise SystemExit(f"freeski codex out of range for {race_id}: {codex}")
+        raise SystemExit(f"codex out of range for {race_id}: {codex}")
     return codex
 
 
-def narvik() -> list[dict]:
-    """On the women's calendar PDF, not yet a timed row in the FIS database."""
+def narvik(existing: list[dict] | None = None) -> list[dict]:
+    """Women's 12–13 Mar 2027 speed races until FIS names a venue.
+
+    The calendar PDF listed them as Narvik, venue TBC. Once the feed has
+    a women's downhill on 12 Mar and a women's super-G on 13 Mar, those
+    rows replace the placeholders.
+    """
+    covered = {
+        (race.get("date"), race.get("discipline"))
+        for race in existing or []
+        if race.get("sport") == "alpine" and race.get("gender") == "women"
+    }
     races = []
     for date, discipline, slug in (
         ("2027-03-12", "Downhill", "dh"),
         ("2027-03-13", "Super-G", "sg"),
     ):
+        if (date, discipline) in covered:
+            continue
         races.append(
             {
                 "id": f"alpine-narvik-2027{date[5:7]}{date[8:10]}-{slug}",
@@ -422,31 +505,67 @@ def narvik() -> list[dict]:
     return races
 
 
-def remembered() -> tuple[dict[str, int], dict[str, list], dict[str, int]]:
-    """Keep codex, qualification codex, and podiums. A rebuild does not refetch them."""
+def previous_races() -> list[dict]:
+    """Races already in races.json. A missing or broken file starts from empty."""
     if not OUT.exists():
-        return {}, {}, {}
+        return []
     try:
         old = json.loads(OUT.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError):
-        return {}, {}, {}
+        return []
+    races = old.get("races", [])
+    if not isinstance(races, list):
+        return []
+    return [race for race in races if isinstance(race, dict) and race.get("id")]
+
+
+def stored_results(race: dict) -> dict | None:
+    """Podiums and any other stored result fields. An empty podium is not one."""
+    results = race.get("results")
+    if not isinstance(results, dict):
+        return None
+    podium = results.get("podium")
+    has_podium = isinstance(podium, list) and len(podium) > 0
+    if has_podium or any(key != "podium" for key in results):
+        return results
+    return None
+
+
+def remembered(old: list[dict] | None = None) -> tuple[dict[str, int], dict[str, dict], dict[str, int]]:
+    """Keep codex, qualification codex, and stored results. A rebuild does not refetch them."""
+    if old is None:
+        old = previous_races()
     codex: dict[str, int] = {}
-    podiums: dict[str, list] = {}
+    results: dict[str, dict] = {}
     qual: dict[str, int] = {}
-    for race in old.get("races", []):
+    for race in old:
         number = race.get("codex")
         if isinstance(number, int) and 0 <= number <= 9999:
             codex[race["id"]] = number
         qual_number = race.get("qualCodex")
         if isinstance(qual_number, int) and 0 <= qual_number <= 9999:
             qual[race["id"]] = qual_number
-        podium = race.get("results", {}).get("podium")
-        if isinstance(podium, list) and podium:
-            podiums[race["id"]] = podium
-    return codex, podiums, qual
+        stored = stored_results(race)
+        if stored is not None:
+            results[race["id"]] = stored
+    return codex, results, qual
 
 
-def with_memory(race: dict, codex: dict[str, int], podiums: dict[str, list], qual: dict[str, int]) -> dict:
+def keep_results(races: list[dict], previous: list[dict]) -> list[dict]:
+    """A race that left the feed but already has results stays, results and all."""
+    seen = {race["id"] for race in races}
+    kept = list(races)
+    for old in previous:
+        if old["id"] in seen:
+            continue
+        if stored_results(old) is None:
+            continue
+        kept.append(old)
+        print(f"kept {old['id']} with results after it left the calendar")
+    return kept
+
+
+def with_memory(race: dict, codex: dict[str, int], results: dict[str, dict], qual: dict[str, int]) -> dict:
     out: dict = {}
     for key, value in race.items():
         out[key] = value
@@ -454,8 +573,8 @@ def with_memory(race: dict, codex: dict[str, int], podiums: dict[str, list], qua
             out["codex"] = codex[race["id"]]
     if race["id"] in qual:
         out["qualCodex"] = qual[race["id"]]
-    if race["id"] in podiums:
-        out["results"] = {"podium": podiums[race["id"]]}
+    if race["id"] in results:
+        out["results"] = results[race["id"]]
     return out
 
 
@@ -465,18 +584,42 @@ def sort_key(race: dict) -> tuple:
     return (race["date"], first, gender_order[race["gender"]], race["sport"], race["discipline"], race["id"])
 
 
+def needs_codex(race_id: str) -> bool:
+    sport, number = race_id.split("-", 1)
+    return sport in SECTOR and number.isdigit()
+
+
 def main() -> None:
-    alpine = [parse_alpine(ev) for ev in events(fetch(ICAL["alpine"]))]
-    xc = parse_xc_rows(events(fetch(ICAL["xc"])))
-    freeski = [race for race in (parse_freeski(ev) for ev in events(fetch(ICAL["freeski"]))) if race]
-    codex, podiums, qual = remembered()
-    missing = [race["id"] for race in freeski if race["id"] not in codex]
+    previous = previous_races()
+    alpine_events = events(fetch(ICAL["alpine"]))
+    xc_events = events(fetch(ICAL["xc"]))
+    freeski_events = events(fetch(ICAL["freeski"]))
+    for label, feed in (("alpine", alpine_events), ("xc", xc_events), ("freeski", freeski_events)):
+        skipped = [ev.get("UID", "") for ev in feed if calendar_flags(ev)[0]]
+        if skipped:
+            print(f"skipped cancelled {label}: {', '.join(skipped)}")
+    alpine = [race for race in (parse_alpine(ev) for ev in alpine_events) if race]
+    xc = parse_xc_rows(xc_events)
+    freeski = [race for race in (parse_freeski(ev) for ev in freeski_events) if race]
+    codex, stored, qual = remembered(previous)
+    built = alpine + xc + freeski
+    built += narvik(built)
+    missing = [race["id"] for race in built if needs_codex(race["id"]) and race["id"] not in codex]
     if missing:
         with ThreadPoolExecutor(max_workers=8) as pool:
             futures = {pool.submit(fetch_codex, race_id): race_id for race_id in missing}
             for future in as_completed(futures):
                 codex[futures[future]] = future.result()
-    races = [with_memory(race, codex, podiums, qual) for race in alpine + xc + freeski + narvik()]
+    races = [with_memory(race, codex, stored, qual) for race in built]
+    for race in races:
+        previous_results = stored.get(race["id"])
+        if previous_results is not None and race.get("results") != previous_results:
+            raise SystemExit(f"stored results were dropped for {race['id']}")
+    if previous and len(built) < int(len(previous) * 0.85):
+        raise SystemExit(
+            f"calendar shrank from {len(previous)} to {len(built)}; refusing to overwrite"
+        )
+    races = keep_results(races, previous)
     races.sort(key=sort_key)
     ids = [r["id"] for r in races]
     if len(ids) != len(set(ids)):
@@ -487,30 +630,26 @@ def main() -> None:
 
     men = count("alpine", "men")
     women = count("alpine", "women")
-    if men != 43 or women != 40:
-        raise SystemExit(f"alpine counts men={men} women={women}, expected 43 and 40")
+    # The published season plan was 43 men and 40 women. Cancellations and
+    # makeup races move those totals, so an exact match would stop the daily
+    # refresh. The floor only rejects a truncated feed.
+    if men < 35 or women < 30 or count("xc") < 45 or len(built) < 150:
+        raise SystemExit(
+            f"calendar too small alpine men={men} women={women} xc={count('xc')} built={len(built)}"
+        )
 
     by_disc: dict[tuple, int] = {}
     for r in races:
         if r["sport"] != "alpine":
             continue
         by_disc[(r["gender"], r["discipline"])] = by_disc.get((r["gender"], r["discipline"]), 0) + 1
-    expected = {
-        ("men", "Downhill"): 10,
-        ("men", "Super-G"): 10,
-        ("men", "Giant Slalom"): 10,
-        ("men", "Slalom"): 13,
-        ("women", "Downhill"): 9,
-        ("women", "Super-G"): 9,
-        ("women", "Giant Slalom"): 12,
-        ("women", "Slalom"): 10,
-    }
-    if by_disc != expected:
-        raise SystemExit(f"discipline counts {by_disc} != {expected}")
+    print(f"alpine disciplines {by_disc}")
 
     freeski_rows = [r for r in races if r["sport"] == "freeski"]
-    if len(freeski_rows) != 52:
-        raise SystemExit(f"freeski count {len(freeski_rows)}, expected 52")
+    # Halfpipe, slopestyle, and big air were 52 rows. A later cancellation
+    # should still publish. The floor rejects a truncated freeski feed.
+    if len(freeski_rows) < 40:
+        raise SystemExit(f"freeski count {len(freeski_rows)}, below the safe floor")
     fs_disc: dict[tuple, int] = {}
     fs_codex: set[int] = set()
     timed = 0
@@ -523,18 +662,7 @@ def main() -> None:
         fs_codex.add(race["codex"])
         if any(race["starts"]):
             timed += 1
-    fs_expected = {}
-    for gender in ("women", "men"):
-        fs_expected[(gender, "Halfpipe")] = 5
-        fs_expected[(gender, "Halfpipe Qualification")] = 5
-        fs_expected[(gender, "Slopestyle")] = 4
-        fs_expected[(gender, "Slopestyle Qualification")] = 4
-        fs_expected[(gender, "Big Air")] = 4
-        fs_expected[(gender, "Big Air Qualification")] = 4
-    if fs_disc != fs_expected:
-        raise SystemExit(f"freeski disciplines {fs_disc} != {fs_expected}")
-    if timed != 2:
-        raise SystemExit(f"expected 2 timed freeski finals, got {timed}")
+    print(f"freeski disciplines {fs_disc} timed={timed}")
 
     tba = [r for r in races if any(s is None for s in r["starts"])]
     payload = {
