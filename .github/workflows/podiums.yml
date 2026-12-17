@@ -1,10 +1,12 @@
-name: Update podiums
+name: Update calendar and podiums
 
 on:
   schedule:
     # Every 15 minutes on race day. The script skips the network unless a race is in its results window.
     - cron: "*/15 * * * *"
-    # Once a day, pick up a podium that was posted after that window.
+    # European morning. Makeup races, new start times, and cancellations land before the session.
+    - cron: "15 6 * * *"
+    # Once a day, pick up a podium that was posted after the results window, and refresh the calendar again.
     - cron: "30 23 * * *"
   workflow_dispatch:
 
@@ -21,6 +23,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Refresh race calendar
+        # The 15-minute job only fills podiums. A full calendar fetch runs on the daily crons and on a manual run.
+        if: github.event_name != 'schedule' || github.event.schedule != '*/15 * * * *'
+        run: python scripts/build_races.py
       - name: Fetch podiums
         run: |
           if [ "${{ github.event_name }}" = "schedule" ] && [ "${{ github.event.schedule }}" = "*/15 * * * *" ]; then
@@ -39,7 +45,11 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Update World Cup podiums and standings from FIS"
+          msg="Update World Cup podiums and standings from FIS"
+          if git diff --cached --name-only | grep -qx 'races.json'; then
+            msg="Update World Cup calendar, podiums, and standings from FIS"
+          fi
+          git commit -m "$msg"
           git push
           echo "changed=true" >> "$GITHUB_OUTPUT"
       - if: steps.commit.outputs.changed == 'true'
