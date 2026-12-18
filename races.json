@@ -1600,7 +1600,23 @@
       ],
       "watch": "US: Peacock (live). YouTube after 24h.",
       "results": {
-        "podium": []
+        "podium": [
+          {
+            "place": 1,
+            "name": "MACUGA Lauren",
+            "country": "USA"
+          },
+          {
+            "place": 2,
+            "name": "HUETTER Cornelia",
+            "country": "AUT"
+          },
+          {
+            "place": 3,
+            "name": "GOGGIA Sofia",
+            "country": "ITA"
+          }
+        ]
       }
     },
     {
@@ -1614,7 +1630,7 @@
       "date": "2026-12-18",
       "tz": "Europe/Rome",
       "starts": [
-        "2026-12-18T11:00:00Z"
+        "2026-12-18T12:30:00Z"
       ],
       "watch": "US: Peacock (live). YouTube after 24h.",
       "results": {

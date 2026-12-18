@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-18T07:41:56Z",
+  "updated": "2026-12-18T12:35:34Z",
   "people": {
     "LARACOLTURI": {
       "id": 269077,
@@ -245,17 +245,13 @@
       "id": 194678,
       "country": "ARG"
     },
-    "ARIANERAEDLER": {
-      "id": 166025,
-      "country": "AUT"
-    },
-    "KAJSAVICKHOFFLIE": {
-      "id": 195696,
-      "country": "NOR"
-    },
-    "JACQUELINEWILES": {
-      "id": 139509,
+    "LAURENMACUGA": {
+      "id": 228398,
       "country": "USA"
+    },
+    "CORNELIAHUETTER": {
+      "id": 137633,
+      "country": "AUT"
     },
     "CORINNESUTER": {
       "id": 156381,
@@ -265,17 +261,29 @@
       "id": 188224,
       "country": "ITA"
     },
-    "ROBERTAMELESI": {
-      "id": 176167,
-      "country": "ITA"
+    "ARIANERAEDLER": {
+      "id": 166025,
+      "country": "AUT"
+    },
+    "JACQUELINEWILES": {
+      "id": 139509,
+      "country": "USA"
+    },
+    "KAJSAVICKHOFFLIE": {
+      "id": 195696,
+      "country": "NOR"
     },
     "RICARDAHAASER": {
       "id": 149506,
       "country": "AUT"
     },
-    "NICOLDELAGO": {
-      "id": 176987,
+    "ROBERTAMELESI": {
+      "id": 176167,
       "country": "ITA"
+    },
+    "BREEZYJOHNSON": {
+      "id": 173200,
+      "country": "USA"
     },
     "KEELYCASHMAN": {
       "id": 202929,
@@ -283,6 +291,26 @@
     },
     "NADINEFEST": {
       "id": 196723,
+      "country": "AUT"
+    },
+    "ELENACURTONI": {
+      "id": 129653,
+      "country": "ITA"
+    },
+    "ESTERLEDECKA": {
+      "id": 163809,
+      "country": "CZE"
+    },
+    "NICOLDELAGO": {
+      "id": 176987,
+      "country": "ITA"
+    },
+    "JASMINASUTER": {
+      "id": 168039,
+      "country": "SUI"
+    },
+    "MAGDALENAEGGER": {
+      "id": 221793,
       "country": "AUT"
     },
     "TERESARUNGGALDIER": {
@@ -293,29 +321,13 @@
       "id": 176109,
       "country": "AUT"
     },
-    "ESTERLEDECKA": {
-      "id": 163809,
-      "country": "CZE"
-    },
-    "BREEZYJOHNSON": {
-      "id": 173200,
-      "country": "USA"
-    },
     "MARTEMONSEN": {
       "id": 213819,
       "country": "NOR"
     },
-    "LAURENMACUGA": {
-      "id": 228398,
-      "country": "USA"
-    },
     "ANNASCHILCHER": {
       "id": 212468,
       "country": "AUT"
-    },
-    "JASMINASUTER": {
-      "id": 168039,
-      "country": "SUI"
     },
     "SARAALLEMAND": {
       "id": 213508,
@@ -329,10 +341,6 @@
       "id": 138602,
       "country": "SUI"
     },
-    "CORNELIAHUETTER": {
-      "id": 137633,
-      "country": "AUT"
-    },
     "ALLISONMOLLIN": {
       "id": 252069,
       "country": "USA"
@@ -344,10 +352,6 @@
     "ROMANEMIRADOLI": {
       "id": 154598,
       "country": "FRA"
-    },
-    "ELENACURTONI": {
-      "id": 129653,
-      "country": "ITA"
     },
     "JASMINEFLURY": {
       "id": 147749,
@@ -1710,36 +1714,36 @@
           "place": 1,
           "name": "GOGGIA Sofia",
           "country": "ITA",
-          "points": 100,
+          "points": 160,
           "id": 140744
         },
         {
           "place": 2,
           "name": "BASSINO Marta",
           "country": "ITA",
-          "points": 80,
+          "points": 116,
           "id": 173830
         },
         {
           "place": 3,
-          "name": "RAEDLER Ariane",
-          "country": "AUT",
-          "points": 60,
-          "id": 166025
+          "name": "MACUGA Lauren",
+          "country": "USA",
+          "points": 106,
+          "id": 228398
         },
         {
           "place": 4,
-          "name": "HURT A J",
-          "country": "USA",
-          "points": 50,
-          "id": 210951
+          "name": "HUETTER Cornelia",
+          "country": "AUT",
+          "points": 80,
+          "id": 137633
         },
         {
-          "place": 5,
-          "name": "LIE Kajsa Vickhoff",
-          "country": "NOR",
-          "points": 45,
-          "id": 195696
+          "place": 4,
+          "name": "SUTER Corinne",
+          "country": "SUI",
+          "points": 80,
+          "id": 156381
         }
       ]
     },
@@ -1802,24 +1806,24 @@
         },
         {
           "place": 3,
+          "name": "HUETTER Cornelia",
+          "country": "AUT",
+          "points": 280,
+          "id": 137633
+        },
+        {
+          "place": 4,
+          "name": "GOGGIA Sofia",
+          "country": "ITA",
+          "points": 279,
+          "id": 140744
+        },
+        {
+          "place": 5,
           "name": "RAST Camille",
           "country": "SUI",
           "points": 254,
           "id": 203812
-        },
-        {
-          "place": 4,
-          "name": "HECTOR Sara",
-          "country": "SWE",
-          "points": 231,
-          "id": 140095
-        },
-        {
-          "place": 5,
-          "name": "GOGGIA Sofia",
-          "country": "ITA",
-          "points": 219,
-          "id": 140744
         }
       ]
     },
