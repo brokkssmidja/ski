@@ -1,6 +1,6 @@
 /** View model for the race page. Pure functions; the page paints them. */
 
-import { formatDiff } from "./live.js";
+import { applyRaceNotice, formatDiff, noticeLabel } from "./live.js";
 import { displayName } from "./results.js";
 import { sharedStart } from "./schedule.js";
 
@@ -395,7 +395,7 @@ export function alpineLivePayload(xml, codex) {
     }
   }
 
-  return {
+  return applyRaceNotice({
     source: "fis-xml",
     codex: String(codex || "").toLowerCase(),
     status,
@@ -422,7 +422,7 @@ export function alpineLivePayload(xml, codex) {
       remaining: entries.filter((entry) => entry.status === "" || entry.status === "nextstart").length,
     },
     timesNote: active > 0 ? "Run 2+ times are cumulative (total) times, as FIS reports them" : undefined,
-  };
+  });
 }
 
 const CC_OUT = new Set(["dnf", "dns", "dsq", "dq", "dqf", "ral"]);
@@ -552,7 +552,7 @@ export function ccLivePayload(xml, codex) {
     if (!pick || stamp >= pick.stamp) return { athlete, stamp };
     return pick;
   }, null);
-  return {
+  return applyRaceNotice({
     source: "fis-cc",
     codex: String(codex || "").toLowerCase(),
     status,
@@ -609,7 +609,7 @@ export function ccLivePayload(xml, codex) {
       splits: athlete.splits,
       timeMs: athlete.timeMs,
     })),
-  };
+  });
 }
 
 function timingPoints(racedef) {
@@ -884,6 +884,9 @@ function ccHasTiming(payload) {
  * keep a finished heat on course.
  */
 export function chooseTimingPayload(relayOk, relay, file) {
+  const fileNotice = file?.status === "finished" || file?.status === "canceled" || file?.status === "postponed";
+  const relayNotice = relay?.status === "finished" || relay?.status === "canceled" || relay?.status === "postponed";
+  if (fileNotice && !relayNotice) return file || null;
   if (file?.status === "finished" && relay?.status !== "finished") return file || null;
   return relayOk ? relay : (file || null);
 }
@@ -1022,7 +1025,14 @@ export function onCourseCards(payload, field) {
   });
 }
 
-export function statusModel(payload) {
+export function statusModel(payload, timeZone) {
+  if (payload?.status === "canceled" || payload?.status === "postponed") {
+    return {
+      text: noticeLabel(payload, timeZone) || (payload.status === "canceled" ? "Canceled" : "Delayed"),
+      progress: 0,
+      dnf: "",
+    };
+  }
   const counts = payload?.counts || {};
   const run = Number(payload?.run) || 0;
   const runs = Number(payload?.runs) || 0;
@@ -1131,7 +1141,10 @@ export function resultRows(payload) {
   });
 }
 
-export function badgeText(payload) {
+export function badgeText(payload, timeZone) {
+  if (payload?.status === "canceled" || payload?.status === "postponed") {
+    return noticeLabel(payload, timeZone) || (payload.status === "canceled" ? "Canceled" : "Delayed");
+  }
   const leader = payload?.currentLeader;
   if (!leader?.name) return "Live";
   const time = leader.time ? ` ${leader.time}` : "";
@@ -1245,14 +1258,19 @@ export function raceModel({
   timing = null,
   sharedStart = false,
   mass = false,
+  timeZone,
 } = {}) {
+  const held = payload?.status === "canceled"
+    || (payload?.status === "postponed" && !(payload.onCourse?.length || payload.counts?.finished || payload.counts?.dnf));
   const run = Number(payload?.run) || 1;
-  const onCourse = payload ? onCourseCards(payload, field) : [];
-  const coming = field
-    ? stillToCome(field, { run, onCourse: payload?.onCourse || [] })
-    : relayComing(payload);
+  const onCourse = payload && !held ? onCourseCards(payload, field) : [];
+  const coming = held
+    ? []
+    : field
+      ? stillToCome(field, { run, onCourse: payload?.onCourse || [] })
+      : relayComing(payload);
   const massRace = !!(mass || sharedStart);
-  const started = payload ? startedRows(field, payload) : [];
+  const started = payload && !held ? startedRows(field, payload) : [];
   const byFinish = (a, b) => (b.timeMs ?? -1) - (a.timeMs ?? -1);
   const finished = started.filter((row) => !row.skiing && !row.dnf);
   const orderedFinishers = massRace ? [...finished].sort(byFinish) : finished;
@@ -1264,18 +1282,19 @@ export function raceModel({
     : [...started].reverse()
   ).map((row) => withSync(row, timing, row.kind, massRace));
   return {
-    status: payload ? statusModel(payload) : { text: judged ? "Judged event" : "", progress: 0, dnf: "" },
+    status: payload ? statusModel(payload, timeZone) : { text: judged ? "Judged event" : "", progress: 0, dnf: "" },
     onCourse: onCourse.map((row) => withSync(row, timing, "start", massRace)),
-    recent,
-    started: allStarted,
+    recent: held ? [] : recent,
+    started: held ? [] : allStarted,
     coming: coming.map((row) => withSync(row, timing, "start", massRace)),
-    leader: payload ? withSync(leaderModel(payload), timing, "finish", massRace) : null,
-    last: payload ? withSync(finisherModel(payload), timing, "finish", massRace) : null,
-    results: payload ? resultRows(payload).map((row) => withSync(row, timing, row.dnf ? "start" : "finish", massRace)) : [],
+    leader: payload && !held ? withSync(leaderModel(payload), timing, "finish", massRace) : null,
+    last: payload && !held ? withSync(finisherModel(payload), timing, "finish", massRace) : null,
+    results: payload && !held ? resultRows(payload).map((row) => withSync(row, timing, row.dnf ? "start" : "finish", massRace)) : [],
     top: payload?.status === "finished" ? topFinishers(payload) : [],
     over: payload?.status === "finished",
-    liveMass: massRace && payload?.status !== "finished",
-    order: massRace && payload?.status !== "finished" ? massOrder(payload) : null,
+    held,
+    liveMass: massRace && payload?.status !== "finished" && !held,
+    order: massRace && payload?.status !== "finished" && !held ? massOrder(payload) : null,
     age: ageLabel(Number.isFinite(freshAt) ? freshAt : at, now),
     judged,
     clear: !onCourse.length,
