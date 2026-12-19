@@ -1620,24 +1620,6 @@
       }
     },
     {
-      "id": "alpine-131711",
-      "codex": 17,
-      "sport": "alpine",
-      "gender": "men",
-      "discipline": "Super-G",
-      "venue": "Val Gardena",
-      "country": "ITA",
-      "date": "2026-12-18",
-      "tz": "Europe/Rome",
-      "starts": [
-        "2026-12-18T12:30:00Z"
-      ],
-      "watch": "US: Peacock (live). YouTube after 24h.",
-      "results": {
-        "podium": []
-      }
-    },
-    {
       "id": "freeski-19562",
       "codex": 8034,
       "sport": "freeski",
@@ -1648,7 +1630,7 @@
       "date": "2026-12-18",
       "tz": "America/Denver",
       "starts": [
-        null
+        "2026-12-18T17:00:00Z"
       ],
       "watch": "",
       "results": {
@@ -1666,7 +1648,7 @@
       "date": "2026-12-18",
       "tz": "America/Denver",
       "starts": [
-        null
+        "2026-12-18T19:00:00Z"
       ],
       "watch": "",
       "results": {
@@ -2652,6 +2634,26 @@
       "results": {
         "podium": []
       }
+    },
+    {
+      "id": "alpine-135937",
+      "codex": 5065,
+      "sport": "alpine",
+      "gender": "women",
+      "discipline": "Giant Slalom",
+      "venue": "Kronplatz",
+      "country": "ITA",
+      "date": "2027-01-20",
+      "tz": "Europe/Rome",
+      "starts": [
+        "2027-01-20T09:30:00Z",
+        "2027-01-20T12:30:00Z"
+      ],
+      "watch": "US: Peacock (live). YouTube after 24h.",
+      "results": {
+        "podium": []
+      },
+      "note": "Replaces Tremblant 05.12.2026"
     },
     {
       "id": "freeski-19574",
