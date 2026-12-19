@@ -27,7 +27,7 @@ const FREESKI = {
   "Big Air": "BA",
   "Big Air Qualification": "BA Q",
 };
-const RELAY_OPEN = new Set(["scheduled", "live", "between_runs"]);
+const RELAY_OPEN = new Set(["scheduled", "live", "between_runs", "canceled", "postponed"]);
 
 export const VIEW_KEY = "ski-view";
 

@@ -1,16 +1,18 @@
 /** Live standings from the public FIS timing relay. Pure helpers; the page polls. */
 
-import { zonedTimeToUtc } from "./schedule.js";
+import { formatClock, viewerTimeZone, zonedTimeToUtc } from "./schedule.js";
 
 export const LIVE_RELAY = "https://relay.olaforsstromolsson.workers.dev/fis/live";
 
-const LIVE_STATUS = new Set(["scheduled", "live", "between_runs", "finished"]);
+const LIVE_STATUS = new Set(["scheduled", "live", "between_runs", "finished", "canceled", "postponed"]);
 
 const STATUS_LABEL = {
   scheduled: "Scheduled",
   live: "Live",
   between_runs: "Between runs",
   finished: "Finished",
+  canceled: "Canceled",
+  postponed: "Delayed",
 };
 
 /** IOC nation code to ISO 3166-1 alpha-2, for flag emoji. */
@@ -44,10 +46,13 @@ export function statusLabel(status) {
  * Scheduled keeps a start countdown, which the relay status does not carry.
  * Anything else with no payload is left to the caller.
  */
-export function cardStatus(timeStatus, payload) {
+export function cardStatus(timeStatus, payload, timeZone) {
   const clock = timeStatus || "";
   if (!payload || !LIVE_STATUS.has(payload.status)) return clock;
   if (payload.status === "finished") return "Finished";
+  if (payload.status === "canceled" || payload.status === "postponed") {
+    return noticeLabel(payload, timeZone) || statusLabel(payload.status);
+  }
   if (payload.status === "live") return "Underway";
   if (payload.status === "between_runs") {
     if (clock.startsWith("Run 1 done")) return clock;
@@ -80,7 +85,7 @@ export function livePayloadOk(data, codex) {
 export function pollDelay(status, { hidden = false, pulsing = false, error = null } = {}) {
   if (hidden || status === "finished") return null;
   if (error === "not_found") return 60_000;
-  if (status === "between_runs") return 60_000;
+  if (status === "between_runs" || status === "canceled" || status === "postponed") return 60_000;
   if (status === "live" || status === "scheduled") return 5_000;
   if (error) return pulsing ? 5_000 : 60_000;
   return pulsing ? 5_000 : 60_000;
@@ -266,6 +271,82 @@ export function startFor(log, run, person) {
   const id = skierId(person);
   if (!id || !log?.starters) return null;
   return log.starters[`${Number(run) || 0}:${id}`] || null;
+}
+
+/**
+ * FIS puts cancellation and delay notices in main.xml `message`.
+ * Start-list statuses stay empty, so the message is the only signal.
+ */
+export function parseRaceNotice(message) {
+  const text = String(message || "");
+  if (!text.trim()) return null;
+  if (/\bcancel+e?d\b|\bcancelled\b|\bcanceled\b|\bcancel\b/i.test(text)) return "canceled";
+  if (/\b(postponed|delayed|rescheduled|interrupted)\b/i.test(text) || /new start time/i.test(text)) {
+    return "postponed";
+  }
+  return null;
+}
+
+function raceHasStarted(payload) {
+  if (!payload) return false;
+  if (payload.status === "live" || payload.status === "between_runs" || payload.status === "finished") return true;
+  if (Array.isArray(payload.onCourse) && payload.onCourse.length) return true;
+  if (Number(payload.counts?.finished) > 0 || Number(payload.counts?.dnf) > 0) return true;
+  return false;
+}
+
+/** Updated FIS run start, when it differs from the stored schedule by a minute or more. */
+export function shiftedStartMs(payload, race) {
+  if (!payload?.runStart || !race?.tz) return null;
+  const at = venueInstant(payload.runStart, race.tz, race.date || "");
+  if (at == null) return null;
+  const scheduled = Date.parse((race.starts || []).find(Boolean) || "");
+  if (Number.isFinite(scheduled) && Math.abs(at - scheduled) < 60_000) return null;
+  return at;
+}
+
+export function noticeLabel(payload, timeZone = viewerTimeZone()) {
+  if (!payload) return "";
+  if (payload.status === "canceled") return "Canceled";
+  if (payload.status !== "postponed") return "";
+  const interrupted = /\binterrupted\b/i.test(String(payload.message || ""));
+  const start = payload.noticeStart ? Date.parse(payload.noticeStart) : NaN;
+  const clock = Number.isFinite(start) ? formatClock(new Date(start), timeZone) : "";
+  if (interrupted) return clock ? `Interrupted · ${clock}` : "Interrupted";
+  return clock ? `Delayed · ${clock}` : "Delayed";
+}
+
+/**
+ * Override scheduled/live from a FIS notice.
+ * Finished stays finished. A delay only replaces scheduled, unless the race
+ * is explicitly interrupted. A shifted runStart also marks a race postponed
+ * when nobody has started.
+ */
+export function applyRaceNotice(payload, race = null, timeZone = viewerTimeZone()) {
+  if (!payload || typeof payload !== "object") return payload;
+  if (payload.status === "finished") return payload;
+  const notice = parseRaceNotice(payload.message);
+  const interrupted = /\binterrupted\b/i.test(String(payload.message || ""));
+  const started = raceHasStarted(payload);
+  const shifted = shiftedStartMs(payload, race);
+  let status = payload.status;
+  if (notice === "canceled") status = "canceled";
+  else if (notice === "postponed" && (interrupted || !started)) status = "postponed";
+  else if (!started && shifted != null && status === "scheduled") status = "postponed";
+  const next = { ...payload, status };
+  if (shifted != null) next.noticeStart = new Date(shifted).toISOString();
+  else if (status !== "postponed") delete next.noticeStart;
+  const label = noticeLabel(next, timeZone);
+  if (label) next.noticeLabel = label;
+  else delete next.noticeLabel;
+  return next;
+}
+
+/** Relay first; the timing file fills in when the relay is down or silent. */
+export function overviewLivePayload(relayOk, relay, file, race = null, timeZone = viewerTimeZone()) {
+  const chosen = relayOk && relay ? relay : (file || null);
+  if (!chosen) return null;
+  return applyRaceNotice(chosen, race, timeZone);
 }
 
 /** "Start interval 1min30s" or "40s" from the FIS timing message. */

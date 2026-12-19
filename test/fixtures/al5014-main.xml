@@ -1,0 +1,1281 @@
+<lt>a:17:{s:11:"statuspoint";a:8:{i:0;N;i:1;N;i:2;N;i:3;N;i:4;N;i:5;N;i:6;N;i:7;N;}s:5:"meteo";a:6:{i:0;i:0;i:1;s:2:"no";i:2;s:0:"";i:3;s:0:"";i:4;s:0:"";i:5;s:0:"";}s:7:"racedef";a:2:{s:1:"D";a:1:{i:0;a:4:{i:0;a:2:{i:0;s:9:"draworder";i:1;i:9;}i:1;a:2:{i:0;s:9:"drawgroup";i:1;i:9;}i:2;a:2:{i:0;s:10:"drawstatus";i:1;i:9;}i:3;a:2:{i:0;s:7:"drawbib";i:1;i:9;}}}i:0;a:1:{i:0;a:7:{i:0;a:2:{i:0;s:5:"speed";i:1;i:1;}i:1;a:2:{i:0;s:5:"inter";i:1;i:1;}i:2;a:2:{i:0;s:5:"inter";i:1;i:2;}i:3;a:2:{i:0;s:5:"speed";i:1;i:2;}i:4;a:2:{i:0;s:5:"speed";i:1;i:3;}i:5;a:2:{i:0;s:5:"inter";i:1;i:3;}i:6;a:2:{i:0;s:6:"finish";i:1;i:9;}}}}s:4:"live";a:2:{i:0;i:3;i:1;i:97;}s:7:"runinfo";a:2:{i:0;a:1:{i:0;a:17:{i:0;s:3:"0_1";i:1;s:2:"sg";i:2;i:2026;i:3;i:12;i:4;i:19;i:5;i:10;i:6;i:30;i:7;i:2590;i:8;i:2040;i:9;i:550;i:10;i:1822;i:11;s:0:"";i:12;s:0:"";i:13;i:39;i:14;i:35;i:15;s:0:"";i:16;s:0:"";}}s:1:"D";a:1:{i:0;a:17:{i:0;s:3:"D_1";i:1;s:2:"sg";i:2;i:2026;i:3;i:12;i:4;i:19;i:5;i:10;i:6;i:30;i:7;i:2590;i:8;i:2040;i:9;i:550;i:10;i:1822;i:11;s:0:"";i:12;s:0:"";i:13;s:0:"";i:14;s:0:"";i:15;s:0:"";i:16;s:0:"";}}}s:10:"infospoint";a:2:{i:0;a:0:{}s:1:"D";a:0:{}}s:5:"runno";a:3:{i:0;i:0;i:1;i:1;i:2;i:0;}s:7:"message";s:14:"Race cancelled";s:8:"raceinfo";a:16:{i:0;s:12:"St. Moritz ,";i:1;s:15:"Women's Super-G";i:2;s:9:"Engiadina";i:3;s:2:"SG";i:4;s:1:"W";i:5;s:2:"WC";i:6;s:10:"St. Moritz";i:7;s:1:"C";i:8;s:1:"m";i:9;s:4:"km/h";i:10;s:0:"";i:11;s:0:"";i:12;s:0:"";i:13;s:0:"";i:14;s:284:"{"headerinfo":[{"info":"Rank 150 in the FIS List: ORSENIGO Giorgia Vittoria"},{"info":"51.15 FIS Points"}],"legend":{"abbreviation":[{"title":"+500","description":"At least 500 points on WCSL-O after 20th place or after 30th place"},{"title":"> ","description":"FIS Rank over 150"}]}}";i:15;s:0:"";}s:6:"result";a:1:{s:1:"D";a:1:{i:0;a:61:{i:0;a:4:{i:0;i:1;i:1;i:1;i:2;s:2:"CF";i:3;i:9;}i:1;a:4:{i:0;i:2;i:1;i:1;i:2;s:2:"CF";i:3;i:6;}i:2;a:4:{i:0;i:3;i:1;i:1;i:2;s:2:"CF";i:3;i:13;}i:3;a:4:{i:0;i:4;i:1;i:1;i:2;s:2:"CF";i:3;i:14;}i:4;a:4:{i:0;i:5;i:1;i:1;i:2;s:2:"CF";i:3;i:8;}i:5;a:4:{i:0;i:6;i:1;i:1;i:2;s:2:"CF";i:3;i:11;}i:6;a:4:{i:0;i:7;i:1;i:1;i:2;s:2:"CF";i:3;i:12;}i:7;a:4:{i:0;i:8;i:1;i:1;i:2;s:2:"CF";i:3;i:15;}i:8;a:4:{i:0;i:9;i:1;i:1;i:2;s:2:"CF";i:3;i:7;}i:9;a:4:{i:0;i:10;i:1;i:1;i:2;s:2:"CF";i:3;i:10;}i:10;a:4:{i:0;i:11;i:1;i:2;i:2;s:2:"CF";i:3;i:1;}i:11;a:4:{i:0;i:12;i:1;i:2;i:2;s:2:"CF";i:3;i:5;}i:12;a:4:{i:0;i:13;i:1;i:2;i:2;s:2:"CF";i:3;i:19;}i:13;a:4:{i:0;i:14;i:1;i:2;i:2;s:2:"CF";i:3;i:17;}i:14;a:4:{i:0;i:15;i:1;i:2;i:2;s:2:"CF";i:3;i:16;}i:15;a:4:{i:0;i:16;i:1;i:2;i:2;s:2:"CF";i:3;i:2;}i:16;a:4:{i:0;i:17;i:1;i:2;i:2;s:2:"CF";i:3;i:3;}i:17;a:4:{i:0;i:18;i:1;i:2;i:2;s:2:"CF";i:3;i:18;}i:18;a:4:{i:0;i:19;i:1;i:2;i:2;s:2:"CF";i:3;i:4;}i:19;a:4:{i:0;i:20;i:1;i:2;i:2;s:2:"CF";i:3;i:20;}i:20;a:4:{i:0;i:21;i:1;i:3;i:2;s:2:"CF";i:3;i:21;}i:21;a:4:{i:0;i:22;i:1;i:3;i:2;s:2:"CF";i:3;i:24;}i:22;a:4:{i:0;i:23;i:1;i:3;i:2;s:2:"CF";i:3;i:26;}i:23;a:4:{i:0;i:24;i:1;i:3;i:2;s:2:"CF";i:3;i:27;}i:24;a:4:{i:0;i:25;i:1;i:3;i:2;s:2:"CF";i:3;i:23;}i:25;a:4:{i:0;i:26;i:1;i:3;i:2;s:2:"CF";i:3;i:22;}i:26;a:4:{i:0;i:27;i:1;i:3;i:2;s:2:"CF";i:3;i:30;}i:27;a:4:{i:0;i:28;i:1;i:3;i:2;s:2:"CF";i:3;i:28;}i:28;a:4:{i:0;i:29;i:1;i:3;i:2;s:2:"CF";i:3;i:25;}i:29;a:4:{i:0;i:30;i:1;i:3;i:2;s:2:"CF";i:3;i:29;}i:30;a:4:{i:0;i:31;i:1;i:4;i:2;s:2:"CF";i:3;i:31;}i:31;a:4:{i:0;i:32;i:1;i:4;i:2;s:2:"CF";i:3;i:32;}i:32;a:4:{i:0;i:33;i:1;i:4;i:2;s:2:"CF";i:3;i:33;}i:33;a:4:{i:0;i:34;i:1;i:4;i:2;s:2:"CF";i:3;i:34;}i:34;a:4:{i:0;i:35;i:1;i:4;i:2;s:2:"CF";i:3;i:35;}i:35;a:4:{i:0;i:36;i:1;i:4;i:2;s:2:"CF";i:3;i:36;}i:36;a:4:{i:0;i:37;i:1;i:4;i:2;s:2:"CF";i:3;i:37;}i:37;a:4:{i:0;i:38;i:1;i:4;i:2;s:2:"CF";i:3;i:38;}i:38;a:4:{i:0;i:39;i:1;i:4;i:2;s:2:"CF";i:3;i:39;}i:39;a:4:{i:0;i:40;i:1;i:4;i:2;s:2:"CF";i:3;i:40;}i:40;a:4:{i:0;i:41;i:1;i:4;i:2;s:2:"CF";i:3;i:41;}i:41;a:4:{i:0;i:42;i:1;i:4;i:2;s:2:"CF";i:3;i:42;}i:42;a:4:{i:0;i:43;i:1;i:4;i:2;s:2:"CF";i:3;i:43;}i:43;a:4:{i:0;i:44;i:1;i:4;i:2;s:2:"CF";i:3;i:44;}i:44;a:4:{i:0;i:45;i:1;i:4;i:2;s:2:"CF";i:3;i:45;}i:45;a:4:{i:0;i:46;i:1;i:4;i:2;s:2:"CF";i:3;i:46;}i:46;a:4:{i:0;i:47;i:1;i:4;i:2;s:2:"CF";i:3;i:47;}i:47;a:4:{i:0;i:48;i:1;i:4;i:2;s:2:"CF";i:3;i:48;}i:48;a:4:{i:0;i:49;i:1;i:4;i:2;s:2:"CF";i:3;i:49;}i:49;a:4:{i:0;i:50;i:1;i:4;i:2;s:2:"CF";i:3;i:50;}i:50;a:4:{i:0;i:51;i:1;i:4;i:2;s:2:"CF";i:3;i:51;}i:51;a:4:{i:0;i:52;i:1;i:4;i:2;s:2:"CF";i:3;i:52;}i:52;a:4:{i:0;i:53;i:1;i:4;i:2;s:2:"CF";i:3;i:53;}i:53;a:4:{i:0;i:54;i:1;i:4;i:2;s:2:"CF";i:3;i:54;}i:54;a:4:{i:0;i:55;i:1;i:4;i:2;s:2:"CF";i:3;i:55;}i:55;a:4:{i:0;i:56;i:1;i:4;i:2;s:2:"CF";i:3;i:56;}i:56;a:4:{i:0;i:57;i:1;i:4;i:2;s:2:"CF";i:3;i:57;}i:57;a:4:{i:0;i:58;i:1;i:4;i:2;s:2:"CF";i:3;i:58;}i:58;a:4:{i:0;i:59;i:1;i:4;i:2;s:2:"CF";i:3;i:59;}i:59;a:4:{i:0;i:60;i:1;i:4;i:2;s:2:"CF";i:3;i:60;}i:60;a:4:{i:0;i:61;i:1;i:4;i:2;s:2:"CF";i:3;i:61;}}}}s:10:"racersInfo";s:23300:"{"56174": {
+  "standings": [
+    {
+      "category": "WCSL",
+      "event": "SG",
+      "points": "68",
+      "rank": 32
+    },
+    {
+      "category": "WCSL",
+      "event": "ALL",
+      "points": "174",
+      "rank": 55
+    },
+    {
+      "category": "FIS",
+      "event": "SG",
+      "points": "27.10",
+      "rank": 50
+    }
+  ]
+}, "426193": {
+  "standings": [
+    {
+      "category": "WCSL",
+      "event": "SG",
+      "points": "-"
+    },
+    {
+      "category": "WCSL",
+      "event": "ALL",
+      "points": "356",
+      "rank": 33
+    },
+    {
+      "category": "FIS",
+      "event": "SG",
+      "points": "49.35",
+      "rank": 133
+    }
+  ]
+}, "715171": {
+  "standings": [
+    {
+      "category": "WCSL",
+      "event": "SG",
+      "points": "13",
+      "rank": 47
+    },
+    {
+      "category": "WCSL",
+      "event": "ALL",
+      "points": "13",
+      "rank": 128
+    },
+    {
+      "category": "FIS",
+      "event": "SG",
+      "points": "25.79",
+      "rank": 48
+    }
+  ]
+}, "56610": {
+  "standings": [
+    {
+      "category": "WCSL",
+      "event": "SG",
+      "points": "-"
+    },
+    {
+      "category": "WCSL",
+      "event": "ALL",
+      "points": "11",
+      "rank": 132
+    },
+    {
+      "category": "FIS",
+      "event": "SG",
+      "points": "27.35",
+      "rank": 52
+    }
+  ]
+}, "6535237": {
+  "racerinfo": "+500",
+  "standings": [
+    {
+      "category": "WCSL",
+      "event": "SG",
+      "points": "61",
+      "rank": 33
+    },
+    {
+      "category": "WCSL",
+      "event": "ALL",
+      "points": "1399",
+      "rank": 2
+    },
+    {
+      "category": "FIS",
+      "event": "SG",
+      "points": "29.83",
+      "rank": 60
+    }
+  ]
+}, "25222": {
+  "standings": [
+    {
+      "category": "WCSL",
+      "event": "SG",
+      "points": "-"
+    },
+    {
+      "category": "WCSL",
+      "event": "ALL",
+      "points": "-"
+    },
+    {
+      "category": "FIS",
+      "event": "SG",
+      "points": "29.94",
+      "rank": 62
+    }
+  ]
+}, "56217": {
+  "standings": [
+    {
+      "category": "WCSL",
+      "event": "SG",
+      "points": "38",
+      "rank": 38
+    },
+    {
+      "category": "WCSL",
+      "event": "ALL",
+      "points": "176",
+      "rank": 54
+    },
+    {
+      "category": "FIS",
+      "event": "SG",
+      "points": "25.40",
+      "rank": 47
+    }
+  ]
+}, "299624": {
+  "standings": [
+    {
+      "category": "WCSL",
+      "event": "SG",
+      "points": "269",
+      "rank": 12
+    },
+    {
+      "category": "WCSL",
+      "event": "ALL",
+      "points": "822",
+      "rank": 10
+    },
+    {
+      "category": "FIS",
+      "event": "SG",
+      "points": "7.85",
+      "rank": 15
+    }
+  ]
+}, "299276": {
+  "standings": [
+    {
+      "category": "WCSL",
+      "event": "SG",
+      "points": "265",
+      "rank": 14
+    },
+    {
+      "category": "WCSL",
+      "event": "ALL",
+      "points": "408",
+      "rank": 27
+    },
+    {
+      "category": "FIS",
+      "event": "SG",
+      "points": "15.11",
+      "rank": 23
+    }
+  ]
+}, "56417": {
+  "standings": [
+    {
+      "category": "WCSL",
+      "event": "SG",
+      "points": "71",
+      "rank": 30
+    },
+    {
+      "category": "WCSL",
+      "event": "ALL",
+      "points": "104",
+      "rank": 72
+    },
+    {
+      "category": "FIS",
+      "event": "SG",
+      "points": "13.05",
+      "rank": 22
+    }
+  ]
+}, "805009": {"standings":[{"category":"WCSL","event":"SG","points":"-"},{"category":"WCSL","event":"ALL","points":"797","rank":11},{"category":"FIS","event":"SG","points":"43.61","rank":103}]}, "155998": {
+  "standings": [
+    {
+      "category": "WCSL",
+      "event": "SG",
+      "points": "-"
+    },
+    {
+      "category": "WCSL",
+      "event": "ALL",
+      "points": "-"
+    },
+    {
+      "pointsinfo": ">",
+      "category": "FIS",
+      "event": "SG",
+      "points": "56.88",
+      "rank": 176
+    }
+  ]
+}, "56416": {"standings":[{"category":"WCSL","event":"SG","points":"10","rank":50},{"category":"WCSL","event":"ALL","points":"657","rank":14},{"category":"FIS","event":"SG","points":"30.84","rank":64}]}, "507168": {
+  "standings": [
+    {
+      "category": "WCSL",
+      "event": "SG",
+      "points": "283",
+      "rank": 7
+    },
+    {
+      "category": "WCSL",
+      "event": "ALL",
+      "points": "1411",
+      "rank": 1
+    },
+    {
+      "category": "FIS",
+      "event": "SG",
+      "points": "0.00",
+      "rank": 1
+    }
+  ]
+}, "299383": {
+  "standings": [
+    {
+      "category": "WCSL",
+      "event": "SG",
+      "points": "158",
+      "rank": 20
+    },
+    {
+      "category": "WCSL",
+      "event": "ALL",
+      "points": "188",
+      "rank": 51
+    },
+    {
+      "category": "FIS",
+      "event": "SG",
+      "points": "8.24",
+      "rank": 16
+    }
+  ]
+}, "516819": {
+  "standings": [
+    {
+      "category": "WCSL",
+      "event": "SG",
+      "points": "-"
+    },
+    {
+      "category": "WCSL",
+      "event": "ALL",
+      "points": "-"
+    },
+    {
+      "category": "FIS",
+      "event": "SG",
+      "points": "36.89",
+      "rank": 81
+    }
+  ]
+}, "539536": {
+  "standings": [
+    {
+      "category": "WCSL",
+      "event": "SG",
+      "points": "97",
+      "rank": 25
+    },
+    {
+      "category": "WCSL",
+      "event": "ALL",
+      "points": "367",
+      "rank": 31
+    },
+    {
+      "category": "FIS",
+      "event": "SG",
+      "points": "23.35",
+      "rank": 41
+    }
+  ]
+}, "56551": {
+  "standings": [
+    {
+      "category": "WCSL",
+      "event": "SG",
+      "points": "37",
+      "rank": 39
+    },
+    {
+      "category": "WCSL",
+      "event": "ALL",
+      "points": "157",
+      "rank": 58
+    },
+    {
+      "category": "FIS",
+      "event": "SG",
+      "points": "18.55",
+      "rank": 31
+    }
+  ]
+}, "6296280": {
+  "standings": [
+    {
+      "category": "WCSL",
+      "event": "SG",
+      "points": "3",
+      "rank": 58
+    },
+    {
+      "category": "WCSL",
+      "event": "ALL",
+      "points": "14",
+      "rank": 126
+    },
+    {
+      "category": "FIS",
+      "event": "SG",
+      "points": "32.05",
+      "rank": 68
+    }
+  ]
+}, "107697": {
+  "standings": [
+    {
+      "category": "WCSL",
+      "event": "SG",
+      "points": "-"
+    },
+    {
+      "category": "WCSL",
+      "event": "ALL",
+      "points": "-"
+    },
+    {
+      "pointsinfo": ">",
+      "category": "FIS",
+      "event": "SG",
+      "points": "66.28",
+      "rank": 230
+    }
+  ]
+}, "516895": {
+  "standings": [
+    {
+      "category": "WCSL",
+      "event": "SG",
+      "points": "-"
+    },
+    {
+      "category": "WCSL",
+      "event": "ALL",
+      "points": "33",
+      "rank": 102
+    },
+    {
+      "category": "FIS",
+      "event": "SG",
+      "points": "46.89",
+      "rank": 120
+    }
+  ]
+}, "56664": {"standings":[{"category":"WCSL","event":"SG","points":"-"},{"category":"WCSL","event":"ALL","points":"47","rank":92},{"category":"FIS","event":"SG","points":"364.58","rank":1406}]}, "299363": {
+  "standings": [
+    {
+      "category": "WCSL",
+      "event": "SG",
+      "points": "106",
+      "rank": 23
+    },
+    {
+      "category": "WCSL",
+      "event": "ALL",
+      "points": "277",
+      "rank": 40
+    },
+    {
+      "category": "FIS",
+      "event": "SG",
+      "points": "17.28",
+      "rank": 28
+    }
+  ]
+}, "298323": {
+  "standings": [
+    {
+      "category": "WCSL",
+      "event": "SG",
+      "points": "599",
+      "rank": 1
+    },
+    {
+      "category": "WCSL",
+      "event": "ALL",
+      "points": "1141",
+      "rank": 4
+    },
+    {
+      "category": "FIS",
+      "event": "SG",
+      "points": "0.00",
+      "rank": 1
+    }
+  ]
+}, "56256": {
+  "standings": [
+    {
+      "category": "WCSL",
+      "event": "SG",
+      "points": "216",
+      "rank": 17
+    },
+    {
+      "category": "WCSL",
+      "event": "ALL",
+      "points": "502",
+      "rank": 22
+    },
+    {
+      "category": "FIS",
+      "event": "SG",
+      "points": "8.48",
+      "rank": 17
+    }
+  ]
+}, "197497": {"standings":[{"category":"WCSL","event":"SG","points":"272","rank":9},{"category":"WCSL","event":"ALL","points":"439","rank":25},{"category":"FIS","event":"SG","points":"2.91","rank":8}]}, "516248": {
+  "standings": [
+    {
+      "category": "WCSL",
+      "event": "SG",
+      "points": "7",
+      "rank": 53
+    },
+    {
+      "category": "WCSL",
+      "event": "ALL",
+      "points": "78",
+      "rank": 77
+    },
+    {
+      "category": "FIS",
+      "event": "SG",
+      "points": "29.68",
+      "rank": 58
+    }
+  ]
+}, "6536213": {
+  "standings": [
+    {
+      "category": "WCSL",
+      "event": "SG",
+      "points": "184",
+      "rank": 19
+    },
+    {
+      "category": "WCSL",
+      "event": "ALL",
+      "points": "218",
+      "rank": 48
+    },
+    {
+      "category": "FIS",
+      "event": "SG",
+      "points": "15.14",
+      "rank": 24
+    }
+  ]
+}, "6535807": {
+  "standings": [
+    {
+      "category": "WCSL",
+      "event": "SG",
+      "points": "12",
+      "rank": 48
+    },
+    {
+      "category": "WCSL",
+      "event": "ALL",
+      "points": "33",
+      "rank": 102
+    },
+    {
+      "category": "FIS",
+      "event": "SG",
+      "points": "30.39",
+      "rank": 63
+    }
+  ]
+}, "426257": {
+  "standings": [
+    {
+      "category": "WCSL",
+      "event": "SG",
+      "points": "321",
+      "rank": 6
+    },
+    {
+      "category": "WCSL",
+      "event": "ALL",
+      "points": "612",
+      "rank": 17
+    },
+    {
+      "category": "FIS",
+      "event": "SG",
+      "points": "3.88",
+      "rank": 9
+    }
+  ]
+}, "198411": {
+  "standings": [
+    {
+      "category": "WCSL",
+      "event": "SG",
+      "points": "6",
+      "rank": 54
+    },
+    {
+      "category": "WCSL",
+      "event": "ALL",
+      "points": "6",
+      "rank": 146
+    },
+    {
+      "category": "FIS",
+      "event": "SG",
+      "points": "37.50",
+      "rank": 84
+    }
+  ]
+}, "516394": {
+  "standings": [
+    {
+      "category": "WCSL",
+      "event": "SG",
+      "points": "52",
+      "rank": 36
+    },
+    {
+      "category": "WCSL",
+      "event": "ALL",
+      "points": "73",
+      "rank": 79
+    },
+    {
+      "category": "FIS",
+      "event": "SG",
+      "points": "17.10",
+      "rank": 26
+    }
+  ]
+}, "516705": {"standings":[{"category":"WCSL","event":"SG","points":"6","rank":54},{"category":"WCSL","event":"ALL","points":"31","rank":108},{"category":"FIS","event":"SG","points":"27.61","rank":55}]}, "155763": {
+  "standings": [
+    {
+      "category": "WCSL",
+      "event": "SG",
+      "points": "246",
+      "rank": 15
+    },
+    {
+      "category": "WCSL",
+      "event": "ALL",
+      "points": "553",
+      "rank": 19
+    },
+    {
+      "category": "FIS",
+      "event": "SG",
+      "points": "10.08",
+      "rank": 18
+    }
+  ]
+}, "155994": {
+  "standings": [
+    {
+      "category": "WCSL",
+      "event": "SG",
+      "points": "14",
+      "rank": 45
+    },
+    {
+      "category": "WCSL",
+      "event": "ALL",
+      "points": "14",
+      "rank": 126
+    },
+    {
+      "category": "FIS",
+      "event": "SG",
+      "points": "31.12",
+      "rank": 66
+    }
+  ]
+}, "6535791": {
+  "standings": [
+    {
+      "category": "WCSL",
+      "event": "SG",
+      "points": "4",
+      "rank": 57
+    },
+    {
+      "category": "WCSL",
+      "event": "ALL",
+      "points": "106",
+      "rank": 70
+    },
+    {
+      "category": "FIS",
+      "event": "SG",
+      "points": "31.59",
+      "rank": 67
+    }
+  ]
+}, "516219": {"standings":[{"category":"WCSL","event":"SG","points":"3","rank":58},{"category":"WCSL","event":"ALL","points":"33","rank":102},{"category":"FIS","event":"SG","points":"42.13","rank":97}]}, "197641": {
+  "standings": [
+    {
+      "category": "WCSL",
+      "event": "SG",
+      "points": "151",
+      "rank": 21
+    },
+    {
+      "category": "WCSL",
+      "event": "ALL",
+      "points": "185",
+      "rank": 52
+    },
+    {
+      "category": "FIS",
+      "event": "SG",
+      "points": "11.33",
+      "rank": 19
+    }
+  ]
+}, "25210": {
+  "standings": [
+    {
+      "category": "WCSL",
+      "event": "SG",
+      "points": "2",
+      "rank": 60
+    },
+    {
+      "category": "WCSL",
+      "event": "ALL",
+      "points": "6",
+      "rank": 146
+    },
+    {
+      "category": "FIS",
+      "event": "SG",
+      "points": "30.87",
+      "rank": 65
+    }
+  ]
+}, "56128": {
+  "standings": [
+    {
+      "category": "WCSL",
+      "event": "SG",
+      "points": "323",
+      "rank": 4
+    },
+    {
+      "category": "WCSL",
+      "event": "ALL",
+      "points": "864",
+      "rank": 7
+    },
+    {
+      "category": "FIS",
+      "event": "SG",
+      "points": "6.65",
+      "rank": 13
+    }
+  ]
+}, "56669": {"standings":[{"category":"WCSL","event":"SG","points":"-"},{"category":"WCSL","event":"ALL","points":"5","rank":150},{"category":"FIS","event":"SG","points":"44.55","rank":107}]}, "516753": {
+  "standings": [
+    {
+      "category": "WCSL",
+      "event": "SG",
+      "points": "81",
+      "rank": 28
+    },
+    {
+      "category": "WCSL",
+      "event": "ALL",
+      "points": "131",
+      "rank": 64
+    },
+    {
+      "category": "FIS",
+      "event": "SG",
+      "points": "19.18",
+      "rank": 34
+    }
+  ]
+}, "198163": {
+  "standings": [
+    {
+      "category": "WCSL",
+      "event": "SG",
+      "points": "-"
+    },
+    {
+      "category": "WCSL",
+      "event": "ALL",
+      "points": "-"
+    },
+    {
+      "category": "FIS",
+      "event": "SG",
+      "points": "41.61",
+      "rank": 95
+    }
+  ]
+}, "6295356": {
+  "standings": [
+    {
+      "category": "WCSL",
+      "event": "SG",
+      "points": "20",
+      "rank": 43
+    },
+    {
+      "category": "WCSL",
+      "event": "ALL",
+      "points": "20",
+      "rank": 118
+    },
+    {
+      "category": "FIS",
+      "event": "SG",
+      "points": "18.58",
+      "rank": 33
+    }
+  ]
+}, "198445": {
+  "standings": [
+    {
+      "category": "WCSL",
+      "event": "SG",
+      "points": "-"
+    },
+    {
+      "category": "WCSL",
+      "event": "ALL",
+      "points": "-"
+    },
+    {
+      "category": "FIS",
+      "event": "SG",
+      "points": "36.67",
+      "rank": 79
+    }
+  ]
+}, "6536821": {
+  "standings": [
+    {
+      "category": "WCSL",
+      "event": "SG",
+      "points": "349",
+      "rank": 3
+    },
+    {
+      "category": "WCSL",
+      "event": "ALL",
+      "points": "691",
+      "rank": 13
+    },
+    {
+      "category": "FIS",
+      "event": "SG",
+      "points": "1.96",
+      "rank": 6
+    }
+  ]
+}, "206355": {"standings":[{"category":"WCSL","event":"SG","points":"-"},{"category":"WCSL","event":"ALL","points":"389","rank":29},{"category":"FIS","event":"SG","points":"36.00","rank":76}]}, "516517": {"standings":[{"category":"WCSL","event":"SG","points":"-"},{"category":"WCSL","event":"ALL","points":"-"},{"category":"FIS","event":"SG","points":"27.37","rank":53}]}, "206793": {
+  "standings": [
+    {
+      "category": "WCSL",
+      "event": "SG",
+      "points": "-"
+    },
+    {
+      "category": "WCSL",
+      "event": "ALL",
+      "points": "24",
+      "rank": 111
+    },
+    {
+      "category": "FIS",
+      "event": "SG",
+      "points": "20.87",
+      "rank": 37
+    }
+  ]
+}, "198016": {"standings":[{"category":"WCSL","event":"SG","points":"-"},{"category":"WCSL","event":"ALL","points":"24","rank":111},{"category":"FIS","event":"SG","points":"29.05","rank":57}]}, "426324": {
+  "standings": [
+    {
+      "category": "WCSL",
+      "event": "SG",
+      "points": "17",
+      "rank": 44
+    },
+    {
+      "category": "WCSL",
+      "event": "ALL",
+      "points": "137",
+      "rank": 62
+    },
+    {
+      "category": "FIS",
+      "event": "SG",
+      "points": "24.05",
+      "rank": 43
+    }
+  ]
+}, "56392": {"standings":[{"category":"WCSL","event":"SG","points":"-"},{"category":"WCSL","event":"ALL","points":"105","rank":71},{"category":"FIS","event":"SG","points":"35.55","rank":74}]}, "435334": {
+  "standings": [
+    {
+      "category": "WCSL",
+      "event": "SG",
+      "points": "2",
+      "rank": 60
+    },
+    {
+      "category": "WCSL",
+      "event": "ALL",
+      "points": "243",
+      "rank": 44
+    },
+    {
+      "category": "FIS",
+      "event": "SG",
+      "points": "36.39",
+      "rank": 77
+    }
+  ]
+}, "415232": {
+  "standings": [
+    {
+      "category": "WCSL",
+      "event": "SG",
+      "points": "408",
+      "rank": 2
+    },
+    {
+      "category": "WCSL",
+      "event": "ALL",
+      "points": "942",
+      "rank": 6
+    },
+    {
+      "category": "FIS",
+      "event": "SG",
+      "points": "1.11",
+      "rank": 5
+    }
+  ]
+}, "56673": {"standings":[{"category":"WCSL","event":"SG","points":"-"},{"category":"WCSL","event":"ALL","points":"8","rank":136},{"category":"FIS","event":"SG","points":"28.20","rank":56}]}, "6535455": {
+  "standings": [
+    {
+      "category": "WCSL",
+      "event": "SG",
+      "points": "106",
+      "rank": 23
+    },
+    {
+      "category": "WCSL",
+      "event": "ALL",
+      "points": "541",
+      "rank": 20
+    },
+    {
+      "category": "FIS",
+      "event": "SG",
+      "points": "17.31",
+      "rank": 29
+    }
+  ]
+}, "516855": {
+  "standings": [
+    {
+      "category": "WCSL",
+      "event": "SG",
+      "points": "-"
+    },
+    {
+      "category": "WCSL",
+      "event": "ALL",
+      "points": "-"
+    },
+    {
+      "category": "FIS",
+      "event": "SG",
+      "points": "41.62",
+      "rank": 96
+    }
+  ]
+}, "56491": {
+  "standings": [
+    {
+      "category": "WCSL",
+      "event": "SG",
+      "points": "-"
+    },
+    {
+      "category": "WCSL",
+      "event": "ALL",
+      "points": "5",
+      "rank": 150
+    },
+    {
+      "category": "FIS",
+      "event": "SG",
+      "points": "16.80",
+      "rank": 25
+    }
+  ]
+}, "56509": {
+  "standings": [
+    {
+      "category": "WCSL",
+      "event": "SG",
+      "points": "1",
+      "rank": 63
+    },
+    {
+      "category": "WCSL",
+      "event": "ALL",
+      "points": "2",
+      "rank": 157
+    },
+    {
+      "category": "FIS",
+      "event": "SG",
+      "points": "24.62",
+      "rank": 46
+    }
+  ]
+}, "516611": {
+  "standings": [
+    {
+      "category": "WCSL",
+      "event": "SG",
+      "points": "14",
+      "rank": 45
+    },
+    {
+      "category": "WCSL",
+      "event": "ALL",
+      "points": "73",
+      "rank": 79
+    },
+    {
+      "category": "FIS",
+      "event": "SG",
+      "points": "22.63",
+      "rank": 40
+    }
+  ]
+}, "6536392": {
+  "standings": [
+    {
+      "category": "WCSL",
+      "event": "SG",
+      "points": "58",
+      "rank": 35
+    },
+    {
+      "category": "WCSL",
+      "event": "ALL",
+      "points": "291",
+      "rank": 39
+    },
+    {
+      "category": "FIS",
+      "event": "SG",
+      "points": "17.75",
+      "rank": 30
+    }
+  ]
+}, "56328": {
+  "standings": [
+    {
+      "category": "WCSL",
+      "event": "SG",
+      "points": "92",
+      "rank": 26
+    },
+    {
+      "category": "WCSL",
+      "event": "ALL",
+      "points": "332",
+      "rank": 36
+    },
+    {
+      "category": "FIS",
+      "event": "SG",
+      "points": "17.20",
+      "rank": 27
+    }
+  ]
+}, "297910": {
+  "standings": [
+    {
+      "category": "WCSL",
+      "event": "SG",
+      "points": "266",
+      "rank": 13
+    },
+    {
+      "category": "WCSL",
+      "event": "ALL",
+      "points": "360",
+      "rank": 32
+    },
+    {
+      "category": "FIS",
+      "event": "SG",
+      "points": "4.22",
+      "rank": 10
+    }
+  ]
+}, "56507": {
+  "standings": [
+    {
+      "category": "WCSL",
+      "event": "SG",
+      "points": "5",
+      "rank": 56
+    },
+    {
+      "category": "WCSL",
+      "event": "ALL",
+      "points": "8",
+      "rank": 136
+    },
+    {
+      "category": "FIS",
+      "event": "SG",
+      "points": "26.82",
+      "rank": 49
+    }
+  ]
+}, "516884": {
+  "standings": [
+    {
+      "category": "WCSL",
+      "event": "SG",
+      "points": "-"
+    },
+    {
+      "category": "WCSL",
+      "event": "ALL",
+      "points": "-"
+    },
+    {
+      "category": "FIS",
+      "event": "SG",
+      "points": "46.84",
+      "rank": 118
+    }
+  ]
+}, "185475": {
+  "standings": [
+    {
+      "category": "WCSL",
+      "event": "SG",
+      "points": "-"
+    },
+    {
+      "category": "WCSL",
+      "event": "ALL",
+      "points": "18",
+      "rank": 120
+    },
+    {
+      "category": "FIS",
+      "event": "SG",
+      "points": "45.38",
+      "rank": 114
+    }
+  ]
+}, "299466": {
+  "standings": [
+    {
+      "category": "WCSL",
+      "event": "SG",
+      "points": "27",
+      "rank": 42
+    },
+    {
+      "category": "WCSL",
+      "event": "ALL",
+      "points": "299",
+      "rank": 37
+    },
+    {
+      "category": "FIS",
+      "event": "SG",
+      "points": "27.47",
+      "rank": 54
+    }
+  ]
+}, "6295152": {
+  "standings": [
+    {
+      "category": "WCSL",
+      "event": "SG",
+      "points": "11",
+      "rank": 49
+    },
+    {
+      "category": "WCSL",
+      "event": "ALL",
+      "points": "24",
+      "rank": 111
+    },
+    {
+      "category": "FIS",
+      "event": "SG",
+      "points": "20.11",
+      "rank": 35
+    }
+  ]
+}, "6537228": {
+  "standings": [
+    {
+      "category": "WCSL",
+      "event": "SG",
+      "points": "10",
+      "rank": 50
+    },
+    {
+      "category": "WCSL",
+      "event": "ALL",
+      "points": "164",
+      "rank": 56
+    },
+    {
+      "category": "FIS",
+      "event": "SG",
+      "points": "34.78",
+      "rank": 73
+    }
+  ]
+}, "435500": {
+  "standings": [
+    {
+      "category": "WCSL",
+      "event": "SG",
+      "points": "-"
+    },
+    {
+      "category": "WCSL",
+      "event": "ALL",
+      "points": "-"
+    },
+    {
+      "pointsinfo": ">",
+      "category": "FIS",
+      "event": "SG",
+      "points": "65.15",
+      "rank": 221
+    }
+  ]
+}, "207023": {"standings":[{"category":"WCSL","event":"SG","points":"-"},{"category":"WCSL","event":"ALL","points":"46","rank":93},{"category":"FIS","event":"SG","points":"107.39","rank":508}]}, "516319": {
+  "standings": [
+    {
+      "category": "WCSL",
+      "event": "SG",
+      "points": "279",
+      "rank": 8
+    },
+    {
+      "category": "WCSL",
+      "event": "ALL",
+      "points": "559",
+      "rank": 18
+    },
+    {
+      "category": "FIS",
+      "event": "SG",
+      "points": "6.29",
+      "rank": 12
+    }
+  ]
+}, "206668": {
+  "standings": [
+    {
+      "category": "WCSL",
+      "event": "SG",
+      "points": "206",
+      "rank": 18
+    },
+    {
+      "category": "WCSL",
+      "event": "ALL",
+      "points": "618",
+      "rank": 16
+    },
+    {
+      "category": "FIS",
+      "event": "SG",
+      "points": "7.39",
+      "rank": 14
+    }
+  ]
+}, "115279": {
+  "standings": [
+    {
+      "category": "WCSL",
+      "event": "SG",
+      "points": "-"
+    },
+    {
+      "category": "WCSL",
+      "event": "ALL",
+      "points": "-"
+    },
+    {
+      "category": "FIS",
+      "event": "SG",
+      "points": "50.13",
+      "rank": 139
+    }
+  ]
+}, "56698": {"standings":[{"category":"WCSL","event":"SG","points":"-"},{"category":"WCSL","event":"ALL","points":"8","rank":136},{"category":"FIS","event":"SG","points":"55.44","rank":171}]}, "6535773": {"standings":[{"category":"WCSL","event":"SG","points":"-"},{"category":"WCSL","event":"ALL","points":"242","rank":45},{"category":"FIS","event":"SG","points":"48.58","rank":130}]}, "198029": {
+  "standings": [
+    {
+      "category": "WCSL",
+      "event": "SG",
+      "points": "10",
+      "rank": 50
+    },
+    {
+      "category": "WCSL",
+      "event": "ALL",
+      "points": "11",
+      "rank": 132
+    },
+    {
+      "category": "FIS",
+      "event": "SG",
+      "points": "27.14",
+      "rank": 51
+    }
+  ]
+}}";s:14:"raceinfodetail";a:9:{s:9:"speedunit";s:4:"km/h";s:5:"slope";s:9:"Engiadina";s:6:"gender";s:1:"W";s:8:"tempunit";s:1:"C";s:8:"category";s:2:"WC";s:5:"place";s:10:"St. Moritz";s:5:"event";s:12:"St. Moritz ,";s:4:"name";s:15:"Women's Super-G";s:10:"discipline";s:2:"SG";}s:6:"racers";a:77:{i:0;a:7:{i:0;i:25210;i:1;s:6:"MORENO";i:2;s:5:"Cande";i:3;s:3:"AND";i:4;s:0:"";i:5;s:0:"";i:6;s:0:"";}i:1;a:7:{i:0;i:25222;i:1;s:15:"CAMINAL SANTURE";i:2;s:7:"Jordina";i:3;s:3:"AND";i:4;s:0:"";i:5;s:0:"";i:6;s:0:"";}i:2;a:7:{i:0;i:56128;i:1;s:7:"HUETTER";i:2;s:8:"Cornelia";i:3;s:3:"AUT";i:4;s:0:"";i:5;s:0:"";i:6;s:0:"";}i:3;a:7:{i:0;i:56174;i:1;s:6:"HAASER";i:2;s:7:"Ricarda";i:3;s:3:"AUT";i:4;s:0:"";i:5;s:0:"";i:6;s:0:"";}i:4;a:7:{i:0;i:56217;i:1;s:7:"BRUNNER";i:2;s:9:"Stephanie";i:3;s:3:"AUT";i:4;s:0:"";i:5;s:0:"";i:6;s:0:"";}i:5;a:7:{i:0;i:56256;i:1;s:7:"RAEDLER";i:2;s:6:"Ariane";i:3;s:3:"AUT";i:4;s:0:"";i:5;s:0:"";i:6;s:0:"";}i:6;a:7:{i:0;i:56328;i:1;s:7:"ORTLIEB";i:2;s:4:"Nina";i:3;s:3:"AUT";i:4;s:0:"";i:5;s:0:"";i:6;s:0:"";}i:7;a:7:{i:0;i:56392;i:1;s:7:"GRITSCH";i:2;s:9:"Franziska";i:3;s:3:"AUT";i:4;s:0:"";i:5;s:0:"";i:6;s:0:"";}i:8;a:7:{i:0;i:56416;i:1;s:6:"SCHEIB";i:2;s:5:"Julia";i:3;s:3:"AUT";i:4;s:0:"";i:5;s:0:"";i:6;s:0:"";}i:9;a:7:{i:0;i:56417;i:1;s:4:"FEST";i:2;s:6:"Nadine";i:3;s:3:"AUT";i:4;s:0:"";i:5;s:0:"";i:6;s:0:"";}i:10;a:7:{i:0;i:56491;i:1;s:7:"SCHOEPF";i:2;s:5:"Emily";i:3;s:3:"AUT";i:4;s:0:"";i:5;s:0:"";i:6;s:0:"";}i:11;a:7:{i:0;i:56507;i:1;s:9:"SCHILCHER";i:2;s:4:"Anna";i:3;s:3:"AUT";i:4;s:0:"";i:5;s:0:"";i:6;s:0:"";}i:12;a:7:{i:0;i:56509;i:1;s:5:"GRILL";i:2;s:4:"Lisa";i:3;s:3:"AUT";i:4;s:0:"";i:5;s:0:"";i:6;s:0:"";}i:13;a:7:{i:0;i:56551;i:1;s:5:"EGGER";i:2;s:9:"Magdalena";i:3;s:3:"AUT";i:4;s:0:"";i:5;s:0:"";i:6;s:0:"";}i:14;a:7:{i:0;i:56610;i:1;s:11:"SPIELBERGER";i:2;s:6:"Carmen";i:3;s:3:"AUT";i:4;s:0:"";i:5;s:0:"";i:6;s:0:"";}i:15;a:7:{i:0;i:56664;i:1;s:5:"FALCH";i:2;s:7:"Natalie";i:3;s:3:"AUT";i:4;s:0:"";i:5;s:0:"";i:6;s:0:"";}i:16;a:7:{i:0;i:56669;i:1;s:8:"BUERGLER";i:2;s:8:"Viktoria";i:3;s:3:"AUT";i:4;s:0:"";i:5;s:0:"";i:6;s:0:"";}i:17;a:7:{i:0;i:56673;i:1;s:7:"OLIVIER";i:2;s:8:"Victoria";i:3;s:3:"AUT";i:4;s:0:"";i:5;s:0:"";i:6;s:0:"";}i:18;a:7:{i:0;i:56698;i:1;s:12:"RINGS-WANNER";i:2;s:9:"Valentina";i:3;s:3:"AUT";i:4;s:0:"";i:5;s:0:"";i:6;s:0:"";}i:19;a:7:{i:0;i:107697;i:1;s:12:"FLECKENSTEIN";i:2;s:8:"Stefanie";i:3;s:3:"CAN";i:4;s:0:"";i:5;s:0:"";i:6;s:0:"";}i:20;a:7:{i:0;i:115279;i:1;s:9:"SCHWENCKE";i:2;s:7:"Matilde";i:3;s:3:"CHI";i:4;s:0:"";i:5;s:0:"";i:6;s:0:"";}i:21;a:7:{i:0;i:155763;i:1;s:7:"LEDECKA";i:2;s:5:"Ester";i:3;s:3:"CZE";i:4;s:0:"";i:5;s:0:"";i:6;s:0:"";}i:22;a:7:{i:0;i:155994;i:1;s:8:"NOVAKOVA";i:2;s:7:"Barbora";i:3;s:3:"CZE";i:4;s:0:"";i:5;s:0:"";i:6;s:0:"";}i:23;a:7:{i:0;i:155998;i:1;s:9:"LABASTOVA";i:2;s:5:"Alena";i:3;s:3:"CZE";i:4;s:0:"";i:5;s:0:"";i:6;s:0:"";}i:24;a:7:{i:0;i:185475;i:1;s:10:"PYKALAINEN";i:2;s:5:"Erika";i:3;s:3:"FIN";i:4;s:0:"";i:5;s:0:"";i:6;s:0:"";}i:25;a:7:{i:0;i:197497;i:1;s:8:"MIRADOLI";i:2;s:6:"Romane";i:3;s:3:"FRA";i:4;s:0:"";i:5;s:0:"";i:6;s:0:"";}i:26;a:7:{i:0;i:197641;i:1;s:6:"GAUCHE";i:2;s:5:"Laura";i:3;s:3:"FRA";i:4;s:0:"";i:5;s:0:"";i:6;s:0:"";}i:27;a:7:{i:0;i:198016;i:1;s:6:"ESCANE";i:2;s:7:"Doriane";i:3;s:3:"FRA";i:4;s:0:"";i:5;s:0:"";i:6;s:0:"";}i:28;a:7:{i:0;i:198029;i:1;s:7:"CLEMENT";i:2;s:5:"Karen";i:3;s:3:"FRA";i:4;s:0:"";i:5;s:0:"";i:6;s:0:"";}i:29;a:7:{i:0;i:198163;i:1;s:8:"CHEVRIER";i:2;s:6:"Axelle";i:3;s:3:"FRA";i:4;s:0:"";i:5;s:0:"";i:6;s:0:"";}i:30;a:7:{i:0;i:198411;i:1;s:5:"MEYER";i:2;s:7:"Garance";i:3;s:3:"FRA";i:4;s:0:"";i:5;s:0:"";i:6;s:0:"";}i:31;a:7:{i:0;i:198445;i:1;s:11:"CHARBONNIER";i:2;s:3:"Emy";i:3;s:3:"FRA";i:4;s:0:"";i:5;s:0:"";i:6;s:0:"";}i:32;a:7:{i:0;i:206355;i:1;s:5:"DUERR";i:2;s:4:"Lena";i:3;s:3:"GER";i:4;s:0:"";i:5;s:0:"";i:6;s:0:"";}i:33;a:7:{i:0;i:206668;i:1;s:17:"WEIDLE-WINKELMANN";i:2;s:4:"Kira";i:3;s:3:"GER";i:4;s:0:"";i:5;s:0:"";i:6;s:0:"";}i:34;a:7:{i:0;i:206793;i:1;s:6:"DORIGO";i:2;s:7:"Fabiana";i:3;s:3:"GER";i:4;s:0:"";i:5;s:0:"";i:6;s:0:"";}i:35;a:7:{i:0;i:207023;i:1;s:5:"FRITZ";i:2;s:4:"Jana";i:3;s:3:"GER";i:4;s:0:"";i:5;s:0:"";i:6;s:0:"";}i:36;a:7:{i:0;i:297910;i:1;s:7:"CURTONI";i:2;s:5:"Elena";i:3;s:3:"ITA";i:4;s:0:"";i:5;s:0:"";i:6;s:0:"";}i:37;a:7:{i:0;i:298323;i:1;s:6:"GOGGIA";i:2;s:5:"Sofia";i:3;s:3:"ITA";i:4;s:0:"";i:5;s:0:"";i:6;s:0:"";}i:38;a:7:{i:0;i:299276;i:1;s:7:"BASSINO";i:2;s:5:"Marta";i:3;s:3:"ITA";i:4;s:0:"";i:5;s:0:"";i:6;s:0:"";}i:39;a:7:{i:0;i:299363;i:1;s:6:"ZENERE";i:2;s:4:"Asja";i:3;s:3:"ITA";i:4;s:0:"";i:5;s:0:"";i:6;s:0:"";}i:40;a:7:{i:0;i:299383;i:1;s:6:"MELESI";i:2;s:7:"Roberta";i:3;s:3:"ITA";i:4;s:0:"";i:5;s:0:"";i:6;s:0:"";}i:41;a:7:{i:0;i:299466;i:1;s:6:"DELAGO";i:2;s:5:"Nicol";i:3;s:3:"ITA";i:4;s:0:"";i:5;s:0:"";i:6;s:0:"";}i:42;a:7:{i:0;i:299624;i:1;s:8:"PIROVANO";i:2;s:5:"Laura";i:3;s:3:"ITA";i:4;s:0:"";i:5;s:0:"";i:6;s:0:"";}i:43;a:7:{i:0;i:415232;i:1;s:8:"ROBINSON";i:2;s:5:"Alice";i:3;s:3:"NZL";i:4;s:0:"";i:5;s:0:"";i:6;s:0:"";}i:44;a:7:{i:0;i:426193;i:1;s:11:"STJERNESUND";i:2;s:11:"Thea Louise";i:3;s:3:"NOR";i:4;s:0:"";i:5;s:0:"";i:6;s:0:"";}i:45;a:7:{i:0;i:426257;i:1;s:3:"LIE";i:2;s:14:"Kajsa Vickhoff";i:3;s:3:"NOR";i:4;s:0:"";i:5;s:0:"";i:6;s:0:"";}i:46;a:7:{i:0;i:426324;i:1;s:6:"MONSEN";i:2;s:5:"Marte";i:3;s:3:"NOR";i:4;s:0:"";i:5;s:0:"";i:6;s:0:"";}i:47;a:7:{i:0;i:435334;i:1;s:16:"GASIENICA-DANIEL";i:2;s:6:"Maryna";i:3;s:3:"POL";i:4;s:0:"";i:5;s:0:"";i:6;s:0:"";}i:48;a:7:{i:0;i:435500;i:1;s:10:"KOMOROWSKA";i:2;s:6:"Nikola";i:3;s:3:"POL";i:4;s:0:"";i:5;s:0:"";i:6;s:0:"";}i:49;a:7:{i:0;i:507168;i:1;s:6:"AICHER";i:2;s:4:"Emma";i:3;s:3:"GER";i:4;s:0:"";i:5;s:0:"";i:6;s:0:"";}i:50;a:7:{i:0;i:516219;i:1;s:10:"MING-NUFER";i:2;s:6:"Priska";i:3;s:3:"SUI";i:4;s:0:"";i:5;s:0:"";i:6;s:0:"";}i:51;a:7:{i:0;i:516248;i:1;s:5:"FLURY";i:2;s:7:"Jasmine";i:3;s:3:"SUI";i:4;s:0:"";i:5;s:0:"";i:6;s:0:"";}i:52;a:7:{i:0;i:516319;i:1;s:5:"SUTER";i:2;s:7:"Corinne";i:3;s:3:"SUI";i:4;s:0:"";i:5;s:0:"";i:6;s:0:"";}i:53;a:7:{i:0;i:516394;i:1;s:5:"SUTER";i:2;s:7:"Jasmina";i:3;s:3:"SUI";i:4;s:0:"";i:5;s:0:"";i:6;s:0:"";}i:54;a:7:{i:0;i:516517;i:1;s:5:"JENAL";i:2;s:9:"Stephanie";i:3;s:3:"SUI";i:4;s:0:"";i:5;s:0:"";i:6;s:0:"";}i:55;a:7:{i:0;i:516611;i:1;s:7:"SCHMITT";i:2;s:6:"Janine";i:3;s:3:"SUI";i:4;s:0:"";i:5;s:0:"";i:6;s:0:"";}i:56;a:7:{i:0;i:516705;i:1;s:6:"DURRER";i:2;s:5:"Delia";i:3;s:3:"SUI";i:4;s:0:"";i:5;s:0:"";i:6;s:0:"";}i:57;a:7:{i:0;i:516753;i:1;s:4:"GROB";i:2;s:8:"Stefanie";i:3;s:3:"SUI";i:4;s:0:"";i:5;s:0:"";i:6;s:0:"";}i:58;a:7:{i:0;i:516819;i:1;s:6:"FAUSCH";i:2;s:4:"Sina";i:3;s:3:"SUI";i:4;s:0:"";i:5;s:0:"";i:6;s:0:"";}i:59;a:7:{i:0;i:516855;i:1;s:5:"WILLI";i:2;s:5:"Alina";i:3;s:3:"SUI";i:4;s:0:"";i:5;s:0:"";i:6;s:0:"";}i:60;a:7:{i:0;i:516884;i:1;s:6:"WENGER";i:2;s:8:"Fabienne";i:3;s:3:"SUI";i:4;s:0:"";i:5;s:0:"";i:6;s:0:"";}i:61;a:7:{i:0;i:516895;i:1;s:9:"ALLENBACH";i:2;s:5:"Dania";i:3;s:3:"SUI";i:4;s:0:"";i:5;s:0:"";i:6;s:0:"";}i:62;a:7:{i:0;i:539536;i:1;s:5:"WILES";i:2;s:10:"Jacqueline";i:3;s:3:"USA";i:4;s:0:"";i:5;s:0:"";i:6;s:0:"";}i:63;a:7:{i:0;i:715171;i:1;s:10:"MUZAFERIJA";i:2;s:8:"Elvedina";i:3;s:3:"BIH";i:4;s:0:"";i:5;s:0:"";i:6;s:0:"";}i:64;a:7:{i:0;i:805009;i:1;s:7:"COLTURI";i:2;s:4:"Lara";i:3;s:3:"ALB";i:4;s:0:"";i:5;s:0:"";i:6;s:0:"";}i:65;a:7:{i:0;i:6295152;i:1;s:11:"RUNGGALDIER";i:2;s:6:"Teresa";i:3;s:3:"ITA";i:4;s:0:"";i:5;s:0:"";i:6;s:0:"";}i:66;a:7:{i:0;i:6295356;i:1;s:8:"Allemand";i:2;s:4:"Sara";i:3;s:3:"ITA";i:4;s:0:"";i:5;s:0:"";i:6;s:0:"";}i:67;a:7:{i:0;i:6296280;i:1;s:6:"THALER";i:2;s:4:"Sara";i:3;s:3:"ITA";i:4;s:0:"";i:5;s:0:"";i:6;s:0:"";}i:68;a:7:{i:0;i:6535237;i:1;s:8:"SHIFFRIN";i:2;s:7:"Mikaela";i:3;s:3:"USA";i:4;s:0:"";i:5;s:0:"";i:6;s:0:"";}i:69;a:7:{i:0;i:6535455;i:1;s:7:"JOHNSON";i:2;s:6:"Breezy";i:3;s:3:"USA";i:4;s:0:"";i:5;s:0:"";i:6;s:0:"";}i:70;a:7:{i:0;i:6535773;i:1;s:7:"O'BRIEN";i:2;s:4:"Nina";i:3;s:3:"USA";i:4;s:0:"";i:5;s:0:"";i:6;s:0:"";}i:71;a:7:{i:0;i:6535791;i:1;s:6:"WRIGHT";i:2;s:8:"Isabella";i:3;s:3:"USA";i:4;s:0:"";i:5;s:0:"";i:6;s:0:"";}i:72;a:7:{i:0;i:6535807;i:1;s:6:"CUTLER";i:2;s:5:"Haley";i:3;s:3:"USA";i:4;s:0:"";i:5;s:0:"";i:6;s:0:"";}i:73;a:7:{i:0;i:6536213;i:1;s:7:"CASHMAN";i:2;s:5:"Keely";i:3;s:3:"USA";i:4;s:0:"";i:5;s:0:"";i:6;s:0:"";}i:74;a:7:{i:0;i:6536392;i:1;s:4:"HURT";i:2;s:3:"A J";i:3;s:3:"USA";i:4;s:0:"";i:5;s:0:"";i:6;s:0:"";}i:75;a:7:{i:0;i:6536821;i:1;s:6:"MACUGA";i:2;s:6:"Lauren";i:3;s:3:"USA";i:4;s:0:"";i:5;s:0:"";i:6;s:0:"";}i:76;a:7:{i:0;i:6537228;i:1;s:6:"MOLLIN";i:2;s:7:"Allison";i:3;s:3:"USA";i:4;s:0:"";i:5;s:0:"";i:6;s:0:"";}}s:6:"chrono";a:2:{i:0;s:105:"logo/https://www.fis-ski.com/DB/v2/download/logo/live/timekeeper/ef9f9168-6721-4875-a018-6ee0915186e8.jpg";i:1;s:0:"";}s:9:"startlist";a:2:{i:0;a:1:{i:0;a:1:{i:0;a:61:{i:0;a:4:{i:0;i:155763;i:1;i:1;i:2;s:0:"";i:3;s:0:"";}i:1;a:4:{i:0;i:197641;i:1;i:2;i:2;s:0:"";i:3;s:0:"";}i:2;a:4:{i:0;i:299363;i:1;i:3;i:2;s:0:"";i:3;s:0:"";}i:3;a:4:{i:0;i:539536;i:1;i:4;i:2;s:0:"";i:3;s:0:"";}i:4;a:4:{i:0;i:56256;i:1;i:5;i:2;s:0:"";i:3;s:0:"";}i:5;a:4:{i:0;i:415232;i:1;i:6;i:2;s:0:"";i:3;s:0:"";}i:6;a:4:{i:0;i:297910;i:1;i:7;i:2;s:0:"";i:3;s:0:"";}i:7;a:4:{i:0;i:426257;i:1;i:8;i:2;s:0:"";i:3;s:0:"";}i:8;a:4:{i:0;i:298323;i:1;i:9;i:2;s:0:"";i:3;s:0:"";}i:9;a:4:{i:0;i:299276;i:1;i:10;i:2;s:0:"";i:3;s:0:"";}i:10;a:4:{i:0;i:507168;i:1;i:11;i:2;s:0:"";i:3;s:0:"";}i:11;a:4:{i:0;i:516319;i:1;i:12;i:2;s:0:"";i:3;s:0:"";}i:12;a:4:{i:0;i:6536821;i:1;i:13;i:2;s:0:"";i:3;s:0:"";}i:13;a:4:{i:0;i:56128;i:1;i:14;i:2;s:0:"";i:3;s:0:"";}i:14;a:4:{i:0;i:299624;i:1;i:15;i:2;s:0:"";i:3;s:0:"";}i:15;a:4:{i:0;i:299383;i:1;i:16;i:2;s:0:"";i:3;s:0:"";}i:16;a:4:{i:0;i:6536213;i:1;i:17;i:2;s:0:"";i:3;s:0:"";}i:17;a:4:{i:0;i:6535455;i:1;i:18;i:2;s:0:"";i:3;s:0:"";}i:18;a:4:{i:0;i:206668;i:1;i:19;i:2;s:0:"";i:3;s:0:"";}i:19;a:4:{i:0;i:56328;i:1;i:20;i:2;s:0:"";i:3;s:0:"";}i:20;a:4:{i:0;i:6535237;i:1;i:21;i:2;s:0:"";i:3;s:0:"";}i:21;a:4:{i:0;i:516394;i:1;i:22;i:2;s:0:"";i:3;s:0:"";}i:22;a:4:{i:0;i:6536392;i:1;i:23;i:2;s:0:"";i:3;s:0:"";}i:23;a:4:{i:0;i:516753;i:1;i:24;i:2;s:0:"";i:3;s:0:"";}i:24;a:4:{i:0;i:299466;i:1;i:25;i:2;s:0:"";i:3;s:0:"";}i:25;a:4:{i:0;i:56417;i:1;i:26;i:2;s:0:"";i:3;s:0:"";}i:26;a:4:{i:0;i:56174;i:1;i:27;i:2;s:0:"";i:3;s:0:"";}i:27;a:4:{i:0;i:56551;i:1;i:28;i:2;s:0:"";i:3;s:0:"";}i:28;a:4:{i:0;i:6295356;i:1;i:29;i:2;s:0:"";i:3;s:0:"";}i:29;a:4:{i:0;i:56217;i:1;i:30;i:2;s:0:"";i:3;s:0:"";}i:30;a:4:{i:0;i:56491;i:1;i:31;i:2;s:0:"";i:3;s:0:"";}i:31;a:4:{i:0;i:6295152;i:1;i:32;i:2;s:0:"";i:3;s:0:"";}i:32;a:4:{i:0;i:206793;i:1;i:33;i:2;s:0:"";i:3;s:0:"";}i:33;a:4:{i:0;i:516611;i:1;i:34;i:2;s:0:"";i:3;s:0:"";}i:34;a:4:{i:0;i:426324;i:1;i:35;i:2;s:0:"";i:3;s:0:"";}i:35;a:4:{i:0;i:56509;i:1;i:36;i:2;s:0:"";i:3;s:0:"";}i:36;a:4:{i:0;i:715171;i:1;i:37;i:2;s:0:"";i:3;s:0:"";}i:37;a:4:{i:0;i:56507;i:1;i:38;i:2;s:0:"";i:3;s:0:"";}i:38;a:4:{i:0;i:198029;i:1;i:39;i:2;s:0:"";i:3;s:0:"";}i:39;a:4:{i:0;i:56610;i:1;i:40;i:2;s:0:"";i:3;s:0:"";}i:40;a:4:{i:0;i:516248;i:1;i:41;i:2;s:0:"";i:3;s:0:"";}i:41;a:4:{i:0;i:25222;i:1;i:42;i:2;s:0:"";i:3;s:0:"";}i:42;a:4:{i:0;i:6535807;i:1;i:43;i:2;s:0:"";i:3;s:0:"";}i:43;a:4:{i:0;i:25210;i:1;i:44;i:2;s:0:"";i:3;s:0:"";}i:44;a:4:{i:0;i:155994;i:1;i:45;i:2;s:0:"";i:3;s:0:"";}i:45;a:4:{i:0;i:6535791;i:1;i:46;i:2;s:0:"";i:3;s:0:"";}i:46;a:4:{i:0;i:6296280;i:1;i:47;i:2;s:0:"";i:3;s:0:"";}i:47;a:4:{i:0;i:6537228;i:1;i:48;i:2;s:0:"";i:3;s:0:"";}i:48;a:4:{i:0;i:198445;i:1;i:49;i:2;s:0:"";i:3;s:0:"";}i:49;a:4:{i:0;i:516819;i:1;i:50;i:2;s:0:"";i:3;s:0:"";}i:50;a:4:{i:0;i:198411;i:1;i:51;i:2;s:0:"";i:3;s:0:"";}i:51;a:4:{i:0;i:198163;i:1;i:52;i:2;s:0:"";i:3;s:0:"";}i:52;a:4:{i:0;i:516855;i:1;i:53;i:2;s:0:"";i:3;s:0:"";}i:53;a:4:{i:0;i:185475;i:1;i:54;i:2;s:0:"";i:3;s:0:"";}i:54;a:4:{i:0;i:516884;i:1;i:55;i:2;s:0:"";i:3;s:0:"";}i:55;a:4:{i:0;i:516895;i:1;i:56;i:2;s:0:"";i:3;s:0:"";}i:56;a:4:{i:0;i:426193;i:1;i:57;i:2;s:0:"";i:3;s:0:"";}i:57;a:4:{i:0;i:115279;i:1;i:58;i:2;s:0:"";i:3;s:0:"";}i:58;a:4:{i:0;i:155998;i:1;i:59;i:2;s:0:"";i:3;s:0:"";}i:59;a:4:{i:0;i:435500;i:1;i:60;i:2;s:0:"";i:3;s:0:"";}i:60;a:4:{i:0;i:107697;i:1;i:61;i:2;s:0:"";i:3;s:0:"";}}}}s:1:"D";a:1:{i:0;a:1:{i:0;a:61:{i:0;a:4:{i:0;i:298323;i:1;i:298323;i:2;s:0:"";i:3;s:0:"";}i:1;a:4:{i:0;i:415232;i:1;i:415232;i:2;s:0:"";i:3;s:0:"";}i:2;a:4:{i:0;i:6536821;i:1;i:6536821;i:2;s:0:"";i:3;s:0:"";}i:3;a:4:{i:0;i:56128;i:1;i:56128;i:2;s:0:"";i:3;s:0:"";}i:4;a:4:{i:0;i:426257;i:1;i:426257;i:2;s:0:"";i:3;s:0:"";}i:5;a:4:{i:0;i:507168;i:1;i:507168;i:2;s:0:"";i:3;s:0:"";}i:6;a:4:{i:0;i:516319;i:1;i:516319;i:2;s:0:"";i:3;s:0:"";}i:7;a:4:{i:0;i:299624;i:1;i:299624;i:2;s:0:"";i:3;s:0:"";}i:8;a:4:{i:0;i:297910;i:1;i:297910;i:2;s:0:"";i:3;s:0:"";}i:9;a:4:{i:0;i:299276;i:1;i:299276;i:2;s:0:"";i:3;s:0:"";}i:10;a:4:{i:0;i:155763;i:1;i:155763;i:2;s:0:"";i:3;s:0:"";}i:11;a:4:{i:0;i:56256;i:1;i:56256;i:2;s:0:"";i:3;s:0:"";}i:12;a:4:{i:0;i:206668;i:1;i:206668;i:2;s:0:"";i:3;s:0:"";}i:13;a:4:{i:0;i:6536213;i:1;i:6536213;i:2;s:0:"";i:3;s:0:"";}i:14;a:4:{i:0;i:299383;i:1;i:299383;i:2;s:0:"";i:3;s:0:"";}i:15;a:4:{i:0;i:197641;i:1;i:197641;i:2;s:0:"";i:3;s:0:"";}i:16;a:4:{i:0;i:299363;i:1;i:299363;i:2;s:0:"";i:3;s:0:"";}i:17;a:4:{i:0;i:6535455;i:1;i:6535455;i:2;s:0:"";i:3;s:0:"";}i:18;a:4:{i:0;i:539536;i:1;i:539536;i:2;s:0:"";i:3;s:0:"";}i:19;a:4:{i:0;i:56328;i:1;i:56328;i:2;s:0:"";i:3;s:0:"";}i:20;a:4:{i:0;i:6535237;i:1;i:6535237;i:2;s:0:"";i:3;s:0:"";}i:21;a:4:{i:0;i:516753;i:1;i:516753;i:2;s:0:"";i:3;s:0:"";}i:22;a:4:{i:0;i:56417;i:1;i:56417;i:2;s:0:"";i:3;s:0:"";}i:23;a:4:{i:0;i:56174;i:1;i:56174;i:2;s:0:"";i:3;s:0:"";}i:24;a:4:{i:0;i:6536392;i:1;i:6536392;i:2;s:0:"";i:3;s:0:"";}i:25;a:4:{i:0;i:516394;i:1;i:516394;i:2;s:0:"";i:3;s:0:"";}i:26;a:4:{i:0;i:56217;i:1;i:56217;i:2;s:0:"";i:3;s:0:"";}i:27;a:4:{i:0;i:56551;i:1;i:56551;i:2;s:0:"";i:3;s:0:"";}i:28;a:4:{i:0;i:299466;i:1;i:299466;i:2;s:0:"";i:3;s:0:"";}i:29;a:4:{i:0;i:6295356;i:1;i:6295356;i:2;s:0:"";i:3;s:0:"";}i:30;a:4:{i:0;i:56491;i:1;i:56491;i:2;s:0:"";i:3;s:0:"";}i:31;a:4:{i:0;i:6295152;i:1;i:6295152;i:2;s:0:"";i:3;s:0:"";}i:32;a:4:{i:0;i:206793;i:1;i:206793;i:2;s:0:"";i:3;s:0:"";}i:33;a:4:{i:0;i:516611;i:1;i:516611;i:2;s:0:"";i:3;s:0:"";}i:34;a:4:{i:0;i:426324;i:1;i:426324;i:2;s:0:"";i:3;s:0:"";}i:35;a:4:{i:0;i:56509;i:1;i:56509;i:2;s:0:"";i:3;s:0:"";}i:36;a:4:{i:0;i:715171;i:1;i:715171;i:2;s:0:"";i:3;s:0:"";}i:37;a:4:{i:0;i:56507;i:1;i:56507;i:2;s:0:"";i:3;s:0:"";}i:38;a:4:{i:0;i:198029;i:1;i:198029;i:2;s:0:"";i:3;s:0:"";}i:39;a:4:{i:0;i:56610;i:1;i:56610;i:2;s:0:"";i:3;s:0:"";}i:40;a:4:{i:0;i:516248;i:1;i:516248;i:2;s:0:"";i:3;s:0:"";}i:41;a:4:{i:0;i:25222;i:1;i:25222;i:2;s:0:"";i:3;s:0:"";}i:42;a:4:{i:0;i:6535807;i:1;i:6535807;i:2;s:0:"";i:3;s:0:"";}i:43;a:4:{i:0;i:25210;i:1;i:25210;i:2;s:0:"";i:3;s:0:"";}i:44;a:4:{i:0;i:155994;i:1;i:155994;i:2;s:0:"";i:3;s:0:"";}i:45;a:4:{i:0;i:6535791;i:1;i:6535791;i:2;s:0:"";i:3;s:0:"";}i:46;a:4:{i:0;i:6296280;i:1;i:6296280;i:2;s:0:"";i:3;s:0:"";}i:47;a:4:{i:0;i:6537228;i:1;i:6537228;i:2;s:0:"";i:3;s:0:"";}i:48;a:4:{i:0;i:198445;i:1;i:198445;i:2;s:0:"";i:3;s:0:"";}i:49;a:4:{i:0;i:516819;i:1;i:516819;i:2;s:0:"";i:3;s:0:"";}i:50;a:4:{i:0;i:198411;i:1;i:198411;i:2;s:0:"";i:3;s:0:"";}i:51;a:4:{i:0;i:198163;i:1;i:198163;i:2;s:0:"";i:3;s:0:"";}i:52;a:4:{i:0;i:516855;i:1;i:516855;i:2;s:0:"";i:3;s:0:"";}i:53;a:4:{i:0;i:185475;i:1;i:185475;i:2;s:0:"";i:3;s:0:"";}i:54;a:4:{i:0;i:516884;i:1;i:516884;i:2;s:0:"";i:3;s:0:"";}i:55;a:4:{i:0;i:516895;i:1;i:516895;i:2;s:0:"";i:3;s:0:"";}i:56;a:4:{i:0;i:426193;i:1;i:426193;i:2;s:0:"";i:3;s:0:"";}i:57;a:4:{i:0;i:115279;i:1;i:115279;i:2;s:0:"";i:3;s:0:"";}i:58;a:4:{i:0;i:155998;i:1;i:155998;i:2;s:0:"";i:3;s:0:"";}i:59;a:4:{i:0;i:435500;i:1;i:435500;i:2;s:0:"";i:3;s:0:"";}i:60;a:4:{i:0;i:107697;i:1;i:107697;i:2;s:0:"";i:3;s:0:"";}}}}}s:4:"main";i:1;s:4:"meta";a:1:{s:6:"schema";i:2;}}</lt>

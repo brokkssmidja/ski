@@ -1,6 +1,7 @@
 import { contendersByCountry } from "./contenders.js";
 import { IOS_DISMISS_KEY, IOS_INSTALL_COPY, iosHintVisible, iosSafari, standaloneDisplay } from "./install.js";
 import {
+  applyRaceNotice,
   athleteDiff,
   cardStatus,
   countsLine,
@@ -20,11 +21,13 @@ import {
   syncDelayFromClock,
   syncHeatTap,
   livePayloadOk,
+  noticeLabel,
   nationFlag,
   nextStarters,
   nudgeDelay,
   observeStarts,
   onCourse,
+  overviewLivePayload,
   parseStartInterval,
   parseTvDelay,
   pollDelay,
@@ -214,10 +217,35 @@ function el(tag, className, text) {
   return node;
 }
 
+function sessionPayload(race) {
+  const session = liveSessions.get(race?.id);
+  if (!session) return null;
+  const latest = session.payload || session.shown?.payload || session.view || null;
+  const noticed = latest ? applyRaceNotice(latest, race) : null;
+  if (noticed?.status === "canceled" || noticed?.status === "postponed") return noticed;
+  if (session.holding) return null;
+  const payload = session.view || session.shown?.payload || session.payload || null;
+  return payload ? applyRaceNotice(payload, race) : null;
+}
+
+function timingWindow(race, now, payload = sessionPayload(race)) {
+  const timing = liveTiming(race, now);
+  if (timing) return timing;
+  if (payload?.status === "canceled" || payload?.status === "postponed") {
+    return { href: liveHref(race), pulsing: false };
+  }
+  return null;
+}
+
+function displayRace(race, payload = sessionPayload(race)) {
+  if (payload?.status === "postponed" && payload.noticeStart) {
+    return { ...race, starts: [payload.noticeStart] };
+  }
+  return race;
+}
+
 function headingText(race, now) {
-  const session = liveSessions.get(race.id);
-  const payload = session && !session.holding ? session.view : null;
-  return cardStatus(statusLine(race, now), payload);
+  return cardStatus(statusLine(race, now), sessionPayload(race));
 }
 
 function paintHeading(race, now = clock) {
@@ -252,7 +280,7 @@ function zoneSpan(name) {
 }
 
 function appendClocks(node, race, separator) {
-  const clocks = startClocks(race);
+  const clocks = startClocks(displayRace(race));
   clocks.forEach((part, index) => {
     if (index) node.append(el("span", "sep", separator));
     const run = el("span", "run");
@@ -507,11 +535,19 @@ function tvControls(session, race, actions) {
 }
 
 function livePanelNode(session, now, actions, raceId) {
-  const payload = session.view;
   const race = raceFor(session, raceId);
+  const latest = session.payload ? applyRaceNotice(session.payload, race) : null;
+  const payload = (latest?.status === "canceled" || latest?.status === "postponed") ? latest : session.view;
   const panel = el("section", "live-panel");
   panel.setAttribute("aria-label", "Live timing");
   if (payload?.status === "live") panel.classList.add("racing");
+
+  const noticed = payload ? applyRaceNotice(payload, race) : payload;
+  if (noticed?.status === "canceled" || (noticed?.status === "postponed" && !(noticed.onCourse?.length || noticed.counts?.finished))) {
+    const status = el("p", "live-status", noticeLabel(noticed));
+    panel.append(status);
+    return panel;
+  }
 
   if (session.holding || !payload) {
     panel.append(tvControls(session, race, actions));
@@ -527,9 +563,10 @@ function livePanelNode(session, now, actions, raceId) {
     dot.setAttribute("aria-hidden", "true");
     status.append(dot);
   }
-  status.append([statusLabel(payload.status), runLabel(payload)].filter(Boolean).join(" · "));
+  const notice = noticeLabel(noticed || payload);
+  status.append(notice || [statusLabel(payload.status), runLabel(payload)].filter(Boolean).join(" · "));
   panel.append(status);
-  if (payload.message) panel.append(el("p", "live-message", payload.message));
+  if (payload.message && !notice) panel.append(el("p", "live-message", payload.message));
   panel.append(tvControls(session, race, actions));
 
   const run = Number(payload.run) || 0;
@@ -688,7 +725,7 @@ function paintLiveSlots(id) {
 }
 
 function delayFor(session, race) {
-  const timing = liveTiming(race, clock);
+  const timing = timingWindow(race, clock, session?.payload ? applyRaceNotice(session.payload, race) : null);
   if (!timing) return null;
   return pollDelay(session.status, {
     hidden: document.hidden,
@@ -715,6 +752,18 @@ function armLive(race) {
   session.timer = setTimeout(() => { void pollLive(race); }, delay);
 }
 
+async function readTimingFallback(codex, signal) {
+  const alpine = timingXmlUrl(codex);
+  if (alpine) {
+    const xml = await fetchCcXml(alpine, signal);
+    return xml ? alpineLivePayload(xml, codex) : null;
+  }
+  const cc = ccTimingUrl(codex);
+  if (!cc) return null;
+  const xml = await fetchCcXml(cc, signal);
+  return xml ? ccLivePayload(xml, codex) : null;
+}
+
 async function pollLive(race) {
   const session = liveSessions.get(race.id);
   if (!session) return;
@@ -724,12 +773,25 @@ async function pollLive(race) {
   const abort = new AbortController();
   session.abort = abort;
   try {
-    const response = await fetch(relayUrl(session.codex), { cache: "no-store", signal: abort.signal });
-    let data = null;
-    try { data = await response.json(); } catch { data = null; }
+    let relay = null;
+    let relayOk = false;
+    let relayError = "http";
+    try {
+      const response = await fetch(relayUrl(session.codex), { cache: "no-store", signal: abort.signal });
+      try { relay = await response.json(); } catch { relay = null; }
+      relayOk = !!(response.ok && livePayloadOk(relay, session.codex));
+      if (!relayOk) relayError = (relay && typeof relay.status === "string" && relay.status) || "http";
+    } catch (err) {
+      if (err?.name === "AbortError" || abort.signal.aborted) throw err;
+      relay = null;
+      relayOk = false;
+    }
     if (abort.signal.aborted || liveSessions.get(race.id) !== session) return;
-    if (!response.ok || !livePayloadOk(data, session.codex)) {
-      session.error = (data && typeof data.status === "string" && data.status) || "http";
+    const file = relayOk ? null : await readTimingFallback(session.codex, abort.signal);
+    if (abort.signal.aborted || liveSessions.get(race.id) !== session) return;
+    const data = overviewLivePayload(relayOk, relay, file, race);
+    if (!livePayloadOk(data, session.codex)) {
+      session.error = relayError;
       if (!session.buffer.length) {
         session.payload = null;
         session.view = null;
@@ -746,6 +808,8 @@ async function pollLive(race) {
     }
     paintLiveSlots(race.id);
     paintHeading(race);
+    paintBadge(race);
+    paintNoticeTimes(race);
     armLive(race);
   } catch (err) {
     if (err?.name === "AbortError" || abort.signal.aborted) return;
@@ -758,6 +822,7 @@ async function pollLive(race) {
     }
     paintLiveSlots(race.id);
     paintHeading(race);
+    paintBadge(race);
     armLive(race);
   } finally {
     if (session.abort === abort) session.abort = null;
@@ -769,7 +834,7 @@ function ensureLive() {
   for (const slot of document.querySelectorAll("[data-live]")) {
     const race = races.find((item) => item.id === slot.dataset.live);
     const codex = race && liveCodex(race);
-    if (!race || !codex || !liveTiming(race, clock)) {
+    if (!race || !codex || !timingWindow(race, clock)) {
       slot.hidden = true;
       slot.replaceChildren();
       continue;
@@ -817,7 +882,7 @@ function ensureLive() {
     const session = liveSessions.get(id);
     const race = races.find((item) => item.id === id);
     const open = findRace(location.hash, races)?.id === id;
-    const onCard = race && !isFinished(race, clock) && liveTiming(race, clock);
+    const onCard = race && timingWindow(race, clock);
     if (session?.raceId && (open || onCard)) continue;
     stopLive(id);
   }
@@ -1187,8 +1252,36 @@ function publishRace(session, now = Date.now()) {
 function paintBadge(race) {
   const node = document.querySelector(`[data-badge="${race.id}"]`);
   if (!node) return;
-  const session = liveSessions.get(race.id);
-  node.textContent = badgeText(session?.shown?.payload || session?.payload);
+  const payload = sessionPayload(race);
+  node.classList.toggle("canceled", payload?.status === "canceled");
+  node.classList.toggle("postponed", payload?.status === "postponed");
+  node.textContent = badgeText(payload);
+}
+
+function paintNoticeTimes(race) {
+  const payload = sessionPayload(race);
+  const shown = displayRace(race, payload);
+  if (nextRace(races, clock, filters)?.id === race.id) {
+    const times = heroEl.querySelector(".times");
+    if (times) {
+      times.replaceChildren();
+      appendClocks(times, shown, " · ");
+    }
+    const hero = heroEl.querySelector(".hero");
+    if (hero) {
+      hero.classList.toggle("canceled", payload?.status === "canceled");
+      hero.classList.toggle("postponed", payload?.status === "postponed");
+      const kicker = hero.querySelector(".kicker");
+      if (kicker && (payload?.status === "canceled" || payload?.status === "postponed")) {
+        kicker.textContent = [payload.status === "canceled" ? "Canceled" : "Delayed", SPORT[race.sport], GENDER[race.gender]].join(" · ");
+      }
+    }
+  }
+  const clockLine = document.querySelector(`.race[data-race="${CSS.escape(race.id)}"] .clock`);
+  if (clockLine) {
+    clockLine.replaceChildren();
+    appendClocks(clockLine, shown, " · ");
+  }
 }
 
 function seededFinish(race) {
@@ -1234,9 +1327,12 @@ function paintRace(race) {
   });
   const sync = syncProps(race, session);
   const mass = sync.mode === "mass";
+  const latestNotice = session?.payload ? applyRaceNotice(session.payload, race) : null;
+  const shownPayload = shown?.payload ? applyRaceNotice(shown.payload, race) : null;
+  const payload = (latestNotice?.status === "canceled" || latestNotice?.status === "postponed") ? latestNotice : shownPayload;
   const model = raceModel({
-    payload: shown?.payload || null,
-    field: shown?.field || null,
+    payload,
+    field: shown?.field || session?.field || null,
     at: shown?.at,
     freshAt: ageAt,
     now: Date.now(),
@@ -1246,7 +1342,7 @@ function paintRace(race) {
     mass,
   });
   const gun = mass ? sync.gunMs : null;
-  const stage = openStage(race, clock, shown?.payload || session?.payload || null);
+  const stage = openStage(race, clock, payload || latestNotice || shownPayload);
   const storedPodium = Array.isArray(race.results?.podium) && race.results.podium.length > 0;
   const timingTop = !!(model.over && model.top?.length);
   let extra = null;
@@ -1257,7 +1353,7 @@ function paintRace(race) {
     kicker: `${SPORT[race.sport]} · ${GENDER[race.gender]}`,
     venue: `${flag(race.country)} ${race.venue}`,
     when: raceCalendar(race).label,
-    times: timesNode(race, "p"),
+    times: timesNode(displayRace(race, payload), "p"),
     team: stage === "finished" ? null : contenderNode(race),
     model,
     stage,
@@ -1275,14 +1371,14 @@ function paintRace(race) {
     tvTone: session?.tvTone || "",
     tvClock: session?.tvClock || "",
     resultsOpen: !!session?.resultsOpen,
-    waiting: stage === "live" && !shown && race.sport !== "freeski",
+    waiting: stage === "live" && !payload && !shown && race.sport !== "freeski",
     gunMs: gun,
     clockSync: mass && gun != null,
     clockOpen: !!session?.clockOpen,
     clockText: sync.appClock,
   }, {
     onBack: () => { location.hash = ""; },
-    liveHref: ccLiveHref(session?.shown?.payload?.timingCodex) || liveTiming(race, clock)?.href || liveHref(race),
+    liveHref: ccLiveHref(session?.shown?.payload?.timingCodex) || timingWindow(race, clock)?.href || liveHref(race),
     resultsHref: stage === "finished" ? (fisUrl(race) || "") : "",
     onSync: (at) => syncAt(race.id, at),
     onNudge: (delta) => adjustDelay(race.id, nudgeDelay(session?.delayMs || 0, delta)),
@@ -1514,7 +1610,7 @@ function armRace(race) {
   if (!session) return;
   clearTimeout(session.timer);
   session.timer = null;
-  const timing = liveTiming(race, clock);
+  const timing = timingWindow(race, clock);
   const delay = pollDelay(session.status, {
     hidden: document.hidden,
     pulsing: timing?.pulsing,
@@ -1611,7 +1707,8 @@ async function pollRace(race) {
     const ccParsed = ccXml ? ccLivePayload(ccXml, session.codex) : null;
     const ccFile = (ccUrl || qualUrl) ? chooseCcLive(ccParsed, qualPayload) : null;
     const alpineFile = !ccFile && xmlText ? alpineLivePayload(xmlText, session.codex) : null;
-    const data = chooseTimingPayload(relayOk, relay.data, ccFile || alpineFile);
+    const chosen = chooseTimingPayload(relayOk, relay.data, ccFile || alpineFile);
+    const data = chosen ? applyRaceNotice(chosen, race) : null;
     const heatRows = ccParsed?.heats?.length ? ccParsed.heats : (data?.heats || []);
     if (data && ccParsed?.heats?.length && data.phase !== "Qualification") data.heats = ccParsed.heats;
     session.heatLog = observeHeatStarts(session.heatLog || emptyHeatLog(), heatRows, at);
@@ -1641,6 +1738,7 @@ async function pollRace(race) {
     settleHeatArm(race.id);
     paintRace(race);
     paintBadge(race);
+    paintNoticeTimes(race);
     armRace(race);
   } catch (err) {
     if (err?.name === "AbortError" || abort.signal.aborted) return;
@@ -1753,28 +1851,32 @@ function renderHero(race, now) {
     return;
   }
   const status = phase(race, now);
-  const finished = isFinished(race, now);
+  const payload = sessionPayload(race);
+  const finished = isFinished(race, now) && payload?.status !== "canceled" && payload?.status !== "postponed";
   const classes = ["hero"];
-  if (status === "live") classes.push("live");
+  if (payload?.status === "canceled") classes.push("canceled");
+  else if (payload?.status === "postponed") classes.push("postponed");
+  else if (status === "live") classes.push("live");
   if (contendersByCountry(race).length) classes.push("featured");
-  const timing = !finished && liveTiming(race, now);
+  const timing = !finished && timingWindow(race, now, payload);
   if (timing) {
     const card = el("a", `${classes.join(" ")} race-open`);
     card.href = `#${raceSlug(race, races)}`;
-    const bits = ["Live", SPORT[race.sport], GENDER[race.gender]];
+    const lead = payload?.status === "canceled" ? "Canceled" : payload?.status === "postponed" ? "Delayed" : "Live";
+    const bits = [lead, SPORT[race.sport], GENDER[race.gender]];
     card.append(el("p", "kicker", bits.join(" · ")));
     card.append(el("h2", "", race.discipline));
     card.append(el("p", "venue", `${flag(race.country)} ${race.venue}, ${COUNTRY[race.country] || race.country}`));
     card.append(el("p", "when", raceCalendar(race).label));
-    card.append(timesNode(race, "p"));
+    card.append(timesNode(displayRace(race, payload), "p"));
     const watching = contenderNode(race);
     if (watching) card.append(watching);
     openFeed(race);
-    const badge = el("p", "live-badge");
+    const badge = el("p", `live-badge${payload?.status === "canceled" ? " canceled" : payload?.status === "postponed" ? " postponed" : ""}`);
     badge.dataset.badge = race.id;
     const dot = el("span", "dot");
     dot.setAttribute("aria-hidden", "true");
-    badge.append(dot, document.createTextNode(` ${badgeText(liveSessions.get(race.id)?.shown?.payload)}`));
+    badge.append(dot, document.createTextNode(` ${badgeText(payload)}`));
     card.append(badge);
     heroEl.append(card);
     return;
@@ -1807,6 +1909,7 @@ function renderHero(race, now) {
 function raceRow(race, now) {
   const featured = contendersByCountry(race).length ? " featured" : "";
   const row = el("article", `race${featured}`);
+  row.dataset.race = race.id;
   const day = el("div");
   const calendar = raceCalendar(race);
   day.append(el("div", "day", calendar.day));
@@ -1826,14 +1929,15 @@ function raceRow(race, now) {
     if (podium) body.append(podium);
     const results = resultsLink(race);
     if (results) body.append(results);
-  } else if (liveCodex(race) && liveTiming(race, now)) {
+  } else if (liveCodex(race) && timingWindow(race, now)) {
     openFeed(race);
-    const link = el("a", "live-badge small");
+    const payload = sessionPayload(race);
+    const link = el("a", `live-badge small${payload?.status === "canceled" ? " canceled" : payload?.status === "postponed" ? " postponed" : ""}`);
     link.href = `#${raceSlug(race, races)}`;
     link.dataset.badge = race.id;
     const dot = el("span", "dot");
     dot.setAttribute("aria-hidden", "true");
-    link.append(dot, document.createTextNode(` ${badgeText(liveSessions.get(race.id)?.shown?.payload)}`));
+    link.append(dot, document.createTextNode(` ${badgeText(payload)}`));
     body.append(link);
   } else {
     const live = liveLink(race, now);
@@ -1848,7 +1952,7 @@ function renderLiveStrip(hero, now) {
   liveStrip.replaceChildren();
   for (const race of races) {
     if (!matches(race, filters) || race === hero) continue;
-    if (phase(race, now) !== "past" || !liveTiming(race, now)) continue;
+    if (phase(race, now) !== "past" || !timingWindow(race, now)) continue;
     const card = el("article", "live-card");
     const who = `${GENDER[race.gender]} ${race.discipline}`;
     const link = el("a", "race-open", `${who} · ${race.venue}`);
@@ -1859,7 +1963,7 @@ function renderLiveStrip(hero, now) {
       const badge = el("a", "live-badge small");
       badge.href = link.href;
       badge.dataset.badge = race.id;
-      badge.textContent = badgeText(liveSessions.get(race.id)?.shown?.payload);
+      badge.textContent = badgeText(sessionPayload(race));
       card.append(badge);
     } else {
       card.append(liveLink(race, now));
@@ -1938,7 +2042,7 @@ function viewSignature() {
     zoneHeading(clock),
     localDate(clock),
     races.map((race) => {
-      const timing = liveTiming(race, clock);
+      const timing = timingWindow(race, clock);
       const mark = isFinished(race, clock) ? "f" : "";
       if (!timing) return mark && `${race.id}${mark}`;
       return `${race.id}${mark}${timing.pulsing ? "*" : ""}`;

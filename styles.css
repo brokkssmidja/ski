@@ -480,6 +480,12 @@ a.race-open, a.hero.race-open {
   animation: live-dot 1.4s ease-in-out infinite;
 }
 .live-badge.small { min-height: 44px; margin-top: 8px; font-size: 0.92rem; }
+.live-badge.canceled, .live-badge.postponed {
+  background: var(--ink); color: var(--bg);
+}
+.live-badge.canceled .dot, .live-badge.postponed .dot { animation: none; background: currentColor; }
+.hero.canceled, .hero.postponed { border-top-color: var(--ink); }
+.hero.canceled .kicker, .hero.postponed .kicker { color: var(--ink); }
 #race { width: min(560px, calc(100% - 28px)); margin: 12px auto 28px; }
 .race-page { display: flex; flex-direction: column; gap: 12px; }
 .back {
