@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-20T14:51:24Z",
+  "updated": "2026-12-20T19:00:47Z",
   "people": {
     "LARACOLTURI": {
       "id": 269077,
@@ -393,17 +393,9 @@
       "id": 187117,
       "country": "FRA"
     },
-    "ANTOINEAZZOLIN": {
-      "id": 239318,
-      "country": "FRA"
-    },
     "ARMANDMARCHANT": {
       "id": 189043,
       "country": "BEL"
-    },
-    "TANGUYNEF": {
-      "id": 175449,
-      "country": "SUI"
     },
     "EDUARDHALLBERG": {
       "id": 246186,
@@ -413,45 +405,49 @@
       "id": 213823,
       "country": "NOR"
     },
+    "TANGUYNEF": {
+      "id": 175449,
+      "country": "SUI"
+    },
     "EIRIKHYSTADSOLBERG": {
       "id": 231688,
       "country": "NOR"
-    },
-    "LOICMEILLARD": {
-      "id": 174158,
-      "country": "SUI"
-    },
-    "SAMUELKOLEGA": {
-      "id": 202395,
-      "country": "CRO"
-    },
-    "MICHAELMATT": {
-      "id": 149514,
-      "country": "AUT"
-    },
-    "PACORASSAT": {
-      "id": 194724,
-      "country": "FRA"
     },
     "VICTORMUFFATJEANDET": {
       "id": 108784,
       "country": "FRA"
     },
-    "ALEXVINATZER": {
-      "id": 204319,
-      "country": "ITA"
+    "LOICMEILLARD": {
+      "id": 174158,
+      "country": "SUI"
+    },
+    "MICHAELMATT": {
+      "id": 149514,
+      "country": "AUT"
+    },
+    "SAMUELKOLEGA": {
+      "id": 202395,
+      "country": "CRO"
+    },
+    "PACORASSAT": {
+      "id": 194724,
+      "country": "FRA"
     },
     "LAURIETAYLOR": {
       "id": 175928,
       "country": "GBR"
     },
-    "DANIELYULE": {
-      "id": 148287,
-      "country": "SUI"
+    "ALEXVINATZER": {
+      "id": 204319,
+      "country": "ITA"
     },
     "HENRIKKRISTOFFERSEN": {
       "id": 154950,
       "country": "NOR"
+    },
+    "DANIELYULE": {
+      "id": 148287,
+      "country": "SUI"
     },
     "AUGUSTEAULNETTE": {
       "id": 228839,
@@ -461,13 +457,13 @@
       "id": 219779,
       "country": "AUT"
     },
-    "LINUSSTRASSER": {
-      "id": 137475,
-      "country": "GER"
-    },
     "JOHANNESSTROLZ": {
       "id": 137598,
       "country": "AUT"
+    },
+    "LINUSSTRASSER": {
+      "id": 137475,
+      "country": "GER"
     },
     "STEVENAMIEZ": {
       "id": 194749,
@@ -505,6 +501,10 @@
       "id": 173085,
       "country": "GBR"
     },
+    "ANTOINEAZZOLIN": {
+      "id": 239318,
+      "country": "FRA"
+    },
     "GUSTAVWISSTING": {
       "id": 260538,
       "country": "SWE"
@@ -529,13 +529,13 @@
       "id": 210997,
       "country": "USA"
     },
-    "DOMINIKRASCHNER": {
-      "id": 159978,
-      "country": "AUT"
-    },
     "JESPERPOHJOLAINEN": {
       "id": 222476,
       "country": "FIN"
+    },
+    "DOMINIKRASCHNER": {
+      "id": 159978,
+      "country": "AUT"
     },
     "MARCOODERMATT": {
       "id": 190231,
@@ -1845,7 +1845,7 @@
           "place": 2,
           "name": "AX SWARTZ Fabian",
           "country": "SWE",
-          "points": 119,
+          "points": 122,
           "id": 252120
         },
         {
@@ -1864,10 +1864,10 @@
         },
         {
           "place": 5,
-          "name": "AZZOLIN Antoine",
-          "country": "FRA",
-          "points": 94,
-          "id": 239318
+          "name": "MARCHANT Armand",
+          "country": "BEL",
+          "points": 95,
+          "id": 189043
         }
       ]
     },
