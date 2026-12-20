@@ -1656,24 +1656,6 @@
       }
     },
     {
-      "id": "alpine-131712",
-      "codex": 18,
-      "sport": "alpine",
-      "gender": "men",
-      "discipline": "Downhill",
-      "venue": "Val Gardena",
-      "country": "ITA",
-      "date": "2026-12-19",
-      "tz": "Europe/Rome",
-      "starts": [
-        "2026-12-19T12:00:00Z"
-      ],
-      "watch": "US: Peacock (live). YouTube after 24h.",
-      "results": {
-        "podium": []
-      }
-    },
-    {
       "id": "alpine-131606",
       "codex": 5015,
       "sport": "alpine",
