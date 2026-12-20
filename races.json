@@ -1656,25 +1656,6 @@
       }
     },
     {
-      "id": "alpine-131606",
-      "codex": 5015,
-      "sport": "alpine",
-      "gender": "women",
-      "discipline": "Giant Slalom",
-      "venue": "St. Moritz",
-      "country": "SUI",
-      "date": "2026-12-20",
-      "tz": "Europe/Zurich",
-      "starts": [
-        "2026-12-20T08:30:00Z",
-        "2026-12-20T11:30:00Z"
-      ],
-      "watch": "US: Peacock (live). YouTube after 24h.",
-      "results": {
-        "podium": []
-      }
-    },
-    {
       "id": "alpine-131713",
       "codex": 19,
       "sport": "alpine",
