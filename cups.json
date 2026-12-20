@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-20T12:02:57Z",
+  "updated": "2026-12-20T14:51:24Z",
   "people": {
     "LARACOLTURI": {
       "id": 269077,
@@ -561,13 +561,13 @@
       "id": 169280,
       "country": "AUT"
     },
-    "FABIANGRATZ": {
-      "id": 187951,
-      "country": "GER"
-    },
     "LEOANGUENOT": {
       "id": 195194,
       "country": "FRA"
+    },
+    "FABIANGRATZ": {
+      "id": 187951,
+      "country": "GER"
     },
     "THIBAUTFAVROT": {
       "id": 159244,
@@ -581,6 +581,14 @@
       "id": 262695,
       "country": "FRA"
     },
+    "ZANKRANJEC": {
+      "id": 137306,
+      "country": "SLO"
+    },
+    "FILIPZUBCIC": {
+      "id": 146641,
+      "country": "CRO"
+    },
     "THOMASTUMLER": {
       "id": 105040,
       "country": "SUI"
@@ -588,10 +596,6 @@
     "ALBANELEZICANNAFERINA": {
       "id": 239148,
       "country": "FRA"
-    },
-    "ZANKRANJEC": {
-      "id": 137306,
-      "country": "SLO"
     },
     "WILLIAMHANSSON": {
       "id": 219621,
@@ -601,17 +605,17 @@
       "id": 148274,
       "country": "SUI"
     },
-    "FILIPZUBCIC": {
-      "id": 146641,
-      "country": "CRO"
+    "JONASSTOCKINGER": {
+      "id": 203188,
+      "country": "GER"
+    },
+    "DIEGOORECCHIONI": {
+      "id": 211665,
+      "country": "FRA"
     },
     "LUKASFEURSTEIN": {
       "id": 219777,
       "country": "AUT"
-    },
-    "JONASSTOCKINGER": {
-      "id": 203188,
-      "country": "GER"
     },
     "FREDDYCARRICKSMITH": {
       "id": 278718,
@@ -621,17 +625,21 @@
       "id": 176104,
       "country": "AUT"
     },
-    "DIEGOORECCHIONI": {
-      "id": 211665,
+    "LOEVANPARAND": {
+      "id": 203193,
       "country": "FRA"
     },
     "RASMUSBAKKEVIG": {
       "id": 264793,
       "country": "NOR"
     },
-    "LOEVANPARAND": {
-      "id": 203193,
-      "country": "FRA"
+    "GIOVANNIBORSOTTI": {
+      "id": 118636,
+      "country": "ITA"
+    },
+    "ALEXANDERSTEENOLSEN": {
+      "id": 222507,
+      "country": "NOR"
     },
     "JOANVERDU": {
       "id": 166175,
@@ -643,10 +651,6 @@
     },
     "LENZHAECHLER": {
       "id": 240101,
-      "country": "SUI"
-    },
-    "FADRIJANUTIN": {
-      "id": 212495,
       "country": "SUI"
     },
     "VINCENTKRIECHMAYR": {
@@ -1874,35 +1878,35 @@
           "place": 1,
           "name": "PINHEIRO BRAATHEN Lucas",
           "country": "BRA",
-          "points": 380,
+          "points": 480,
           "id": 213820
         },
         {
           "place": 2,
-          "name": "ODERMATT Marco",
+          "name": "MEILLARD Loic",
           "country": "SUI",
-          "points": 232,
-          "id": 190231
+          "points": 309,
+          "id": 174158
         },
         {
           "place": 3,
-          "name": "MEILLARD Loic",
+          "name": "ODERMATT Marco",
           "country": "SUI",
-          "points": 229,
-          "id": 174158
+          "points": 264,
+          "id": 190231
         },
         {
           "place": 4,
           "name": "BRENNSTEINER Stefan",
           "country": "AUT",
-          "points": 190,
+          "points": 250,
           "id": 128892
         },
         {
           "place": 5,
           "name": "HAASER Raphael",
           "country": "AUT",
-          "points": 151,
+          "points": 177,
           "id": 191305
         }
       ]
@@ -1994,35 +1998,35 @@
           "place": 1,
           "name": "PINHEIRO BRAATHEN Lucas",
           "country": "BRA",
-          "points": 580,
+          "points": 680,
           "id": 213820
         },
         {
           "place": 2,
           "name": "ODERMATT Marco",
           "country": "SUI",
-          "points": 492,
+          "points": 524,
           "id": 190231
         },
         {
           "place": 3,
           "name": "MEILLARD Loic",
           "country": "SUI",
-          "points": 300,
+          "points": 380,
           "id": 174158
         },
         {
           "place": 4,
           "name": "HAASER Raphael",
           "country": "AUT",
-          "points": 291,
+          "points": 317,
           "id": 191305
         },
         {
           "place": 5,
           "name": "SCHWARZ Marco",
           "country": "AUT",
-          "points": 233,
+          "points": 273,
           "id": 169280
         }
       ]
