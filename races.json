@@ -1705,7 +1705,23 @@
       ],
       "watch": "",
       "results": {
-        "podium": []
+        "podium": [
+          {
+            "place": 1,
+            "name": "STEEN Lainey Belle",
+            "country": "USA"
+          },
+          {
+            "place": 2,
+            "name": "ATKIN Zoe",
+            "country": "GBR"
+          },
+          {
+            "place": 3,
+            "name": "GRAY Kate",
+            "country": "USA"
+          }
+        ]
       }
     },
     {
@@ -1723,7 +1739,23 @@
       ],
       "watch": "",
       "results": {
-        "podium": []
+        "podium": [
+          {
+            "place": 1,
+            "name": "HESS Hunter",
+            "country": "USA"
+          },
+          {
+            "place": 2,
+            "name": "IRVING Birk",
+            "country": "USA"
+          },
+          {
+            "place": 3,
+            "name": "LABAUGH Matthew",
+            "country": "USA"
+          }
+        ]
       }
     },
     {
