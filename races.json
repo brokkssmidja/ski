@@ -1774,7 +1774,23 @@
       ],
       "watch": "US: Peacock (live). YouTube after 24h.",
       "results": {
-        "podium": []
+        "podium": [
+          {
+            "place": 1,
+            "name": "MEILLARD Loic",
+            "country": "SUI"
+          },
+          {
+            "place": 2,
+            "name": "NOEL Clement",
+            "country": "FRA"
+          },
+          {
+            "place": 3,
+            "name": "HALLBERG Eduard",
+            "country": "FIN"
+          }
+        ]
       },
       "note": "Night"
     },
