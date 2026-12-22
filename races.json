@@ -1810,7 +1810,23 @@
       ],
       "watch": "US: Peacock (live). YouTube after 24h.",
       "results": {
-        "podium": []
+        "podium": [
+          {
+            "place": 1,
+            "name": "COLTURI Lara",
+            "country": "ALB"
+          },
+          {
+            "place": 2,
+            "name": "RAST Camille",
+            "country": "SUI"
+          },
+          {
+            "place": 3,
+            "name": "TRUPPE Katharina",
+            "country": "AUT"
+          }
+        ]
       },
       "note": "Night"
     },
