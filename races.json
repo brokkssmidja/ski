@@ -498,6 +498,24 @@
       }
     },
     {
+      "id": "alpine-131697",
+      "codex": 4,
+      "sport": "alpine",
+      "gender": "men",
+      "discipline": "Super-G",
+      "venue": "Copper Mountain",
+      "country": "USA",
+      "date": "2026-11-28",
+      "tz": "America/Denver",
+      "starts": [
+        "2026-11-28T19:30:00Z"
+      ],
+      "watch": "US: Peacock (live). Outside TV on demand.",
+      "results": {
+        "podium": []
+      }
+    },
+    {
       "id": "xc-52091",
       "codex": 7,
       "sport": "xc",
