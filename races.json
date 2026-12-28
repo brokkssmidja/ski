@@ -1900,7 +1900,23 @@
       ],
       "watch": "US: Peacock (live). YouTube after 24h.",
       "results": {
-        "podium": []
+        "podium": [
+          {
+            "place": 1,
+            "name": "LJUTIC Zrinka",
+            "country": "CRO"
+          },
+          {
+            "place": 2,
+            "name": "ROBINSON Alice",
+            "country": "NZL"
+          },
+          {
+            "place": 3,
+            "name": "KASPER Vanessa",
+            "country": "SUI"
+          }
+        ]
       }
     },
     {
@@ -1918,7 +1934,23 @@
       ],
       "watch": "US: Peacock (live). YouTube after 24h.",
       "results": {
-        "podium": []
+        "podium": [
+          {
+            "place": 1,
+            "name": "ODERMATT Marco",
+            "country": "SUI"
+          },
+          {
+            "place": 2,
+            "name": "ALEXANDER Cameron",
+            "country": "CAN"
+          },
+          {
+            "place": 3,
+            "name": "MONNEY Alexis",
+            "country": "SUI"
+          }
+        ]
       }
     },
     {
