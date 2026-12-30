@@ -130,6 +130,10 @@ button:focus-visible, a:focus-visible, .delay-input:focus-visible, .tv-clock-inp
 .zone { font-weight: 700; letter-spacing: 0.03em; color: var(--ink); }
 .times.runs { display: flex; flex-wrap: wrap; column-gap: 14px; row-gap: 2px; }
 .times .sep, .clock .sep { color: var(--muted); }
+.time-unconfirmed {
+  color: var(--muted); font-size: 0.78rem; font-weight: 650;
+  letter-spacing: 0.01em; white-space: nowrap;
+}
 .countdown {
   margin: 14px 0 0; font-size: 1.65rem; font-weight: 700; letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;

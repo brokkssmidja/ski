@@ -279,8 +279,17 @@ function zoneSpan(name) {
   return zone;
 }
 
+function timeCheckMark(race) {
+  const check = race?.timeCheck;
+  if (!check?.unconfirmed) return null;
+  const mark = el("span", "time-unconfirmed", "⚠ time unconfirmed");
+  mark.title = check.detail || "Start time unconfirmed";
+  return mark;
+}
+
 function appendClocks(node, race, separator) {
-  const clocks = startClocks(displayRace(race));
+  const shown = displayRace(race);
+  const clocks = startClocks(shown);
   clocks.forEach((part, index) => {
     if (index) node.append(el("span", "sep", separator));
     const run = el("span", "run");
@@ -293,6 +302,11 @@ function appendClocks(node, race, separator) {
     }
     node.append(run);
   });
+  const mark = timeCheckMark(race);
+  if (mark) {
+    node.append(el("span", "sep", separator));
+    node.append(mark);
+  }
   return clocks;
 }
 
