@@ -8,6 +8,9 @@ Start times come from the FIS database iCal
 (https://www.fis-ski.com/DB/services/public/icalendar-feed-fis-events.html).
 Clock times in that feed are venue-local. They are converted to UTC with
 the venue IANA zone, so the 25 Oct 2026 Europe DST fallback is applied.
+scripts/time_overrides.json can replace a known bad clock. After that the
+rebuild checks paired sprints, implausible local hours, and an independent
+CET schedule, and writes timeCheck on any race that still looks wrong.
 Each race stores those UTC instants. `tz` is the venue zone (TBA days and
 the conversion), not the zone the page displays.
 
@@ -30,6 +33,8 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
+
+from time_checks import run_time_checks
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "races.json"
@@ -239,19 +244,25 @@ def parse_alpine(ev: dict[str, str]) -> dict | None:
     country = re.search(r"\(([A-Z]{3})\)", summary).group(1)
     run1 = re.search(r"Run 1 loc:\s*(\d{2}:\d{2})", desc)
     run2 = re.search(r"Run 2 loc:\s*(\d{2}:\d{2})", desc)
+    stamp = ev["DTSTART"]
     if not run1:
-        raise SystemExit(f"alpine race missing run 1: {summary}")
-    date = local_date_from_utc(ev["DTSTART"], tz_name)
-    starts = [to_utc(date, run1.group(1), tz_name)]
-    if ALPINE_NAME[raw_event] in ("Giant Slalom", "Slalom"):
-        if not run2:
-            raise SystemExit(f"two-run race missing run 2: {summary}")
-        starts.append(to_utc(date, run2.group(1), tz_name))
-    elif run2:
-        starts.append(to_utc(date, run2.group(1), tz_name))
-    utc_matches(
-        f"{venue} {raw_event} {gender}", run1.group(1), date, tz_name, starts[0], ev["DTSTART"]
-    )
+        # A makeup row can land as a date only, with no local clock yet.
+        if not re.fullmatch(r"\d{8}", stamp):
+            raise SystemExit(f"alpine race missing run 1: {summary}")
+        date = f"{stamp[0:4]}-{stamp[4:6]}-{stamp[6:8]}"
+        starts = [None]
+    else:
+        date = local_date_from_utc(stamp, tz_name)
+        starts = [to_utc(date, run1.group(1), tz_name)]
+        if ALPINE_NAME[raw_event] in ("Giant Slalom", "Slalom"):
+            if not run2:
+                raise SystemExit(f"two-run race missing run 2: {summary}")
+            starts.append(to_utc(date, run2.group(1), tz_name))
+        elif run2:
+            starts.append(to_utc(date, run2.group(1), tz_name))
+        utc_matches(
+            f"{venue} {raw_event} {gender}", run1.group(1), date, tz_name, starts[0], stamp
+        )
     notes = []
     if desc.startswith("Night event") or "\nNight event" in desc or desc.startswith("Night"):
         notes.append("Night")
@@ -615,6 +626,7 @@ def main() -> None:
         previous_results = stored.get(race["id"])
         if previous_results is not None and race.get("results") != previous_results:
             raise SystemExit(f"stored results were dropped for {race['id']}")
+    run_time_checks(races)
     if previous and len(built) < int(len(previous) * 0.85):
         raise SystemExit(
             f"calendar shrank from {len(previous)} to {len(built)}; refusing to overwrite"

@@ -88,6 +88,27 @@ class ParseAlpineTest(unittest.TestCase):
     def test_cancelled_beaver_creek_downhill_is_omitted(self):
         self.assertIsNone(br.parse_alpine(BEAVER))
 
+    def test_date_only_makeup_stays_tba(self):
+        race = br.parse_alpine(event(
+            UID="AL135968",
+            DTSTART="20270226",
+            DESCRIPTION=(
+                "Replaces: Val Gardena-Groeden 19.12.2026\n"
+                "Category: World Cup\n"
+                "Gender: Men\n"
+                "Event: Downhill\n"
+            ),
+            SUMMARY="Saalbach (AUT) - Alpine Skiing World Cup Downhill",
+            LOCATION="Saalbach",
+            STATUS="FREE",
+        ))
+        self.assertIsNotNone(race)
+        assert race is not None
+        self.assertEqual(race["id"], "alpine-135968")
+        self.assertEqual(race["date"], "2027-02-26")
+        self.assertEqual(race["starts"], [None])
+        self.assertEqual(race["note"], "Replaces Val Gardena-Groeden 19.12.2026")
+
     def test_val_gardena_makeup_downhill(self):
         race = br.parse_alpine(GARDENA)
         self.assertIsNotNone(race)

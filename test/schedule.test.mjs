@@ -154,15 +154,16 @@ test("simulated November: Gurgl is next, and a known start beats a same-day TBA"
   assert.equal(alpine.discipline, "Giant Slalom");
 });
 
-test("simulated January: Laax slopestyle qualification, alpine still Cortina and Wengen", () => {
+test("simulated January: Wengen super-G makeup, alpine women still Cortina", () => {
   const jan = at("2027-01-11T15:00:00Z");
   const hero = nextRace(races, jan, all);
-  assert.equal(hero.venue, "Laax");
-  assert.equal(hero.gender, "women");
-  assert.equal(hero.discipline, "Slopestyle Qualification");
+  assert.equal(hero.venue, "Wengen");
+  assert.equal(hero.gender, "men");
+  assert.equal(hero.discipline, "Super-G");
+  assert.equal(hero.date, "2027-01-14");
   const men = nextRace(races, jan, { sport: "all", gender: "men" });
-  assert.equal(men.venue, "Laax");
-  assert.equal(men.discipline, "Slopestyle Qualification");
+  assert.equal(men.venue, "Wengen");
+  assert.equal(men.discipline, "Super-G");
   const alpineWomen = nextRace(races, jan, { sport: "alpine", gender: "women" });
   assert.equal(alpineWomen.venue, "Cortina d'Ampezzo");
   assert.equal(alpineWomen.discipline, "Downhill");
@@ -187,19 +188,19 @@ test("simulated February: Calgary halfpipe qualification, alpine still Garmisch"
 });
 
 test("a TBA race stays up through the local day and then drops", () => {
-  const qual = find("Copper Mountain", "women", "Halfpipe Qualification");
+  const qual = find("Laax", "women", "Slopestyle Qualification");
   assert.deepEqual(qual.starts, [null]);
-  assert.equal(tbaEnd(qual).toISOString(), "2026-12-19T07:00:00.000Z");
-  assert.equal(phase(qual, at("2026-12-19T06:00:00Z")), "upcoming");
-  assert.equal(phase(qual, at("2026-12-19T07:00:00Z")), "past");
+  assert.equal(tbaEnd(qual).toISOString(), "2027-01-14T23:00:00.000Z");
+  assert.equal(phase(qual, at("2027-01-14T22:00:00Z")), "upcoming");
+  assert.equal(phase(qual, at("2027-01-14T23:00:00Z")), "past");
 });
 
 test("calendar shape: cancelled races are gone and the Val Gardena makeup is in", () => {
-  assert.equal(races.length, 193);
+  assert.equal(races.length, 192);
   const alpine = races.filter((r) => r.sport === "alpine");
   const xc = races.filter((r) => r.sport === "xc");
   const freeski = races.filter((r) => r.sport === "freeski");
-  assert.equal(alpine.length, 80);
+  assert.equal(alpine.length, 79);
   assert.equal(xc.length, 61);
   assert.equal(freeski.length, 52);
   const tally = (gender, discipline) => freeski.filter((r) => r.gender === gender && r.discipline === discipline).length;
@@ -212,13 +213,13 @@ test("calendar shape: cancelled races are gone and the Val Gardena makeup is in"
     assert.equal(tally(gender, "Big Air Qualification"), 4);
   }
   const tba = races.filter((r) => r.starts.some((s) => s == null));
-  assert.equal(tba.length, 18);
+  assert.equal(tba.length, 17);
   assert.equal(xc.filter((r) => r.starts.some((s) => s == null)).length, 0);
   assert.equal(xc.filter((r) => r.starts.every(Boolean)).length, 61);
-  assert.equal(freeski.filter((r) => r.starts.some((s) => s == null)).length, 18);
+  assert.equal(freeski.filter((r) => r.starts.some((s) => s == null)).length, 16);
   assert.deepEqual(
     tba.filter((r) => r.sport === "alpine").map((r) => r.id),
-    [],
+    ["alpine-135968"],
   );
   const gardena = races.find((race) => race.id === "alpine-135921");
   assert.equal(gardena.venue, "Val Gardena");
@@ -293,9 +294,18 @@ test("slalom and GS show run 1 and run 2 together", () => {
   assert.equal(find("Trondheim", "women", "10 km Interval Start Classic").starts[0], "2026-12-04T08:30:00Z");
   assert.equal(find("Davos", "men", "5 km Heat Mass Start Free").starts[0], "2026-12-13T10:00:00Z");
   assert.equal(find("Ruka", "women", "1.2 km Sprint Classic").starts[0], "2026-11-28T10:15:00Z");
+  const lesRoussesWomen = races.find((race) => race.id === "xc-52113");
+  const lesRoussesMen = races.find((race) => race.id === "xc-52112");
+  assert.equal(lesRoussesWomen.starts[0], "2027-01-01T13:15:00Z");
+  assert.equal(lesRoussesMen.starts[0], "2027-01-01T13:15:00Z");
+  assert.equal(localDate(lesRoussesWomen.starts[0], NY), "2027-01-01");
+  assert.deepEqual(startLines(lesRoussesWomen, NY), ["8:15 AM EST"]);
+  assert.deepEqual(startLines(lesRoussesMen, NY), ["8:15 AM EST"]);
+  assert.equal(lesRoussesWomen.timeCheck, undefined);
   assert.equal(find("Lahti", "women", "10 km Interval Start Classic").starts[0], "2027-02-14T10:00:00Z");
   assert.deepEqual(startLines(find("Lahti", "women", "10 km Interval Start Classic"), NY), ["5:00 AM EST"]);
-  assert.deepEqual(startLines(find("Copper Mountain", "women", "Halfpipe Qualification"), NY), ["Time TBA"]);
+  assert.deepEqual(startLines(find("Copper Mountain", "women", "Halfpipe Qualification"), NY), ["12:00 PM EST"]);
+  assert.deepEqual(startLines(find("Laax", "women", "Slopestyle Qualification"), NY), ["Time TBA"]);
 });
 
 test("upcoming groups: today, the days before the weekend, this weekend, then weeks", () => {
@@ -380,10 +390,10 @@ test("ics uses the real instants, and TBA is all-day", () => {
   assert.match(timed, /4:30 AM EST/);
   assert.doesNotMatch(timed, /Time TBA/);
 
-  const qual = find("Copper Mountain", "women", "Halfpipe Qualification");
+  const qual = find("Laax", "women", "Slopestyle Qualification");
   const allDay = icsFor(qual, at("2026-11-01T00:00:00Z")).replace(/\r\n[ \t]/g, "");
-  assert.match(allDay, /DTSTART;VALUE=DATE:20261218/);
-  assert.match(allDay, /DTEND;VALUE=DATE:20261219/);
+  assert.match(allDay, /DTSTART;VALUE=DATE:20270114/);
+  assert.match(allDay, /DTEND;VALUE=DATE:20270115/);
   assert.doesNotMatch(allDay, /DTSTART:\d/);
   assert.match(allDay, /Time TBA/);
 });
@@ -452,14 +462,14 @@ test("google calendar keeps UTC instants and puts the viewer zone in the details
     "20261127T120000Z/20261127T133000Z",
   );
 
-  const qual = find("Copper Mountain", "women", "Halfpipe Qualification");
+  const qual = find("Laax", "women", "Slopestyle Qualification");
   const tba = new URL(googleCalendarUrl(qual, STO));
-  assert.equal(tba.searchParams.get("dates"), "20261218/20261219");
+  assert.equal(tba.searchParams.get("dates"), "20270114/20270115");
   assert.equal(raceDay(qual, STO), qual.date);
   assert.equal(raceDay(qual, "Pacific/Auckland"), qual.date);
   assert.equal(raceDay(qual, "Pacific/Honolulu"), qual.date);
   assert.match(tba.searchParams.get("details"), /Time TBA/);
-  assert.equal(tba.searchParams.get("location"), "Copper Mountain, United States");
+  assert.equal(tba.searchParams.get("location"), "Laax, Switzerland");
 });
 
 test("date headings follow the viewer zone when a start crosses midnight", () => {
@@ -635,10 +645,16 @@ test("live timing uses the FIS codex and the race window", () => {
   assert.equal(statusLine(womenSprint, at("2026-11-28T12:00:00Z")), "Finished");
   assert.equal(liveTiming(womenSprint, at("2026-11-28T12:00:00Z")), null);
   const copperQual = find("Copper Mountain", "women", "Halfpipe Qualification");
-  assert.equal(liveTiming(copperQual, at("2026-12-18T06:59:59Z")), null);
-  assert.equal(liveTiming(copperQual, at("2026-12-18T07:00:00Z")).pulsing, true);
+  assert.equal(copperQual.starts[0], "2026-12-18T17:00:00Z");
+  assert.equal(liveTiming(copperQual, at("2026-12-18T15:59:59Z")), null);
+  assert.equal(liveTiming(copperQual, at("2026-12-18T16:00:00Z")).pulsing, false);
+  assert.equal(liveTiming(copperQual, at("2026-12-18T17:00:00Z")).pulsing, true);
   assert.equal(liveTiming(copperQual, at("2026-12-18T20:00:00Z")).href, liveHref(copperQual));
-  assert.equal(liveTiming(copperQual, at("2026-12-19T07:00:00Z")), null);
+  const laaxQual = find("Laax", "women", "Slopestyle Qualification");
+  assert.equal(liveTiming(laaxQual, at("2027-01-13T22:59:59Z")), null);
+  assert.equal(liveTiming(laaxQual, at("2027-01-13T23:00:00Z")).pulsing, true);
+  assert.equal(liveTiming(laaxQual, at("2027-01-14T22:00:00Z")).href, liveHref(laaxQual));
+  assert.equal(liveTiming(laaxQual, at("2027-01-14T23:00:00Z")), null);
   assert.equal(liveTiming(uncoded, at("2027-03-12T12:00:00Z")), null);
 
   const final = find("Innsbruck", "women", "Big Air");

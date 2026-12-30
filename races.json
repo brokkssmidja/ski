@@ -498,24 +498,6 @@
       }
     },
     {
-      "id": "alpine-131697",
-      "codex": 4,
-      "sport": "alpine",
-      "gender": "men",
-      "discipline": "Super-G",
-      "venue": "Copper Mountain",
-      "country": "USA",
-      "date": "2026-11-28",
-      "tz": "America/Denver",
-      "starts": [
-        "2026-11-28T19:30:00Z"
-      ],
-      "watch": "US: Peacock (live). Outside TV on demand.",
-      "results": {
-        "podium": []
-      }
-    },
-    {
       "id": "xc-52091",
       "codex": 7,
       "sport": "xc",
@@ -2001,7 +1983,7 @@
       "date": "2027-01-01",
       "tz": "Europe/Paris",
       "starts": [
-        "2027-01-01T01:15:00Z"
+        "2027-01-01T13:15:00Z"
       ],
       "watch": "US: YouTube & Ski & Snowboard World Cup (live).",
       "results": {
@@ -2525,6 +2507,25 @@
         "podium": []
       },
       "note": "Tour de Ski"
+    },
+    {
+      "id": "alpine-135967",
+      "codex": 79,
+      "sport": "alpine",
+      "gender": "men",
+      "discipline": "Super-G",
+      "venue": "Wengen",
+      "country": "SUI",
+      "date": "2027-01-14",
+      "tz": "Europe/Zurich",
+      "starts": [
+        "2027-01-14T11:30:00Z"
+      ],
+      "watch": "US: Peacock (live). YouTube after 24h.",
+      "results": {
+        "podium": []
+      },
+      "note": "Replaces Copper Mountain, CO 28.11.2026"
     },
     {
       "id": "freeski-19570",
@@ -3525,6 +3526,25 @@
       "results": {
         "podium": []
       }
+    },
+    {
+      "id": "alpine-135968",
+      "codex": 80,
+      "sport": "alpine",
+      "gender": "men",
+      "discipline": "Downhill",
+      "venue": "Saalbach",
+      "country": "AUT",
+      "date": "2027-02-26",
+      "tz": "Europe/Vienna",
+      "starts": [
+        null
+      ],
+      "watch": "US: Peacock (live). YouTube after 24h.",
+      "results": {
+        "podium": []
+      },
+      "note": "Replaces Val Gardena-Groeden 19.12.2026"
     },
     {
       "id": "freeski-19583",

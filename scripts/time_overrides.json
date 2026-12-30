@@ -1,0 +1,10 @@
+{
+  "_comment": "Manual venue-local start times. Keyed by race id. build_races.py applies these after the FIS iCal parse so a later rebuild cannot put a known FIS clock error back. Each entry needs local (HH:MM, or a list for two-run races), source, and note. date and tz default to the FIS row. Races with an override are treated as confirmed.",
+  "xc-52113": {
+    "date": "2027-01-01",
+    "local": "14:15",
+    "tz": "Europe/Paris",
+    "source": "https://www.lesrousses.com/fiche/tour-de-ski/",
+    "note": "FIS iCal lists 02:15. Heats and finals are 14:15 Europe/Paris, matching the men's sprint the same day. Qualification is 11:45. Also listed at 14:15 CET on Wikipedia 2027 Tour de Ski and the snow-online World Cup calendar."
+  }
+}
