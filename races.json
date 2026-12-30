@@ -1951,7 +1951,23 @@
       ],
       "watch": "US: Peacock (live). YouTube after 24h.",
       "results": {
-        "podium": []
+        "podium": [
+          {
+            "place": 1,
+            "name": "SHIFFRIN Mikaela",
+            "country": "USA"
+          },
+          {
+            "place": 2,
+            "name": "MOLTZAN Paula",
+            "country": "USA"
+          },
+          {
+            "place": 3,
+            "name": "LJUTIC Zrinka",
+            "country": "CRO"
+          }
+        ]
       }
     },
     {
