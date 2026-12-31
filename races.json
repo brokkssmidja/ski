@@ -3526,6 +3526,25 @@
       }
     },
     {
+      "id": "alpine-135968",
+      "codex": 80,
+      "sport": "alpine",
+      "gender": "men",
+      "discipline": "Downhill",
+      "venue": "Saalbach",
+      "country": "AUT",
+      "date": "2027-02-26",
+      "tz": "Europe/Vienna",
+      "starts": [
+        "2027-02-26T10:30:00Z"
+      ],
+      "watch": "US: Peacock (live). YouTube after 24h.",
+      "results": {
+        "podium": []
+      },
+      "note": "Replaces Val Gardena-Groeden 19.12.2026"
+    },
+    {
       "id": "freeski-19582",
       "codex": 8123,
       "sport": "freeski",
@@ -3542,25 +3561,6 @@
       "results": {
         "podium": []
       }
-    },
-    {
-      "id": "alpine-135968",
-      "codex": 80,
-      "sport": "alpine",
-      "gender": "men",
-      "discipline": "Downhill",
-      "venue": "Saalbach",
-      "country": "AUT",
-      "date": "2027-02-26",
-      "tz": "Europe/Vienna",
-      "starts": [
-        null
-      ],
-      "watch": "US: Peacock (live). YouTube after 24h.",
-      "results": {
-        "podium": []
-      },
-      "note": "Replaces Val Gardena-Groeden 19.12.2026"
     },
     {
       "id": "freeski-19583",
