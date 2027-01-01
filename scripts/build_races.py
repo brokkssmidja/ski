@@ -8,9 +8,11 @@ Start times come from the FIS database iCal
 (https://www.fis-ski.com/DB/services/public/icalendar-feed-fis-events.html).
 Clock times in that feed are venue-local. They are converted to UTC with
 the venue IANA zone, so the 25 Oct 2026 Europe DST fallback is applied.
-scripts/time_overrides.json can replace a known bad clock. After that the
-rebuild checks paired sprints, implausible local hours, and an independent
-CET schedule, and writes timeCheck on any race that still looks wrong.
+scripts/time_overrides.json can replace a known bad clock, but only while
+FIS still shows the exact fis_local value that override corrects. After
+that the rebuild checks paired sprints, implausible local hours, and an
+independent CET schedule, and writes timeCheck on any race that still
+looks wrong.
 Each race stores those UTC instants. `tz` is the venue zone (TBA days and
 the conversion), not the zone the page displays.
 

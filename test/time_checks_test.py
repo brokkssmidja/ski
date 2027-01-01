@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import copy
 import sys
+import tempfile
 import unittest
 import urllib.error
 from pathlib import Path
@@ -51,21 +52,67 @@ XC_HTML = """
 """
 
 
+LES_ROUSSES_OVERRIDES = {
+    "xc-52113": {
+        "fis_local": "11:09",
+        "date": "2027-01-01",
+        "local": "10:00",
+        "tz": "Europe/Paris",
+        "source": "https://example.test/les-rousses",
+        "note": "FIS 11:09, heats and finals 10:00",
+    },
+    "xc-52112": {
+        "fis_local": "11:41",
+        "date": "2027-01-01",
+        "local": "10:30",
+        "tz": "Europe/Paris",
+        "source": "https://example.test/les-rousses",
+        "note": "FIS 11:41, heats and finals 10:30",
+    },
+}
+
+
 class OverrideTest(unittest.TestCase):
-    def test_override_replaces_the_fis_clock_and_converts_to_utc(self):
-        races = [race(id="xc-52113")]
-        applied = tc.apply_overrides(races, tc.load_overrides())
+    def test_override_applies_when_fis_matches_fis_local(self):
+        races = [race(id="xc-52113", starts=["2027-01-01T10:09:00Z"])]
+        applied = tc.apply_overrides(races, {"xc-52113": LES_ROUSSES_OVERRIDES["xc-52113"]})
         self.assertEqual(applied, ["xc-52113"])
-        self.assertEqual(races[0]["starts"], ["2027-01-01T13:15:00Z"])
+        self.assertEqual(races[0]["starts"], ["2027-01-01T09:00:00Z"])
         self.assertEqual(races[0]["date"], "2027-01-01")
         self.assertTrue(races[0]["_override"])
 
-    def test_override_file_documents_source_and_note(self):
-        spec = tc.load_overrides()["xc-52113"]
-        self.assertEqual(spec["local"], "14:15")
-        self.assertEqual(spec["tz"], "Europe/Paris")
-        self.assertTrue(spec["source"].startswith("https://"))
-        self.assertIn("14:15", spec["note"])
+    def test_override_is_skipped_when_fis_shows_a_different_time(self):
+        races = [race(id="xc-52113", starts=["2027-01-01T09:00:00Z"])]
+        applied = tc.apply_overrides(races, {"xc-52113": LES_ROUSSES_OVERRIDES["xc-52113"]})
+        self.assertEqual(applied, [])
+        self.assertEqual(races[0]["starts"], ["2027-01-01T09:00:00Z"])
+        self.assertNotIn("_override", races[0])
+
+    def test_override_file_documents_fis_local_source_and_note(self):
+        overrides = tc.load_overrides()
+        women = overrides["xc-52113"]
+        men = overrides["xc-52112"]
+        self.assertEqual(women["fis_local"], "11:09")
+        self.assertEqual(women["local"], "10:00")
+        self.assertEqual(women["tz"], "Europe/Paris")
+        self.assertTrue(women["source"].startswith("https://"))
+        self.assertIn("10:00", women["note"])
+        self.assertEqual(men["fis_local"], "11:41")
+        self.assertEqual(men["local"], "10:30")
+        self.assertTrue(men["source"].startswith("https://"))
+        self.assertIn("10:30", men["note"])
+
+    def test_override_file_requires_fis_local(self):
+        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as handle:
+            handle.write(
+                '{"xc-1": {"local": "10:00", "source": "https://example.test", "note": "missing key"}}\n'
+            )
+            path = Path(handle.name)
+        try:
+            with self.assertRaises(SystemExit):
+                tc.load_overrides(path)
+        finally:
+            path.unlink(missing_ok=True)
 
 
 class ImplausibleHourTest(unittest.TestCase):
@@ -212,8 +259,8 @@ class AttachFlagTest(unittest.TestCase):
 
 class RunChecksTest(unittest.TestCase):
     def test_override_then_checks_leaves_les_rousses_confirmed(self):
-        women = race(id="xc-52113")
-        men = race(id="xc-52112", gender="men", starts=["2027-01-01T13:15:00Z"])
+        women = race(id="xc-52113", starts=["2027-01-01T10:09:00Z"])
+        men = race(id="xc-52112", gender="men", starts=["2027-01-01T10:41:00Z"])
         races = [women, men]
 
         def fetch(url):
@@ -223,11 +270,35 @@ class RunChecksTest(unittest.TestCase):
                 return ALPINE_HTML
             raise urllib.error.URLError("skip wiki")
 
-        result = tc.run_time_checks(races, fetch=fetch)
-        self.assertEqual(women["starts"], ["2027-01-01T13:15:00Z"])
+        result = tc.run_time_checks(races, fetch=fetch, overrides=LES_ROUSSES_OVERRIDES)
+        self.assertEqual(women["starts"], ["2027-01-01T09:00:00Z"])
+        self.assertEqual(men["starts"], ["2027-01-01T09:30:00Z"])
         self.assertNotIn("timeCheck", women)
+        self.assertNotIn("timeCheck", men)
         self.assertNotIn("_override", women)
         self.assertEqual(result["flagged"], [])
+
+    def test_stale_override_keeps_the_fis_clock(self):
+        women = race(id="xc-52113", starts=["2027-01-01T09:00:00Z"])
+        men = race(id="xc-52112", gender="men", starts=["2027-01-01T09:30:00Z"])
+        races = [women, men]
+
+        def fetch(url):
+            if "cross-country" in url:
+                return (
+                    "<table><tr><th>Date</th><th>Venue</th><th>Distance</th><th>Start</th></tr>"
+                    "<tr><td>01.01.2027</td><td>Les Rousses (FRA) Tour de Ski</td>"
+                    "<td>Qualification Sprint Classic</td><td>08:30 10:00</td></tr></table>"
+                )
+            if "alpine" in url:
+                return ALPINE_HTML
+            raise urllib.error.URLError("skip wiki")
+
+        result = tc.run_time_checks(races, fetch=fetch, overrides=LES_ROUSSES_OVERRIDES)
+        self.assertEqual(women["starts"], ["2027-01-01T09:00:00Z"])
+        self.assertEqual(men["starts"], ["2027-01-01T09:30:00Z"])
+        self.assertEqual(result["overrides"], [])
+        self.assertNotIn("timeCheck", women)
 
 
 if __name__ == "__main__":
