@@ -600,6 +600,8 @@ export function ccLivePayload(xml, codex) {
     message: typeof root.message === "string" ? root.message : "",
     clocks,
     heats: sprintHeats(root),
+    bracket: sprintBracket(root),
+    qualification: qualificationBoard(root),
     points: timingPoints(root?.racedef),
     timing: athletes.map((athlete) => ({
       bib: athlete.bib,
@@ -760,6 +762,342 @@ export function sprintHeats(root) {
   }
   const current = flat.find((heat) => heat.live) || flat.find((heat) => !heat.done) || flat.at(-1);
   return flat.map((heat) => ({ ...heat, current: !!current && heat.id === current.id }));
+}
+
+const HEAT_DONE = new Set(["finish", "q", "nq", "lucky", "currentlucky", "ll", "ql", "ff", "photo", "dnf", "dns", "dsq", "dq", "dqf", "ral"]);
+const HEAT_QUAL = new Set(["q", "ql"]);
+const HEAT_LUCKY = new Set(["lucky", "ll"]);
+const HEAT_PHOTO = new Set(["ff", "photo"]);
+const HEAT_OUT = new Set(["dnf", "dns", "dsq", "dq", "dqf", "ral"]);
+
+function racerOf(root, bib) {
+  const who = root?.racers?.[bib] || root?.racers?.[String(bib)] || {};
+  return who && typeof who === "object" ? who : {};
+}
+
+function yellowCard(who, row) {
+  const marks = [who?.[5], who?.[6], row?.[8]].map((value) => String(value || "").toLowerCase());
+  return marks.some((mark) => mark === "yellow" || mark === "yc");
+}
+
+function pastHeatRow(row) {
+  return typeof row?.[3] === "string" && row[3] !== "" && Number(row?.[2]) > 1000;
+}
+
+function heatTimeMs(root, bib, row) {
+  if (pastHeatRow(row) && Number(row[2]) > 0) return Number(row[2]);
+  const cells = splitCells(root?.result?.[bib] || root?.result?.[String(bib)]);
+  const fromResult = [...cells].reverse().find((n) => n != null);
+  if (fromResult != null) return fromResult;
+  const stored = Number(racerOf(root, bib)[8]);
+  return Number.isFinite(stored) && stored > 0 ? stored : null;
+}
+
+function heatPerson(root, row) {
+  const bib = Number(row?.[0]);
+  if (!Number.isFinite(bib)) return null;
+  const who = racerOf(root, bib);
+  const last = pastHeatRow(row) ? row[3] : (who[2] || "");
+  const first = pastHeatRow(row) ? row[4] : (who[3] || "");
+  const status = String(row?.[1] || who[7] || "").toLowerCase();
+  const timeMs = HEAT_OUT.has(status) ? null : heatTimeMs(root, bib, row);
+  return {
+    bib,
+    name: displayName(`${last} ${first}`.trim()),
+    nation: who[4] || "",
+    status,
+    timeMs: Number.isFinite(timeMs) ? timeMs : null,
+    yellow: yellowCard(who, row),
+    photo: HEAT_PHOTO.has(status),
+    lucky: HEAT_LUCKY.has(status) || status === "currentlucky",
+    qualified: HEAT_QUAL.has(status),
+  };
+}
+
+function rankedHeatRows(people, { done, final }) {
+  const timed = people
+    .filter((row) => row.timeMs != null && !HEAT_OUT.has(row.status))
+    .sort((a, b) => a.timeMs - b.timeMs || a.bib - b.bib);
+  const best = timed[0]?.timeMs ?? null;
+  const rankOf = new Map(timed.map((row, index) => [row.bib, index + 1]));
+  const rows = people.map((row) => {
+    const rank = rankOf.get(row.bib) || "";
+    const place = Number(rank);
+    const qualified = row.qualified || (!final && done && place > 0 && place <= 2);
+    return {
+      rank,
+      bib: row.bib,
+      name: row.name,
+      nation: row.nation,
+      time: row.photo ? "Photo" : (row.timeMs != null ? formatRunTime(row.timeMs) : ""),
+      diff: row.timeMs != null && best != null && place !== 1 ? formatDiff(row.timeMs - best) : "",
+      photo: !!row.photo,
+      lucky: !!row.lucky && !qualified,
+      qualified: !!qualified,
+      yellow: !!row.yellow,
+      podium: !!(final && done && place >= 1 && place <= 3),
+      status: row.status,
+      timeMs: row.timeMs,
+    };
+  });
+  if (!done) return rows;
+  return [...rows].sort((a, b) => {
+    const ar = Number(a.rank) || 99;
+    const br = Number(b.rank) || 99;
+    return ar - br || Number(a.bib) - Number(b.bib);
+  });
+}
+
+function heatState(people) {
+  if (!people.length) return "pending";
+  if (people.some((row) => row.status === "start" || row.status === "nextstart")) return "live";
+  const settled = people.filter((row) => HEAT_DONE.has(row.status) || row.timeMs != null);
+  if (settled.length === people.length) return "done";
+  if (settled.length) return "live";
+  return "pending";
+}
+
+function gridHeats(root, node, { past = false } = {}) {
+  if (!node || typeof node !== "object") return [];
+  const grouped = new Map();
+  for (const slot of filledSlots(node)) {
+    if (slot < 10) continue;
+    const block = Math.floor(slot / 10);
+    const rows = grouped.get(block) || [];
+    rows.push(node[slot]);
+    grouped.set(block, rows);
+  }
+  return [...grouped.keys()].sort((a, b) => a - b).flatMap((block) => {
+    const people = grouped.get(block).map((row) => heatPerson(root, row)).filter(Boolean);
+    if (people.length < 2) return [];
+    const state = heatState(people);
+    return [{
+      index: block,
+      people,
+      state,
+      startClock: past ? "" : (clockText(grouped.get(block)[0]?.[4]) || ""),
+    }];
+  });
+}
+
+function roundTitle(kind, index, count) {
+  if (kind === "qf") return `Quarterfinals Heat ${index}`;
+  if (kind === "sf") return count > 1 ? `Semifinals Heat ${index}` : "Semifinals";
+  if (kind === "b") return "B Final";
+  return "Final";
+}
+
+function roundKind(heatCount, roundNo, later) {
+  if (heatCount >= 3) return "qf";
+  if (heatCount === 1) return "f";
+  if (heatCount === 2 && !later && roundNo >= 3) return "finals";
+  if (heatCount === 2) return "sf";
+  return "heat";
+}
+
+function presentHeat(heat, kind, index, count, roundDone) {
+  const done = heat.state === "done";
+  const final = kind === "f" || kind === "b";
+  const rows = rankedHeatRows(heat.people || [], { done, final });
+  if (roundDone && !final) {
+    const lucky = rows.filter((row) => row.status === "currentlucky" || row.lucky);
+    for (const row of lucky) {
+      row.lucky = !row.qualified;
+    }
+  } else {
+    for (const row of rows) {
+      if (row.status === "currentlucky") row.lucky = false;
+    }
+  }
+  return {
+    id: `${kind}-${index}`,
+    label: kind === "qf" ? `QF ${index}` : kind === "sf" ? `SF ${index}` : kind === "b" ? "B Final" : "Final",
+    title: roundTitle(kind, index, count),
+    state: heat.state || "pending",
+    startClock: heat.startClock || "",
+    rows,
+  };
+}
+
+function emptyHeat(kind, index, count) {
+  return presentHeat({ people: [], state: "pending", startClock: "" }, kind, index, count, false);
+}
+
+/**
+ * Full sprint bracket from a FIS livetiming file.
+ * Past rounds sit in tabrunsprec with times. The round on screen is startlist.
+ * Qualifiers are FIS `q` or the first two finishers. Lucky losers are `lucky`.
+ * `ff` is a photo finish. Yellow cards are `yc` or `yellow`.
+ */
+export function sprintBracket(root) {
+  if (!root || typeof root !== "object") return null;
+  if (String(root.runinfo?.[1] || "") === "Q") return null;
+  const rounds = [];
+  const past = root.tabrunsprec;
+  if (past && typeof past === "object") {
+    for (const key of Object.keys(past).filter((item) => /^\d+$/.test(item)).sort((a, b) => Number(a) - Number(b))) {
+      const heats = gridHeats(root, past[key], { past: true });
+      if (heats.length) rounds.push({ round: Number(key) + 1, heats });
+    }
+  }
+  if (isHeatGrid(root.startlist)) {
+    const heats = gridHeats(root, root.startlist);
+    const roundNo = Number(root.runno?.[0]);
+    const round = Number.isFinite(roundNo) && roundNo > 0 ? roundNo : rounds.length + 1;
+    if (heats.length) {
+      const existing = rounds.find((item) => item.round === round);
+      if (existing) existing.heats = heats;
+      else rounds.push({ round, heats });
+    }
+  }
+  if (!rounds.length) return null;
+  rounds.sort((a, b) => a.round - b.round);
+  const columns = { qf: [], sf: [], f: [] };
+  rounds.forEach((round, roundIndex) => {
+    const later = rounds.slice(roundIndex + 1).some((item) => item.heats.length);
+    const kind = roundKind(round.heats.length, round.round, later);
+    const roundDone = round.heats.every((heat) => heat.state === "done");
+    if (kind === "finals") {
+      columns.f.push(presentHeat(round.heats[0], "b", 1, 2, roundDone));
+      columns.f.push(presentHeat(round.heats[1], "f", 1, 1, roundDone));
+      return;
+    }
+    const bucket = kind === "qf" ? "qf" : kind === "sf" ? "sf" : "f";
+    round.heats.forEach((heat, index) => {
+      columns[bucket].push(presentHeat(heat, bucket === "f" ? "f" : bucket, index + 1, round.heats.length, roundDone));
+    });
+  });
+  if (columns.qf.length && !columns.sf.length) {
+    columns.sf = [emptyHeat("sf", 1, 2), emptyHeat("sf", 2, 2)];
+  }
+  if ((columns.qf.length || columns.sf.length) && !columns.f.length) {
+    columns.f = [emptyHeat("f", 1, 1)];
+  }
+  return {
+    columns: [
+      { id: "qf", label: "Quarterfinals", heats: columns.qf },
+      { id: "sf", label: "Semifinals", heats: columns.sf },
+      { id: "f", label: "Final", heats: columns.f },
+    ].filter((column) => column.heats.length),
+  };
+}
+
+export function sprintBracketFromXml(xml) {
+  return sprintBracket(timingRoot(xml));
+}
+
+/** Qualification top 30, when this file is the sprint qualification. */
+export function qualificationBoard(root) {
+  if (!root || String(root.runinfo?.[1] || "") !== "Q") return [];
+  const rows = [];
+  for (const entry of list(root.startlist)) {
+    if (!entry || entry[0] == null) continue;
+    const bib = Number(entry[0]);
+    const who = racerOf(root, bib);
+    const status = String(entry[1] || who[7] || "").toLowerCase();
+    const rank = Number(entry[2]);
+    const timeMs = heatTimeMs(root, bib, entry);
+    if (!Number.isFinite(rank) || rank < 1) continue;
+    rows.push({
+      rank,
+      bib,
+      name: displayName(`${who[2] || ""} ${who[3] || ""}`.trim()),
+      nation: who[4] || "",
+      time: timeMs != null ? formatRunTime(timeMs) : "",
+      diff: "",
+      status,
+      qualified: status === "q" || rank <= 30,
+    });
+  }
+  rows.sort((a, b) => a.rank - b.rank);
+  const top = rows.slice(0, 30);
+  const leader = rows.find((row) => row.rank === 1);
+  const leaderMs = leader ? heatTimeMs(root, leader.bib, null) : null;
+  return top.map((row) => {
+    const timeMs = heatTimeMs(root, row.bib, null);
+    return {
+      ...row,
+      diff: row.rank === 1 || timeMs == null || leaderMs == null ? "" : formatDiff(timeMs - leaderMs),
+    };
+  });
+}
+
+export function qualificationFromXml(xml) {
+  return qualificationBoard(timingRoot(xml));
+}
+
+function stripHeatResults(heat) {
+  return {
+    ...heat,
+    state: heat.state === "done" || heat.state === "live" ? "pending" : heat.state,
+    rows: (heat.rows || []).map((row) => ({
+      rank: "",
+      bib: row.bib,
+      name: row.name,
+      nation: row.nation,
+      time: "",
+      diff: "",
+      photo: false,
+      lucky: false,
+      qualified: false,
+      yellow: false,
+      podium: false,
+      status: "",
+    })),
+  };
+}
+
+function hideBracketResults(bracket) {
+  if (!bracket?.columns) return bracket;
+  return {
+    ...bracket,
+    columns: bracket.columns.map((column) => ({
+      ...column,
+      heats: column.heats.map(stripHeatResults),
+    })),
+  };
+}
+
+function snapshotBefore(snapshots, target) {
+  let chosen = null;
+  for (const snap of Array.isArray(snapshots) ? snapshots : []) {
+    if (snap && Number.isFinite(Number(snap.at)) && Number(snap.at) <= target) chosen = snap;
+  }
+  return chosen;
+}
+
+/**
+ * Bracket as of the TV picture.
+ * A delay uses the snapshot at or before now minus the delay, the same
+ * window as the rest of the race page. If that snapshot is missing, heat
+ * results stay hidden and only start lists remain.
+ */
+export function delayedSprintView({
+  payload = null,
+  snapshots = [],
+  delayMs = 0,
+  now = 0,
+  qualification = [],
+} = {}) {
+  const delay = Math.max(0, Number(delayMs) || 0);
+  const bracket = payload?.bracket || null;
+  if (!bracket?.columns?.length) {
+    return { bracket: null, qualification: delay ? [] : (qualification || payload?.qualification || []) };
+  }
+  if (delay <= 0) {
+    return { bracket, qualification: qualification.length ? qualification : (payload?.qualification || []) };
+  }
+  const delayed = snapshotBefore(snapshots, now - delay);
+  if (delayed?.payload?.bracket?.columns?.length) {
+    return {
+      bracket: delayed.payload.bracket,
+      qualification: delayed.payload.qualification || [],
+    };
+  }
+  return {
+    bracket: hideBracketResults(bracket),
+    qualification: [],
+  };
 }
 
 /** Distinct shared start clocks. One shared gun is a mass start, not a set of heats. */

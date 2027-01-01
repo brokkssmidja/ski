@@ -290,7 +290,8 @@ export function renderRacePage(root, view, actions) {
   if (view.stage === "finished") {
     const bar = statusBar(view);
     if (bar) page.append(bar);
-    if (view.model?.top?.length && !view.extra) page.append(topBoard(view.model.top));
+    if (view.bracket?.columns?.length) page.append(sprintBracketBoard(view));
+    else if (view.model?.top?.length && !view.extra) page.append(topBoard(view.model.top));
     else if (view.extra) page.append(view.extra);
     else if (view.podium?.length) page.append(podiumBoard(view.podium));
     else page.append(el("p", "quiet", "Results not posted."));
@@ -320,12 +321,14 @@ export function renderRacePage(root, view, actions) {
     return;
   }
 
-  if (view.model.over && view.model.top?.length) page.append(topBoard(view.model.top));
+  const bracket = view.bracket?.columns?.length ? sprintBracketBoard(view) : null;
+  if (bracket) page.append(bracket);
+  else if (view.model.over && view.model.top?.length) page.append(topBoard(view.model.top));
 
   if (view.model.liveMass && view.gunMs != null) page.append(raceClock(view, actions));
   if (view.model.liveMass) page.append(orderBoard(view.model.order));
 
-  if (!view.model.over && !view.model.liveMass) {
+  if (!bracket && !view.model.over && !view.model.liveMass) {
   const course = el("section", "on-now");
   const courseTitle = el("p", "role");
   const dot = el("span", "dot");
@@ -350,9 +353,9 @@ export function renderRacePage(root, view, actions) {
   }
   page.append(course);
   }
-  if (view.model.recent?.length) page.append(passedSection("Finished", view.model.recent, actions));
+  if (!bracket && view.model.recent?.length) page.append(passedSection("Finished", view.model.recent, actions));
 
-  if (!view.model.over && !view.model.liveMass && view.model.leader) {
+  if (!bracket && !view.model.over && !view.model.liveMass && view.model.leader) {
     const leader = el("section", "leader-card");
     leader.append(el("p", "role", view.model.leader.note));
     const leadRow = el("div", "lead-row");
@@ -364,7 +367,7 @@ export function renderRacePage(root, view, actions) {
     page.append(leader);
   }
 
-  if (!view.model.over && !view.model.liveMass && view.model.last) {
+  if (!bracket && !view.model.over && !view.model.liveMass && view.model.last) {
     const last = el("section", "last-card");
     last.append(el("p", "role", "Last finisher"));
     const line = el("div", "last-line");
@@ -377,7 +380,7 @@ export function renderRacePage(root, view, actions) {
     page.append(last);
   }
 
-  if (!view.model.over && !view.model.liveMass) {
+  if (!bracket && !view.model.over && !view.model.liveMass) {
   const coming = el("section", "coming");
   const comingCount = view.model.coming.length;
   coming.append(el("p", "role", comingCount ? `Still to come · ${comingCount}` : "Still to come"));
@@ -401,7 +404,7 @@ export function renderRacePage(root, view, actions) {
   }
   page.append(coming);
   }
-  if (!view.model.liveMass && view.model.started?.length) {
+  if (!bracket && !view.model.liveMass && view.model.started?.length) {
     page.append(passedSection(`Started · ${view.model.started.length}`, view.model.started, actions));
   }
 
@@ -479,6 +482,87 @@ function podiumBoard(rows) {
   }
   section.append(list);
   return section;
+}
+
+function heatPlaceholder(heat) {
+  if (heat.startClock) return `${heat.title} · starts ${heat.startClock.slice(0, 5)}`;
+  return heat.title;
+}
+
+function heatTable(heat) {
+  const box = el("section", `heat-card ${heat.state || "pending"}`);
+  const title = el("p", "heat-title", heat.title || heat.label || "Heat");
+  if (heat.state === "live") title.append(el("span", "heat-live", "Live"));
+  box.append(title);
+  const rows = heat.rows || [];
+  if (!rows.length) {
+    box.append(el("p", "quiet", heatPlaceholder(heat)));
+    return box;
+  }
+  const table = el("table", "heat-table");
+  const head = el("tr");
+  for (const label of ["Rk", "Bib", "Name", "NSA", "Time", "Diff"]) {
+    head.append(el("th", "", label));
+  }
+  table.append(head);
+  for (const row of rows) {
+    const tr = el("tr", [
+      row.qualified || row.lucky ? "adv" : "",
+      row.podium ? `podium p${row.rank}` : "",
+    ].filter(Boolean).join(" "));
+    const rank = el("td", row.qualified || row.lucky ? "rk q" : "rk", row.rank === "" ? "" : String(row.rank));
+    tr.append(rank);
+    tr.append(el("td", "bib", row.bib == null ? "" : String(row.bib)));
+    const name = el("td", "nm");
+    name.append(document.createTextNode(row.name || ""));
+    if (row.yellow) {
+      const card = el("span", "yc", "");
+      card.title = "Yellow card";
+      card.setAttribute("aria-label", "Yellow card");
+      name.append(card);
+    }
+    tr.append(name);
+    const nsa = el("td", "nsa");
+    const flag = nationFlag(row.nation);
+    nsa.append(document.createTextNode([flag, row.nation].filter(Boolean).join(" ")));
+    tr.append(nsa);
+    const time = el("td", "time");
+    if (row.lucky) time.append(el("span", "ll", "LL"));
+    time.append(document.createTextNode(row.photo ? "Photo" : (row.time || "")));
+    tr.append(time);
+    tr.append(el("td", "diff", row.diff || ""));
+    table.append(tr);
+  }
+  box.append(table);
+  return box;
+}
+
+function sprintBracketBoard(view) {
+  const wrap = el("section", "sprint-bracket");
+  wrap.setAttribute("aria-label", "Sprint heats");
+  if (view.qualification?.length) {
+    const fold = el("details", "qual-fold");
+    fold.append(el("summary", "", "Qualification"));
+    const list = el("ol", "top-list");
+    for (const row of view.qualification) {
+      const li = el("li");
+      li.append(el("b", "rank", String(row.rank)));
+      li.append(el("span", "nm", who(row.nation, row.name)));
+      li.append(el("span", "mark", row.rank === 1 ? row.time : (row.diff || row.time)));
+      list.append(li);
+    }
+    fold.append(list);
+    wrap.append(fold);
+  }
+  const grid = el("div", "bracket-grid");
+  for (const column of view.bracket.columns) {
+    const col = el("div", `bracket-col ${column.id}`);
+    col.append(el("p", "role", column.label));
+    for (const heat of column.heats) col.append(heatTable(heat));
+    grid.append(col);
+  }
+  wrap.append(grid);
+  return wrap;
 }
 
 function topBoard(rows) {
