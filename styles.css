@@ -649,6 +649,59 @@ footer p { margin: 0; }
 footer summary { cursor: pointer; font-weight: 650; }
 footer details p { margin-top: 8px; }
 body.on-race footer { display: none; }
+body.sprint-bracket .top,
+body.sprint-bracket main,
+body.sprint-bracket #race { width: min(1120px, calc(100% - 28px)); }
+body.sprint-bracket .delay-bar { position: static; }
+.sprint-bracket { display: flex; flex-direction: column; gap: 10px; }
+.qual-fold { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 8px 12px; }
+.qual-fold summary { cursor: pointer; font-weight: 750; }
+.bracket-grid {
+  display: grid; grid-template-columns: 1.15fr 1fr 0.95fr; gap: 12px; align-items: center;
+}
+.bracket-col { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.bracket-col .role { margin: 0; }
+.heat-card {
+  background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 6px 6px 4px;
+}
+.heat-card.live { border-color: var(--live); }
+.heat-title {
+  margin: 0 4px 4px; font-size: 0.78rem; font-weight: 800; color: var(--accent);
+  display: flex; justify-content: space-between; gap: 8px;
+}
+.heat-live { color: var(--live); font-size: 0.72rem; }
+.heat-table { width: 100%; border-collapse: collapse; font-size: 0.72rem; }
+.heat-table th {
+  text-align: left; font-size: 0.62rem; letter-spacing: 0.04em; color: var(--bg);
+  background: #1d4f91; padding: 3px 4px; font-weight: 750;
+}
+.heat-table td { padding: 3px 4px; vertical-align: middle; }
+.heat-table tbody tr:nth-child(even) td, .heat-table tr:nth-child(even) td { background: rgba(29, 79, 145, 0.06); }
+.heat-table .rk { width: 1.4rem; font-weight: 800; text-align: center; font-variant-numeric: tabular-nums; }
+.heat-table .rk.q { background: #7dce4a; color: #123; }
+.heat-table .bib { width: 1.6rem; font-variant-numeric: tabular-nums; font-weight: 700; }
+.heat-table .nm { min-width: 0; font-weight: 700; white-space: nowrap; }
+.heat-table .nsa { white-space: nowrap; color: var(--muted); }
+.heat-table .time, .heat-table .diff { white-space: nowrap; font-variant-numeric: tabular-nums; text-align: right; }
+.heat-table .ll { font-weight: 800; margin-right: 4px; }
+.heat-table .yc {
+  display: inline-block; width: 0.55rem; height: 0.7rem; margin-left: 4px;
+  background: #f5c518; border-radius: 1px; vertical-align: -1px;
+}
+.heat-table tr.podium td { font-weight: 800; }
+.heat-table tr.p1 td { background: rgba(14, 109, 130, 0.12); }
+@media (prefers-color-scheme: dark) {
+  .heat-table th { background: #2a5080; color: #e8f1f4; }
+  .heat-table .rk.q { background: #3f8f32; color: #f4ffe8; }
+}
+@media (max-width: 720px) {
+  body.sprint-bracket .top,
+  body.sprint-bracket main,
+  body.sprint-bracket #race { width: min(560px, calc(100% - 28px)); }
+  .bracket-grid { grid-template-columns: 1fr; align-items: stretch; }
+  .heat-table { font-size: 0.78rem; }
+  .heat-table .nsa { font-size: 0.72rem; }
+}
 @media (prefers-reduced-motion: reduce) {
   * { scroll-behavior: auto; }
   .live-link.on, .live-link.on .dot, .live-panel.racing .dot { animation: none; }

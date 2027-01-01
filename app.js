@@ -101,6 +101,8 @@ import {
   raceHeats,
   raceModel,
   raceSlug,
+  delayedSprintView,
+  qualificationFromXml,
   tvSyncKind,
   TIMING_PROXY_TIMEOUT_MS,
   timingProxyUrls,
@@ -1362,6 +1364,15 @@ function paintRace(race) {
   let extra = null;
   if (stage === "upcoming") extra = upcomingDetails(race);
   else if (stage === "finished" && (storedPodium || !timingTop)) extra = seededFinish(race);
+  const sprintView = delayedSprintView({
+    payload,
+    snapshots: session?.buffer || [],
+    delayMs: session?.delayMs || 0,
+    now: Date.now(),
+    qualification: payload?.qualification || [],
+  });
+  const showBracket = !!(sprintView.bracket?.columns?.length && race.sport === "xc" && /sprint/i.test(race.discipline || "") && !/team sprint/i.test(race.discipline || ""));
+  document.body.classList.toggle("sprint-bracket", showBracket);
   renderRacePage(raceEl, {
     title: race.discipline,
     kicker: `${SPORT[race.sport]} · ${GENDER[race.gender]}`,
@@ -1390,6 +1401,8 @@ function paintRace(race) {
     clockSync: mass && gun != null,
     clockOpen: !!session?.clockOpen,
     clockText: sync.appClock,
+    bracket: showBracket ? sprintView.bracket : null,
+    qualification: showBracket ? sprintView.qualification : [],
   }, {
     onBack: () => { location.hash = ""; },
     liveHref: ccLiveHref(session?.shown?.payload?.timingCodex) || timingWindow(race, clock)?.href || liveHref(race),
@@ -1725,6 +1738,10 @@ async function pollRace(race) {
     const data = chosen ? applyRaceNotice(chosen, race) : null;
     const heatRows = ccParsed?.heats?.length ? ccParsed.heats : (data?.heats || []);
     if (data && ccParsed?.heats?.length && data.phase !== "Qualification") data.heats = ccParsed.heats;
+    if (data && ccParsed?.bracket && data.phase !== "Qualification") data.bracket = ccParsed.bracket;
+    const qualBoard = qualXml ? qualificationFromXml(qualXml) : [];
+    if (data && qualBoard.length) data.qualification = qualBoard;
+    if (qualPayload && qualBoard.length) qualPayload.qualification = qualBoard;
     session.heatLog = observeHeatStarts(session.heatLog || emptyHeatLog(), heatRows, at);
     if (livePayloadOk(data, session.codex)) {
       session.error = null;
@@ -1841,6 +1858,7 @@ let routedId = "";
 function applyRoute() {
   const race = findRace(location.hash, races);
   document.body.classList.toggle("on-race", !!race);
+  if (!race) document.body.classList.remove("sprint-bracket");
   if (!race || !raceEl) {
     if (raceEl) {
       raceEl.hidden = true;
