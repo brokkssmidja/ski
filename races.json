@@ -1989,6 +1989,35 @@
       }
     },
     {
+      "id": "xc-52112",
+      "codex": 25,
+      "sport": "xc",
+      "gender": "men",
+      "discipline": "1.3 km Sprint Classic",
+      "venue": "Les Rousses",
+      "country": "FRA",
+      "date": "2027-01-01",
+      "tz": "Europe/Paris",
+      "starts": [
+        "2027-01-01T09:30:00Z"
+      ],
+      "watch": "US: YouTube & Ski & Snowboard World Cup (live).",
+      "results": {
+        "podium": []
+      },
+      "qualId": "52111",
+      "note": "Tour de Ski",
+      "qualCodex": 24,
+      "timeCheck": {
+        "unconfirmed": true,
+        "flags": [
+          "paired-sprint",
+          "second-source"
+        ],
+        "detail": "FIS 10:30 · women 14:15 · FIS 10:30 CET · other 14:15 CET"
+      }
+    },
+    {
       "id": "xc-52113",
       "codex": 26,
       "sport": "xc",
@@ -2008,27 +2037,6 @@
       "qualId": "52110",
       "note": "Tour de Ski",
       "qualCodex": 581
-    },
-    {
-      "id": "xc-52112",
-      "codex": 25,
-      "sport": "xc",
-      "gender": "men",
-      "discipline": "1.3 km Sprint Classic",
-      "venue": "Les Rousses",
-      "country": "FRA",
-      "date": "2027-01-01",
-      "tz": "Europe/Paris",
-      "starts": [
-        "2027-01-01T13:15:00Z"
-      ],
-      "watch": "US: YouTube & Ski & Snowboard World Cup (live).",
-      "results": {
-        "podium": []
-      },
-      "qualId": "52111",
-      "note": "Tour de Ski",
-      "qualCodex": 24
     },
     {
       "id": "alpine-131716",
