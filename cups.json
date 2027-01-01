@@ -1,5 +1,5 @@
 {
-  "updated": "2027-01-01T03:56:33Z",
+  "updated": "2027-01-01T12:06:18Z",
   "people": {
     "LARACOLTURI": {
       "id": 269077,
@@ -1009,16 +1009,16 @@
       "id": 210377,
       "country": "ITA"
     },
+    "HARALDOESTBERGAMUNDSEN": {
+      "id": 197939,
+      "country": "NOR"
+    },
     "GUSSCHUMACHER": {
       "id": 207090,
       "country": "USA"
     },
     "MARTINLOEWSTROEMNYENGET": {
       "id": 147076,
-      "country": "NOR"
-    },
-    "HARALDOESTBERGAMUNDSEN": {
-      "id": 197939,
       "country": "NOR"
     },
     "ANDREASFJORDENREE": {
@@ -1033,21 +1033,13 @@
       "id": 240834,
       "country": "ITA"
     },
-    "THEOSCHELY": {
-      "id": 207366,
-      "country": "FRA"
-    },
     "MATTISSTENSHAGEN": {
       "id": 183928,
       "country": "NOR"
     },
-    "ANTOINECYR": {
-      "id": 208442,
-      "country": "CAN"
-    },
-    "JIRITUZ": {
-      "id": 250564,
-      "country": "CZE"
+    "THEOSCHELY": {
+      "id": 207366,
+      "country": "FRA"
     },
     "ELIABARP": {
       "id": 231213,
@@ -1057,13 +1049,29 @@
       "id": 208560,
       "country": "FRA"
     },
-    "LEOJOHANSSON": {
-      "id": 206318,
-      "country": "SWE"
+    "ANTOINECYR": {
+      "id": 208442,
+      "country": "CAN"
+    },
+    "JIRITUZ": {
+      "id": 250564,
+      "country": "CZE"
     },
     "VALERIOGROND": {
       "id": 215184,
       "country": "SUI"
+    },
+    "LEOJOHANSSON": {
+      "id": 206318,
+      "country": "SWE"
+    },
+    "ERIKVALNES": {
+      "id": 183139,
+      "country": "NOR"
+    },
+    "JANSTOELBEN": {
+      "id": 216450,
+      "country": "GER"
     },
     "MATHISDESLOGES": {
       "id": 227688,
@@ -1073,9 +1081,9 @@
       "id": 223917,
       "country": "NOR"
     },
-    "JANSTOELBEN": {
-      "id": 216450,
-      "country": "GER"
+    "SIMONEMOCELLINI": {
+      "id": 192239,
+      "country": "ITA"
     },
     "EVENSOLEMMICHELSEN": {
       "id": 213625,
@@ -1105,12 +1113,16 @@
       "id": 222648,
       "country": "FIN"
     },
-    "SIMONEMOCELLINI": {
-      "id": 192239,
-      "country": "ITA"
+    "ANTONGRAHN": {
+      "id": 252046,
+      "country": "SWE"
     },
     "JANIKRIEBLI": {
       "id": 193977,
+      "country": "SUI"
+    },
+    "ROMANALDER": {
+      "id": 256951,
       "country": "SUI"
     },
     "ANDREWMUSGRAVE": {
@@ -1121,40 +1133,28 @@
       "id": 207367,
       "country": "FRA"
     },
-    "ROMANALDER": {
-      "id": 256951,
-      "country": "SUI"
-    },
-    "ERIKVALNES": {
-      "id": 183139,
-      "country": "NOR"
+    "JAUMEPUEYO": {
+      "id": 214626,
+      "country": "ESP"
     },
     "NIKOANTTOLA": {
       "id": 236379,
       "country": "FIN"
     },
-    "JAUMEPUEYO": {
-      "id": 214626,
-      "country": "ESP"
-    },
-    "GUSTAFBERGLUND": {
-      "id": 198202,
-      "country": "SWE"
-    },
-    "ANTONGRAHN": {
-      "id": 252046,
-      "country": "SWE"
-    },
     "GEORGEERSSON": {
       "id": 221097,
+      "country": "SWE"
+    },
+    "EMILDANIELSSON": {
+      "id": 223006,
       "country": "SWE"
     },
     "JCSCHOONMAKER": {
       "id": 213610,
       "country": "USA"
     },
-    "EMILDANIELSSON": {
-      "id": 223006,
+    "GUSTAFBERGLUND": {
+      "id": 198202,
       "country": "SWE"
     },
     "YISHANLIU": {
@@ -2158,36 +2158,36 @@
           "place": 1,
           "name": "KLAEBO Johannes Hoesflot",
           "country": "NOR",
-          "points": 779,
+          "points": 844,
           "id": 184205
         },
         {
           "place": 2,
           "name": "HEGGEN Lars",
           "country": "NOR",
-          "points": 606,
+          "points": 647,
           "id": 264371
         },
         {
           "place": 3,
           "name": "GRAZ Davide",
           "country": "ITA",
-          "points": 486,
+          "points": 520,
           "id": 210377
         },
         {
           "place": 4,
+          "name": "AMUNDSEN Harald Oestberg",
+          "country": "NOR",
+          "points": 441,
+          "id": 197939
+        },
+        {
+          "place": 5,
           "name": "SCHUMACHER Gus",
           "country": "USA",
           "points": 440,
           "id": 207090
-        },
-        {
-          "place": 5,
-          "name": "NYENGET Martin Loewstroem",
-          "country": "NOR",
-          "points": 410,
-          "id": 147076
         }
       ]
     },
