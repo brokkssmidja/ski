@@ -1,10 +1,19 @@
 {
-  "_comment": "Manual venue-local start times. Keyed by race id. build_races.py applies these after the FIS iCal parse so a later rebuild cannot put a known FIS clock error back. Each entry needs local (HH:MM, or a list for two-run races), source, and note. date and tz default to the FIS row. Races with an override are treated as confirmed.",
+  "_comment": "Manual venue-local start times. Keyed by race id. Each entry needs fis_local (the exact wrong FIS clock this override corrects, HH:MM or a list for two-run races), local (the corrected clock), source, and note. date and tz default to the FIS row. The rebuild applies an override only while FIS still shows fis_local. If FIS shows anything else, the override is stale, skipped, and the feed time is kept. Races with an applied override are treated as confirmed.",
   "xc-52113": {
+    "fis_local": "11:09",
     "date": "2027-01-01",
-    "local": "14:15",
+    "local": "10:00",
     "tz": "Europe/Paris",
-    "source": "https://www.lesrousses.com/fiche/tour-de-ski/",
-    "note": "FIS iCal lists 02:15. Heats and finals are 14:15 Europe/Paris, matching the men's sprint the same day. Qualification is 11:45. Also listed at 14:15 CET on Wikipedia 2027 Tour de Ski and the snow-online World Cup calendar."
+    "source": "https://freshcalendars.com/news/tour-de-ski-2027-schedule-stage-times-et/",
+    "note": "FIS iCal currently lists 11:09 for the women's sprint final. Wind moved the Les Rousses sprint earlier on 31 Dec 2026: qualification 08:30 CET, heats and finals 10:00 CET. The card uses the heats/finals clock. Also listed at 10:00 CET on https://wesportfr.com/tour-de-ski-les-rousses-sprint-avance-vent/ and the snow-online World Cup calendar."
+  },
+  "xc-52112": {
+    "fis_local": "11:41",
+    "date": "2027-01-01",
+    "local": "10:30",
+    "tz": "Europe/Paris",
+    "source": "https://freshcalendars.com/news/tour-de-ski-2027-schedule-stage-times-et/",
+    "note": "FIS iCal currently lists 11:41 for the men's sprint final. Wind moved the Les Rousses sprint earlier on 31 Dec 2026: qualification 08:53 CET, heats and finals 10:30 CET. The card uses the heats/finals clock."
   }
 }

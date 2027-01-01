@@ -213,14 +213,15 @@ test("calendar shape: cancelled races are gone and the Val Gardena makeup is in"
     assert.equal(tally(gender, "Big Air Qualification"), 4);
   }
   const tba = races.filter((r) => r.starts.some((s) => s == null));
-  assert.equal(tba.length, 17);
+  assert.equal(tba.length, 16);
   assert.equal(xc.filter((r) => r.starts.some((s) => s == null)).length, 0);
   assert.equal(xc.filter((r) => r.starts.every(Boolean)).length, 61);
   assert.equal(freeski.filter((r) => r.starts.some((s) => s == null)).length, 16);
   assert.deepEqual(
     tba.filter((r) => r.sport === "alpine").map((r) => r.id),
-    ["alpine-135968"],
+    [],
   );
+  assert.deepEqual(races.find((race) => race.id === "alpine-135968").starts, ["2027-02-26T10:30:00Z"]);
   const gardena = races.find((race) => race.id === "alpine-135921");
   assert.equal(gardena.venue, "Val Gardena");
   assert.equal(gardena.gender, "men");
@@ -296,12 +297,13 @@ test("slalom and GS show run 1 and run 2 together", () => {
   assert.equal(find("Ruka", "women", "1.2 km Sprint Classic").starts[0], "2026-11-28T10:15:00Z");
   const lesRoussesWomen = races.find((race) => race.id === "xc-52113");
   const lesRoussesMen = races.find((race) => race.id === "xc-52112");
-  assert.equal(lesRoussesWomen.starts[0], "2027-01-01T13:15:00Z");
-  assert.equal(lesRoussesMen.starts[0], "2027-01-01T13:15:00Z");
+  assert.equal(lesRoussesWomen.starts[0], "2027-01-01T09:00:00Z");
+  assert.equal(lesRoussesMen.starts[0], "2027-01-01T09:30:00Z");
   assert.equal(localDate(lesRoussesWomen.starts[0], NY), "2027-01-01");
-  assert.deepEqual(startLines(lesRoussesWomen, NY), ["8:15 AM EST"]);
-  assert.deepEqual(startLines(lesRoussesMen, NY), ["8:15 AM EST"]);
+  assert.deepEqual(startLines(lesRoussesWomen, NY), ["4:00 AM EST"]);
+  assert.deepEqual(startLines(lesRoussesMen, NY), ["4:30 AM EST"]);
   assert.equal(lesRoussesWomen.timeCheck, undefined);
+  assert.equal(lesRoussesMen.timeCheck, undefined);
   assert.equal(find("Lahti", "women", "10 km Interval Start Classic").starts[0], "2027-02-14T10:00:00Z");
   assert.deepEqual(startLines(find("Lahti", "women", "10 km Interval Start Classic"), NY), ["5:00 AM EST"]);
   assert.deepEqual(startLines(find("Copper Mountain", "women", "Halfpipe Qualification"), NY), ["12:00 PM EST"]);

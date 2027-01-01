@@ -3,6 +3,9 @@
 FIS iCal clocks are venue-local. A 12-hour typo still converts cleanly to UTC,
 so the rebuild needs a second look: a manual override file, paired-gender
 sprints, implausible local hours, and an independent published schedule.
+Each override records the exact FIS clock it corrects (`fis_local`). It
+applies only while the feed still shows that value; any other FIS time
+skips the override so a later reschedule stays automatic.
 """
 
 from __future__ import annotations
@@ -116,8 +119,12 @@ def load_overrides(path: Path | None = None) -> dict[str, dict]:
         local = value.get("local")
         if not local:
             raise SystemExit(f"override {key} missing local time")
+        if not value.get("fis_local"):
+            raise SystemExit(f"override {key} missing fis_local")
         if not value.get("source") or not value.get("note"):
             raise SystemExit(f"override {key} needs source and note")
+        _local_list(local)
+        _local_list(value["fis_local"])
         out[str(key)] = value
     return out
 
@@ -143,8 +150,18 @@ def to_utc(local_date: str, hhmm: str, tz_name: str) -> str:
     return local.astimezone(ZoneInfo("UTC")).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+def _fis_local_clocks(race: dict) -> list[str]:
+    """Venue-local HH:MM clocks currently stored from the FIS feed."""
+    return [hhmm(clock) for clock in local_clocks(race)]
+
+
 def apply_overrides(races: list[dict], overrides: dict[str, dict] | None = None) -> list[str]:
-    """Replace FIS clocks with the override file. Returns the ids that changed."""
+    """Replace FIS clocks with the override file. Returns the ids that changed.
+
+    An override applies only while FIS still shows the exact `fis_local`
+    value it was written to correct. Any other feed time is left in place
+    and logged as stale, so a later reschedule is not overwritten.
+    """
     if overrides is None:
         overrides = load_overrides()
     applied = []
@@ -154,10 +171,20 @@ def apply_overrides(races: list[dict], overrides: dict[str, dict] | None = None)
         if race is None:
             print(f"time override: {race_id} is not on the calendar")
             continue
+        expected = _local_list(spec["fis_local"])
+        current = _fis_local_clocks(race)
+        if current != expected:
+            shown = ", ".join(current) if current else "TBA"
+            wanted = ", ".join(expected)
+            print(
+                f"time override: {race_id} is stale and was skipped; "
+                f"FIS now {shown}, override expected {wanted}"
+            )
+            continue
         date = spec.get("date") or race["date"]
         tz_name = spec.get("tz") or race["tz"]
         locals_ = _local_list(spec["local"])
-        starts = [to_utc(date, hhmm, tz_name) for hhmm in locals_]
+        starts = [to_utc(date, clock, tz_name) for clock in locals_]
         if len(race.get("starts") or []) > len(starts):
             starts.extend(race["starts"][len(starts):])
         changed = race.get("starts") != starts or race.get("date") != date or race.get("tz") != tz_name
