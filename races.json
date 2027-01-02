@@ -2046,7 +2046,23 @@
       ],
       "watch": "US: Peacock (live). YouTube after 24h.",
       "results": {
-        "podium": []
+        "podium": [
+          {
+            "place": 1,
+            "name": "ORECCHIONI Diego",
+            "country": "FRA"
+          },
+          {
+            "place": 2,
+            "name": "ANGUENOT Leo",
+            "country": "FRA"
+          },
+          {
+            "place": 3,
+            "name": "PINHEIRO BRAATHEN Lucas",
+            "country": "BRA"
+          }
+        ]
       }
     },
     {
@@ -2064,7 +2080,23 @@
       ],
       "watch": "US: YouTube & Ski & Snowboard World Cup (live).",
       "results": {
-        "podium": []
+        "podium": [
+          {
+            "place": 1,
+            "name": "SVAHN Linn",
+            "country": "SWE"
+          },
+          {
+            "place": 2,
+            "name": "KARLSSON Frida",
+            "country": "SWE"
+          },
+          {
+            "place": 3,
+            "name": "CARL Victoria",
+            "country": "GER"
+          }
+        ]
       },
       "note": "Tour de Ski"
     },
